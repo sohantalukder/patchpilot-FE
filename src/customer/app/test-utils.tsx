@@ -1,0 +1,39 @@
+import { createCustomerApi } from "@patchpilot/api/customer";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render } from "@testing-library/react";
+import type { ReactNode } from "react";
+
+type Reply = { status: number; body: unknown };
+
+const replies = new Map<string, Reply[]>();
+
+/** RPC method names called so far, e.g. "GetMe", in order. */
+export const calls: string[] = [];
+
+/** Queues JSON replies for an RPC method; the last one repeats. */
+export function reply(method: string, ...queued: Reply[]) {
+  replies.set(method, queued);
+}
+
+export const ok = (body: unknown = {}): Reply => ({ status: 200, body });
+export const signedOut: Reply = { status: 401, body: { code: "unauthenticated", message: "sign-in required" } };
+export const unavailable: Reply = { status: 503, body: { code: "unavailable", message: "dial tcp 10.0.0.5:5432: refused" } };
+
+export function resetApi() {
+  replies.clear();
+  calls.length = 0;
+}
+
+/** The real customer client over a fake fetch, so screens see genuine Connect errors. */
+export const testApi = createCustomerApi("/api", async (input) => {
+  const method = String(input).split("/").pop() ?? "";
+  calls.push(method);
+  const queue = replies.get(method) ?? [{ status: 501, body: { code: "unimplemented", message: method } }];
+  const next = queue.length > 1 ? queue.shift()! : queue[0]!;
+  return new Response(JSON.stringify(next.body), { status: next.status, headers: { "Content-Type": "application/json" } });
+});
+
+export function renderWithClient(ui: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
