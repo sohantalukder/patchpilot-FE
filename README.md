@@ -7,8 +7,7 @@ Web frontends for PatchPilot (working name): the customer dashboard, the staff a
 | Path | Contents |
 |---|---|
 | `contracts/` | OpenAPI contracts copied from patchpilot-BE; `SOURCE` records the exact backend commit |
-| `packages/customer-api-client` | typed client for the customer API (generated types + openapi-fetch) |
-| `packages/admin-api-client` | typed client for the staff admin API; never imported by customer or public apps |
+| `packages/api-client` | one typed REST client (openapi-fetch) shared by every app, with an entry point per role: `@patchpilot/api-client/customer` and `@patchpilot/api-client/admin`. Customer and public apps must never import the admin entry point |
 | `scripts/sync-contracts.sh` | refreshes `contracts/` from a backend checkout |
 | `apps/` | Next.js apps (P1 slice 3, not built yet) |
 
