@@ -27,7 +27,7 @@ The RPC package is private on GitHub Packages. Create a GitHub token with only `
 //npm.pkg.github.com/:_authToken=<token>
 ```
 
-CI reads the same kind of token from the `NPM_TOKEN` repository secret.
+CI uses the job's own `GITHUB_TOKEN` with `packages: read`; the package's "Manage Actions access" setting grants this repository read access. No token is stored in the repo.
 
 ```sh
 pnpm install

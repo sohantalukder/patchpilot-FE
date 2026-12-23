@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -37,8 +38,8 @@ jobs:
       - name: Install from lockfile
         run: pnpm install --frozen-lockfile
         env:
-          # read:packages token for @sohantalukder/patchpilot-rpc (ADR-0010)
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Short-lived job token; the package grants this repo read access (ADR-0010).
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Lint, typecheck, test, build
         run: pnpm run ci
