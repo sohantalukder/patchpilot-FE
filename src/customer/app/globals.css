@@ -1,0 +1,3 @@
+@import "tailwindcss";
+@import "@patchpilot/ui/styles.css";
+@source "../../ui";
