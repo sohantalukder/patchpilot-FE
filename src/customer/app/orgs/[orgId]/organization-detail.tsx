@@ -8,12 +8,13 @@ import { LoadError } from "../../load-error";
 import { canManage } from "../../permissions";
 import { roleLabel } from "../../role-label";
 import { useEndSessionOnUnauthenticated } from "../../session";
+import { ApiTokens } from "./api-tokens";
 import { Invitations } from "./invitations";
 import { MemberList } from "./member-list";
 import { getOrganization, orgKeys } from "./queries";
 import { RenameOrganizationForm } from "./rename-organization-form";
 
-/** One organization: settings and invitations for owners and admins, members for everyone in it. */
+/** One organization: settings, invitations and API tokens for owners and admins, members for everyone in it. */
 export function OrganizationDetail({ orgId }: { orgId: string }) {
   const org = useQuery({ queryKey: orgKeys.organization(orgId), queryFn: () => getOrganization(orgId) });
   useEndSessionOnUnauthenticated(org.error);
@@ -58,6 +59,7 @@ export function OrganizationDetail({ orgId }: { orgId: string }) {
       {manage ? <RenameOrganizationForm org={org.data} /> : null}
       <MemberList orgId={orgId} myRole={org.data.myRole} />
       {manage ? <Invitations orgId={orgId} myRole={org.data.myRole} /> : null}
+      {manage ? <ApiTokens orgId={orgId} /> : null}
     </div>
   );
 }

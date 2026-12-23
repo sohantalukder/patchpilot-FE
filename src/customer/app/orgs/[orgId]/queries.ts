@@ -5,6 +5,7 @@ export const orgKeys = {
   organization: (orgId: string) => ["org", orgId, "organization"] as const,
   members: (orgId: string) => ["org", orgId, "members"] as const,
   invitations: (orgId: string) => ["org", orgId, "invitations"] as const,
+  apiTokens: (orgId: string) => ["org", orgId, "api-tokens"] as const,
 };
 
 export async function getOrganization(orgId: string) {
@@ -19,4 +20,8 @@ export async function listMembers(orgId: string) {
 
 export async function listInvitations(orgId: string) {
   return (await api.organizations.listInvitations({ organizationId: orgId })).invitations;
+}
+
+export async function listApiTokens(orgId: string) {
+  return (await api.apiTokens.listApiTokens({ organizationId: orgId })).apiTokens;
 }

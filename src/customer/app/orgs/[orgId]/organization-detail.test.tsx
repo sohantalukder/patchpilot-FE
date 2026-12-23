@@ -23,6 +23,7 @@ function signedInAs(identityId: string, myRole: string) {
   reply("GetOrganization", ok({ organization: { id: "o1", name: "Acme", myRole } }));
   reply("ListMembers", ok({ members: [ana, bo] }));
   reply("ListInvitations", ok({ invitations: [] }));
+  reply("ListApiTokens", ok({}));
   renderWithClient(
     <SessionGate returnTo="/orgs/o1">
       <OrganizationDetail orgId="o1" />
@@ -37,6 +38,7 @@ describe("OrganizationDetail", () => {
     expect(screen.getByLabelText("Organization name")).toBeTruthy();
     expect(await screen.findByLabelText("Role for Bo")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Invitations" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "API tokens" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Leave" })).toBeTruthy();
   });
 
@@ -47,6 +49,8 @@ describe("OrganizationDetail", () => {
     expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Invitations" })).toBeNull();
     expect(calls).not.toContain("ListInvitations");
+    expect(calls).not.toContain("ListApiTokens");
+    expect(screen.queryByRole("heading", { name: "API tokens" })).toBeNull();
   });
 
   it("does not let an admin edit an owner", async () => {
