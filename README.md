@@ -37,4 +37,7 @@ pnpm dev        # all apps; run the Go APIs from patchpilot-BE first
 pnpm ci         # lint, typecheck, test, build (what CI runs)
 ```
 
+If pnpm prints `Failed to switch pnpm to v12.30.1 ... ENOEXEC`, an older pnpm (10.x) downloaded 12.30.1 without running its install step, so the cached copy has no native binary. Repair it once with `node ~/Library/pnpm/.tools/pnpm/12.30.1/node_modules/pnpm/install.js` (macOS path), or install pnpm 12 globally (`npm i -g pnpm@12.30.1`).
+
+
 Each app proxies `/api/*` to its own Go API, so the browser only ever talks to the app's origin. Production builds refuse a non-https API origin unless it is localhost.
