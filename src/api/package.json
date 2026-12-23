@@ -1,0 +1,27 @@
+{
+  "name": "@patchpilot/api",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./customer": "./customer/index.ts",
+    "./admin": "./admin/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@connectrpc/connect": "2.4.2",
+    "@connectrpc/connect-web": "2.4.2",
+    "@sohantalukder/patchpilot-rpc": "0.1.0"
+  },
+  "devDependencies": {
+    "@patchpilot/config": "workspace:*",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
