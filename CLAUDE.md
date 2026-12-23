@@ -16,6 +16,6 @@ This repository holds only the PatchPilot web frontends. The backend, the implem
 
 ## Workflow
 
-Same as the backend `CLAUDE.md`: inspect first, one small vertical slice, run `pnpm ci` (lint, typecheck, test, build), record results in `../patchpilot/docs/PROGRESS.md`, stop at milestone boundaries for review.
+Same as the backend `CLAUDE.md`: inspect first, one small vertical slice, run `pnpm run ci` (lint, typecheck, test, build; plain `pnpm ci` is pnpm's own clean install), record results in `../patchpilot/docs/PROGRESS.md`, stop at milestone boundaries for review.
 
 Git: personal account only (`git@github.com-personal:sohantalukder/patchpilot-FE.git`), commit identity `sohantalukder <mdtalukder.sohan@gmail.com>`, small focused commits, no co-author trailer.
