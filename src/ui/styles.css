@@ -1,0 +1,89 @@
+/*
+ * PatchPilot design tokens (Swiss minimal, slate + emerald). Every text/background
+ * pair used by components meets WCAG AA 4.5:1 in both themes.
+ * Apps: @import "tailwindcss"; @import "@patchpilot/ui/styles.css";
+ * and @source the ui package so its classes are generated.
+ */
+:root {
+  color-scheme: light;
+  --pp-background: #f8fafc;
+  --pp-foreground: #1e293b;
+  --pp-card: #ffffff;
+  --pp-card-foreground: #1e293b;
+  --pp-muted: #eaeff3;
+  --pp-muted-foreground: #475569;
+  --pp-border: #e2e8f0;
+  --pp-primary: #475569;
+  --pp-on-primary: #ffffff;
+  --pp-accent: #059669;
+  --pp-on-accent: #000000;
+  --pp-success: #047857;
+  --pp-warning: #b45309;
+  --pp-destructive: #dc2626;
+  --pp-staff: #b45309;
+  --pp-ring: #475569;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --pp-background: #0f172a;
+    --pp-foreground: #e2e8f0;
+    --pp-card: #1e293b;
+    --pp-card-foreground: #e2e8f0;
+    --pp-muted: #334155;
+    --pp-muted-foreground: #cbd5e1;
+    --pp-border: #334155;
+    --pp-primary: #cbd5e1;
+    --pp-on-primary: #0f172a;
+    --pp-accent: #34d399;
+    --pp-on-accent: #022c22;
+    --pp-success: #34d399;
+    --pp-warning: #fbbf24;
+    --pp-destructive: #f87171;
+    --pp-staff: #fbbf24;
+    --pp-ring: #94a3b8;
+  }
+}
+
+@theme inline {
+  --color-background: var(--pp-background);
+  --color-foreground: var(--pp-foreground);
+  --color-card: var(--pp-card);
+  --color-card-foreground: var(--pp-card-foreground);
+  --color-muted: var(--pp-muted);
+  --color-muted-foreground: var(--pp-muted-foreground);
+  --color-border: var(--pp-border);
+  --color-primary: var(--pp-primary);
+  --color-on-primary: var(--pp-on-primary);
+  --color-accent: var(--pp-accent);
+  --color-on-accent: var(--pp-on-accent);
+  --color-success: var(--pp-success);
+  --color-warning: var(--pp-warning);
+  --color-destructive: var(--pp-destructive);
+  --color-staff: var(--pp-staff);
+  --color-ring: var(--pp-ring);
+  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-text-size-adjust: 100%;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

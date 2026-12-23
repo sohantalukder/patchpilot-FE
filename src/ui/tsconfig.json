@@ -1,0 +1,5 @@
+{
+  "extends": "@patchpilot/config/tsconfig/library.json",
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
+}
