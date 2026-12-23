@@ -1,11 +1,11 @@
 "use client";
 
+import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { CreateOrganizationForm } from "./create-organization-form";
 import { formatTimestamp } from "./dates";
-import { LoadError } from "./load-error";
 import { listOrganizations, organizationsKey } from "./organization-list-query";
 import { roleLabel } from "./role-label";
 import { useEndSessionOnUnauthenticated } from "./session";

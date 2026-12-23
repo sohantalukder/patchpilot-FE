@@ -4,14 +4,14 @@ import type { Organization } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
+import { buttonClass } from "@patchpilot/ui/buttons";
+import { TextField } from "@patchpilot/ui/text-field";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
-import { buttonClass } from "../../buttons";
 import { organizationsKey } from "../../organization-list-query";
 import { nameError } from "../../name-rule";
 import { useEndSessionOnUnauthenticated } from "../../session";
-import { TextField } from "../../text-field";
 import { orgKeys } from "./queries";
 
 /** Organization settings: the display name. */

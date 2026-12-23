@@ -3,14 +3,14 @@
 import { rpcCode } from "@patchpilot/api/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState, type FormEvent } from "react";
+import { buttonClass } from "@patchpilot/ui/buttons";
+import { OneTimeSecret } from "@patchpilot/ui/one-time-secret";
+import { TextField } from "@patchpilot/ui/text-field";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
-import { buttonClass } from "../../buttons";
 import { nameError } from "../../name-rule";
-import { OneTimeSecret } from "../../one-time-secret";
 import { useEndSessionOnUnauthenticated } from "../../session";
-import { TextField } from "../../text-field";
 import { orgKeys } from "./queries";
 
 /** The only scope the API knows today; app and release scopes arrive with P3. */

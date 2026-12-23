@@ -3,8 +3,8 @@
 import { rpcCode } from "@patchpilot/api/errors";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { LoadError } from "@patchpilot/ui/load-error";
 
-import { LoadError } from "../../load-error";
 import { canManage } from "../../permissions";
 import { roleLabel } from "../../role-label";
 import { useEndSessionOnUnauthenticated } from "../../session";

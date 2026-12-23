@@ -2,8 +2,8 @@
 
 import type { Role } from "@patchpilot/api/customer";
 import { useQuery } from "@tanstack/react-query";
+import { LoadError } from "@patchpilot/ui/load-error";
 
-import { LoadError } from "../../load-error";
 import { useEndSessionOnUnauthenticated, useMe } from "../../session";
 import { MemberRow } from "./member-row";
 import { listMembers, orgKeys } from "./queries";

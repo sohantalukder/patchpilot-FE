@@ -3,10 +3,10 @@
 import type { Member, Role } from "@patchpilot/api/customer";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { ConfirmButton } from "@patchpilot/ui/confirm-button";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
-import { ConfirmButton } from "../../confirm-button";
 import { formatTimestamp } from "../../dates";
 import { organizationsKey } from "../../organization-list-query";
 import { assignableRoles } from "../../permissions";

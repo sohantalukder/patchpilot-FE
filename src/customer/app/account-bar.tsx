@@ -2,10 +2,10 @@
 
 import type { Me } from "@patchpilot/api/customer";
 import { isUnauthenticated } from "@patchpilot/api/errors";
+import { buttonClass } from "@patchpilot/ui/buttons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "./api";
-import { buttonClass } from "./buttons";
 import { endSession } from "./session";
 
 /** Who is signed in, and sign-out. A failed sign-out keeps the console, because the session is still valid. */

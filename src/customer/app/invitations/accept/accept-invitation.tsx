@@ -3,10 +3,10 @@
 import { rpcCode } from "@patchpilot/api/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { buttonClass } from "@patchpilot/ui/buttons";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
-import { buttonClass } from "../../buttons";
 import { organizationsKey } from "../../organization-list-query";
 import { roleLabel } from "../../role-label";
 import { useEndSessionOnUnauthenticated, useMe } from "../../session";

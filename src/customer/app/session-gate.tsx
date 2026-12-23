@@ -1,11 +1,11 @@
 "use client";
 
 import { isUnauthenticated } from "@patchpilot/api/errors";
+import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import { AccountBar } from "./account-bar";
-import { LoadError } from "./load-error";
 import { meQuery } from "./session";
 import { SignInCard } from "./sign-in-card";
 

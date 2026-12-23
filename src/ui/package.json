@@ -2,12 +2,20 @@
   "name": "@patchpilot/ui",
   "private": true,
   "type": "module",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     "./styles.css": "./styles.css",
     "./console-shell": "./console-shell/index.ts",
     "./api-status": "./api-status/index.ts",
-    "./query-provider": "./query-provider.tsx"
+    "./query-provider": "./query-provider.tsx",
+    "./buttons": "./controls/buttons.ts",
+    "./load-error": "./controls/load-error.tsx",
+    "./confirm-button": "./controls/confirm-button.tsx",
+    "./text-field": "./controls/text-field.tsx",
+    "./one-time-secret": "./controls/one-time-secret.tsx",
+    "./sign-in-card": "./controls/sign-in-card.tsx"
   },
   "scripts": {
     "lint": "eslint .",
