@@ -1,2 +1,6 @@
 packages:
   - src/*
+# pnpm 12 holds back versions published in the last day. Our own RPC types are
+# released from patchpilot-BE and installed right after, so they are exempt.
+minimumReleaseAgeExclude:
+  - '@sohantalukder/patchpilot-rpc'
