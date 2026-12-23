@@ -5,7 +5,8 @@
   "sideEffects": false,
   "exports": {
     "./customer": "./customer/index.ts",
-    "./admin": "./admin/index.ts"
+    "./admin": "./admin/index.ts",
+    "./errors": "./errors.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -16,7 +17,7 @@
     "@bufbuild/protobuf": "2.17.0",
     "@connectrpc/connect": "2.4.2",
     "@connectrpc/connect-web": "2.4.2",
-    "@sohantalukder/patchpilot-rpc": "0.1.0"
+    "@sohantalukder/patchpilot-rpc": "0.2.0"
   },
   "devDependencies": {
     "@patchpilot/config": "workspace:*",
