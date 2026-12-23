@@ -9,7 +9,7 @@ import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
 import { buttonClass } from "../../buttons";
 import { organizationsKey } from "../../organization-list-query";
-import { organizationNameError } from "../../organization-name";
+import { nameError } from "../../name-rule";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { TextField } from "../../text-field";
 import { orgKeys } from "./queries";
@@ -40,7 +40,7 @@ export function RenameOrganizationForm({ org }: { org: Organization }) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const problem = organizationNameError(name);
+    const problem = nameError(name, "organization");
     setFieldError(problem);
     setSaved(false);
     if (problem) {
@@ -67,7 +67,7 @@ export function RenameOrganizationForm({ org }: { org: Organization }) {
           setName(e.target.value);
           setSaved(false);
         }}
-        onBlur={() => setFieldError(organizationNameError(name))}
+        onBlur={() => setFieldError(nameError(name, "organization"))}
         error={fieldError}
       />
       <div className="mt-4 flex flex-wrap items-center gap-3">

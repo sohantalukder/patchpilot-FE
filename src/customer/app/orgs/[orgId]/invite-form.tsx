@@ -8,11 +8,11 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
 import { buttonClass } from "../../buttons";
+import { OneTimeSecret } from "../../one-time-secret";
 import { invitableRoles } from "../../permissions";
 import { roleLabel } from "../../role-label";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { TextField } from "../../text-field";
-import { InvitationLink } from "./invitation-link";
 import { inviteEmailError } from "./invite-email";
 import { orgKeys } from "./queries";
 
@@ -61,7 +61,13 @@ export function InviteForm({ orgId, myRole }: { orgId: string; myRole: Role }) {
     }
   }
 
-  if (issued) return <InvitationLink email={issued.email} link={issued.link} onDone={() => setIssued(undefined)} />;
+  if (issued) {
+    return (
+      <OneTimeSecret title={`Invitation created for ${issued.email}.`} label="Invitation link" value={issued.link} onDone={() => setIssued(undefined)}>
+        Copy this link and send it to them. It&apos;s shown only once, works for 7 days, and only for {issued.email}.
+      </OneTimeSecret>
+    );
+  }
 
   const failed = invite.isError && rpcCode(invite.error) !== "invalid_argument";
   return (

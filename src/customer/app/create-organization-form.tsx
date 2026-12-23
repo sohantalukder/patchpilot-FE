@@ -7,7 +7,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { actionErrorMessage } from "./action-error";
 import { api } from "./api";
 import { buttonClass } from "./buttons";
-import { organizationNameError } from "./organization-name";
+import { nameError } from "./name-rule";
 import { organizationsKey } from "./organization-list-query";
 import { useEndSessionOnUnauthenticated } from "./session";
 import { TextField } from "./text-field";
@@ -39,7 +39,7 @@ export function CreateOrganizationForm() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const problem = organizationNameError(name);
+    const problem = nameError(name, "organization");
     setFieldError(problem);
     setCreated(undefined);
     if (problem) {
@@ -64,7 +64,7 @@ export function CreateOrganizationForm() {
         autoComplete="organization"
         value={name}
         onChange={(e) => setName(e.target.value)}
-        onBlur={() => name && setFieldError(organizationNameError(name))}
+        onBlur={() => name && setFieldError(nameError(name, "organization"))}
         hint="Up to 100 characters. You can rename it later."
         error={fieldError}
       />
