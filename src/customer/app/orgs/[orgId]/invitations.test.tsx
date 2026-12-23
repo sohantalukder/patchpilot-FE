@@ -1,0 +1,63 @@
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { Role } from "@patchpilot/api/customer";
+
+import { calls, ok, renderWithClient, reply, resetApi } from "../../test-utils";
+import { Invitations } from "./invitations";
+import { invitationLink } from "./invite-form";
+
+vi.mock("../../api", async () => ({ api: (await import("../../test-utils")).testApi }));
+
+beforeEach(resetApi);
+afterEach(cleanup);
+
+const token = "T".repeat(43);
+const pending = { id: "v1", email: "cy@example.com", role: "ROLE_QA", expireTime: "2026-12-31T00:00:00Z" };
+
+describe("Invitations", () => {
+  it("puts the token in the link fragment", () => {
+    expect(invitationLink("http://127.0.0.1:3000", token)).toBe(`http://127.0.0.1:3000/invitations/accept#token=${token}`);
+  });
+
+  it("validates before calling the API", async () => {
+    reply("ListInvitations", ok({ invitations: [] }));
+    renderWithClient(<Invitations orgId="o1" myRole={Role.ADMIN} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Create invitation" }));
+    expect(screen.getByText("Enter the email address to invite.")).toBeTruthy();
+    expect(calls).not.toContain("CreateInvitation");
+  });
+
+  it("offers no owner role and defaults to viewer", async () => {
+    reply("ListInvitations", ok({ invitations: [] }));
+    renderWithClient(<Invitations orgId="o1" myRole={Role.OWNER} />);
+    const select = (await screen.findByLabelText("Role")) as HTMLSelectElement;
+    expect([...select.options].map((o) => o.text)).not.toContain("Owner");
+    expect(select.selectedOptions[0]?.text).toBe("Viewer");
+  });
+
+  it("shows the link once, then lists the invitation", async () => {
+    reply("ListInvitations", ok({ invitations: [] }), ok({ invitations: [pending] }));
+    reply("CreateInvitation", ok({ invitation: pending, token }));
+    renderWithClient(<Invitations orgId="o1" myRole={Role.OWNER} />);
+    fireEvent.change(await screen.findByLabelText("Email address"), { target: { value: "cy@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create invitation" }));
+    const link = (await screen.findByLabelText("Invitation link")) as HTMLInputElement;
+    expect(link.value).toBe(`${window.location.origin}/invitations/accept#token=${token}`);
+    expect(await screen.findByText("cy@example.com", { selector: "li p" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByLabelText("Invitation link")).toBeNull();
+    expect(document.body.textContent).not.toContain(token);
+  });
+
+  it("revokes after confirmation", async () => {
+    reply("ListInvitations", ok({ invitations: [pending] }), ok({ invitations: [] }));
+    reply("RevokeInvitation", ok());
+    renderWithClient(<Invitations orgId="o1" myRole={Role.ADMIN} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Revoke" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revoke for cy@example.com" }));
+    expect(await screen.findByText("No pending invitations.")).toBeTruthy();
+    expect(calls).toContain("RevokeInvitation");
+  });
+});
