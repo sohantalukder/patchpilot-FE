@@ -1,9 +1,8 @@
 "use client";
 
-import { createAdminApi } from "@patchpilot/api/admin";
 import { ApiStatusPanel } from "@patchpilot/ui/api-status";
 
-const api = createAdminApi();
+import { api } from "./api";
 
 async function check() {
   return (await api.status.getStatus({})).ready;

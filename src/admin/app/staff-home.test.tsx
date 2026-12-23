@@ -1,0 +1,90 @@
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SessionGate } from "./session-gate";
+import { StaffHome } from "./staff-home";
+import { calls, ok, renderWithClient, reply, resetApi, signedOut, unavailable } from "./test-utils";
+
+vi.mock("./api", async () => ({ api: (await import("./test-utils")).testApi }));
+
+beforeEach(resetApi);
+afterEach(cleanup);
+
+const admin = { identityId: "s1", email: "ada@patchpilot.test", displayName: "Ada", roles: ["STAFF_ROLE_STAFF_ADMIN"] };
+const bob = { identityId: "s2", email: "bob@patchpilot.test", displayName: "Bob", roles: ["STAFF_ROLE_SUPPORT"], lastLoginTime: "2026-12-20T10:00:00Z" };
+
+function renderHome() {
+  renderWithClient(
+    <SessionGate returnTo="/">
+      <StaffHome />
+    </SessionGate>,
+  );
+}
+
+function asAdmin() {
+  reply("GetMe", ok(admin));
+  reply("ListStaff", ok({ staff: [admin, bob] }));
+  renderHome();
+}
+
+describe("staff console", () => {
+  it("offers staff sign-in when there is no staff session", async () => {
+    reply("GetMe", signedOut);
+    renderHome();
+    expect(await screen.findByRole("heading", { name: "Staff sign-in" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/api/v1/auth/login?returnTo=%2F");
+  });
+
+  it("treats an outage as an error without raw text", async () => {
+    reply("GetMe", unavailable);
+    renderHome();
+    expect(await screen.findByText("We couldn't load your staff account.", {}, { timeout: 5000 })).toBeTruthy();
+    expect(document.body.textContent).not.toContain("10.0.0.5");
+  });
+
+  it("explains an account with no roles and never lists staff", async () => {
+    reply("GetMe", ok({ identityId: "s3", displayName: "New" }));
+    renderHome();
+    expect(await screen.findByText(/You have no staff roles yet/)).toBeTruthy();
+    expect(calls).not.toContain("ListStaff");
+  });
+
+  it("shows support staff their role but not staff management", async () => {
+    reply("GetMe", ok(bob));
+    renderHome();
+    expect(await screen.findByText("Support")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Staff" })).toBeNull();
+    expect(calls).not.toContain("ListStaff");
+  });
+
+  it("lets a staff admin manage others but never their own roles", async () => {
+    asAdmin();
+    const own = await screen.findByRole("list", { name: "Roles of Ada" });
+    expect(within(own).queryByRole("button", { name: "Revoke" })).toBeNull();
+    expect(screen.queryAllByLabelText("Grant a role")).toHaveLength(1);
+    const bobs = screen.getByRole("list", { name: "Roles of Bob" });
+    expect(within(bobs).getByRole("button", { name: "Revoke" })).toBeTruthy();
+    const grant = screen.getByLabelText("Grant a role") as HTMLSelectElement;
+    expect([...grant.options].map((o) => o.text)).not.toContain("Support");
+  });
+
+  it("grants a role and refreshes", async () => {
+    asAdmin();
+    reply("ListStaff", ok({ staff: [admin, bob] }), ok({ staff: [admin, { ...bob, roles: ["STAFF_ROLE_SUPPORT", "STAFF_ROLE_BILLING"] }] }));
+    reply("GrantStaffRole", ok());
+    fireEvent.change(await screen.findByLabelText("Grant a role"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Grant" }));
+    expect(await within(screen.getByRole("list", { name: "Roles of Bob" })).findByText("Billing")).toBeTruthy();
+  });
+
+  it("asks for a fresh sign-in when the API wants step-up", async () => {
+    asAdmin();
+    reply("RevokeStaffRole", { status: 400, body: { code: "failed_precondition", message: "reauthentication required" } });
+    const bobs = await screen.findByRole("list", { name: "Roles of Bob" });
+    fireEvent.click(within(bobs).getByRole("button", { name: "Revoke" }));
+    fireEvent.click(within(bobs).getByRole("button", { name: "Revoke Support" }));
+    const again = await screen.findByRole("link", { name: "Sign in again" });
+    expect(again.getAttribute("href")).toBe("/api/v1/auth/login?returnTo=%2F&reauth=true");
+    expect(document.body.textContent).not.toContain("reauthentication required");
+  });
+});
