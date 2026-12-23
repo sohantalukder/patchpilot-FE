@@ -35,6 +35,14 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@sohantalukder"
 
+      - name: Diagnose package access (temporary)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -o body.txt -w "status %{http_code}\n" -H "Authorization: Bearer $TOKEN" "https://npm.pkg.github.com/@sohantalukder%2fpatchpilot-rpc"
+          head -c 400 body.txt; echo
+          curl -sS -o /dev/null -w "repo-scoped download status %{http_code}\n" -H "Authorization: Bearer $TOKEN" "https://npm.pkg.github.com/download/@sohantalukder/patchpilot-rpc/0.3.0/" || true
+
       - name: Install from lockfile
         run: pnpm install --frozen-lockfile
         env:
