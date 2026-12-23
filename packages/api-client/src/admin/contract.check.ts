@@ -1,7 +1,7 @@
 // Type-level checks run by `npm run typecheck`; never imported at runtime.
 import { createAdminApiClient } from "./index";
 
-export async function contractChecks() {
+export async function adminContractChecks() {
   const client = createAdminApiClient("/api");
   const { data, error } = await client.GET("/readyz");
   const ready: "ready" | undefined = data?.status;

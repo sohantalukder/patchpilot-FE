@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-TS_CLIENTS := packages/customer-api-client packages/admin-api-client
+TS_CLIENTS := packages/api-client
 GENERATED  := packages
 BACKEND    ?= ../patchpilot
 REF        ?= origin/main
