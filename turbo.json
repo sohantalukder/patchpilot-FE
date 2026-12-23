@@ -3,16 +3,34 @@
   "ui": "stream",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "env": ["CUSTOMER_API_ORIGIN", "ADMIN_API_ORIGIN"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "env": [
+        "CUSTOMER_API_ORIGIN",
+        "ADMIN_API_ORIGIN"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ]
     },
     "lint": {},
-    "typecheck": {},
+    "typecheck": {
+      "env": [
+        "CUSTOMER_API_ORIGIN",
+        "ADMIN_API_ORIGIN"
+      ]
+    },
     "test": {},
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "CUSTOMER_API_ORIGIN",
+        "ADMIN_API_ORIGIN"
+      ]
     }
   }
 }
