@@ -1,7 +1,7 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 
-import { isInvalidArgument, isUnauthenticated } from "./errors";
+import { isUnauthenticated, rpcCode } from "./errors";
 import { createCustomerApi } from "./customer";
 import { stubFetch } from "./test-utils";
 
@@ -19,14 +19,24 @@ describe("isUnauthenticated", () => {
   });
 });
 
-describe("isInvalidArgument", () => {
-  it("is true for a 400 invalid_argument from the API", async () => {
-    const { fetchImpl } = stubFetch(400, { code: "invalid_argument", message: "invalid argument: bad name" });
-    const error = await createCustomerApi("/api", fetchImpl).organizations.createOrganization({ name: "" }).catch((e: unknown) => e);
-    expect(isInvalidArgument(error)).toBe(true);
+describe("rpcCode", () => {
+  it("reads the code of a real API reply", async () => {
+    const { fetchImpl } = stubFetch(400, { code: "failed_precondition", message: "x" });
+    const error = await createCustomerApi("/api", fetchImpl).organizations.acceptInvitation({ token: "t" }).catch((e: unknown) => e);
+    expect(rpcCode(error)).toBe("failed_precondition");
   });
 
-  it("is false for other errors", () => {
-    expect(isInvalidArgument(new ConnectError("internal error", Code.Internal))).toBe(false);
+  it("maps the codes screens act on", () => {
+    expect(rpcCode(new ConnectError("", Code.PermissionDenied))).toBe("permission_denied");
+    expect(rpcCode(new ConnectError("", Code.NotFound))).toBe("not_found");
+    expect(rpcCode(new ConnectError("", Code.InvalidArgument))).toBe("invalid_argument");
+    expect(rpcCode(new ConnectError("", Code.AlreadyExists))).toBe("already_exists");
+    expect(rpcCode(new ConnectError("", Code.ResourceExhausted))).toBe("resource_exhausted");
+  });
+
+  it("calls everything else other", () => {
+    expect(rpcCode(new ConnectError("internal error", Code.Internal))).toBe("other");
+    expect(rpcCode(new TypeError("Failed to fetch"))).toBe("other");
+    expect(rpcCode(undefined)).toBe("other");
   });
 });

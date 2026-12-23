@@ -6,7 +6,7 @@ import { OrganizationService } from "@sohantalukder/patchpilot-rpc/customer/v1/o
 import { createTransport, type FetchLike } from "../transport";
 
 export type { GetMeResponse as Me } from "@sohantalukder/patchpilot-rpc/customer/v1";
-export { Role, type Organization } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
+export { Role, type Invitation, type Member, type Organization } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 
 /** RPC clients for the customer API. Only the customer app may import this. */
 export function createCustomerApi(baseUrl = "/api", fetchImpl?: FetchLike) {
