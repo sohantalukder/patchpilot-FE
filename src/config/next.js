@@ -1,0 +1,79 @@
+// @ts-check
+// Shared Next.js configuration: security headers, standalone output and the
+// same-origin /api proxy to the app's Go API (ADR-0002, ADR-0010).
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * Validates the Go API origin that /api proxies to, read from `env[name]`.
+ * Server-side only. Production builds require https unless the API is on localhost.
+ * @param {Record<string, string | undefined>} env
+ * @param {string} name the variable holding the origin, e.g. CUSTOMER_API_ORIGIN
+ * @returns {string} the normalized origin
+ */
+export function apiOrigin(env, name) {
+  const raw = env[name];
+  if (!raw) throw new Error(`${name} is required (the Go API this app proxies /api to)`);
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error(`${name} must be an absolute http(s) URL`);
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error(`${name} must be an absolute http(s) URL`);
+  }
+  if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error(`${name} must be a bare origin, without credentials, path, query or fragment`);
+  }
+  if (env.NODE_ENV === "production" && url.protocol !== "https:" && !localHosts.has(url.hostname)) {
+    throw new Error(`${name} must use https in production unless it is localhost`);
+  }
+  return url.origin;
+}
+
+/**
+ * Response headers for every route.
+ * @param {{ indexable: boolean, production: boolean }} options
+ */
+export function securityHeaders({ indexable, production }) {
+  const headers = [
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    { key: "X-Frame-Options", value: "DENY" },
+    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+    // shortcut: CSP restricts framing, base and forms but not scripts; a
+    // nonce-based script-src needs middleware and lands with P9 hardening.
+    { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+  ];
+  if (production) headers.push({ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" });
+  if (!indexable) headers.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+  return headers;
+}
+
+/**
+ * Builds a Next.js config for one app.
+ * @param {{ apiOriginVar?: string, indexable: boolean, env?: Record<string, string | undefined> }} options
+ *   apiOriginVar names the env variable with this app's Go API origin; omit it for apps without an API.
+ * @returns {import("next").NextConfig}
+ */
+export function createNextConfig({ apiOriginVar, indexable, env = process.env }) {
+  const origin = apiOriginVar ? apiOrigin(env, apiOriginVar) : undefined;
+  const headers = securityHeaders({ indexable, production: env.NODE_ENV === "production" });
+  return {
+    reactStrictMode: true,
+    poweredByHeader: false,
+    output: "standalone",
+    outputFileTracingRoot: workspaceRoot,
+    transpilePackages: ["@patchpilot/ui", "@patchpilot/api"],
+    async headers() {
+      return [{ source: "/:path*", headers }];
+    },
+    async rewrites() {
+      return origin ? [{ source: "/api/:path*", destination: `${origin}/:path*` }] : [];
+    },
+  };
+}

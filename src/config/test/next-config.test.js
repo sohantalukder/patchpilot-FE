@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { createNextConfig, securityHeaders } from "../next.js";
+
+const header = (list, key) => list.find((h) => h.key === key)?.value;
+
+describe("securityHeaders", () => {
+  it("sets baseline headers and forbids framing", () => {
+    const h = securityHeaders({ indexable: true, production: false });
+    expect(header(h, "X-Content-Type-Options")).toBe("nosniff");
+    expect(header(h, "X-Frame-Options")).toBe("DENY");
+    expect(header(h, "Content-Security-Policy")).toContain("frame-ancestors 'none'");
+    expect(header(h, "Strict-Transport-Security")).toBeUndefined();
+    expect(header(h, "X-Robots-Tag")).toBeUndefined();
+  });
+
+  it("adds HSTS in production and noindex for consoles", () => {
+    const h = securityHeaders({ indexable: false, production: true });
+    expect(header(h, "Strict-Transport-Security")).toMatch(/max-age=\d+/);
+    expect(header(h, "X-Robots-Tag")).toBe("noindex, nofollow");
+  });
+});
+
+describe("createNextConfig", () => {
+  it("proxies /api to the validated origin", async () => {
+    const config = createNextConfig({ apiOriginVar: "CUSTOMER_API_ORIGIN", indexable: false, env: { CUSTOMER_API_ORIGIN: "http://127.0.0.1:8080" } });
+    expect(await config.rewrites()).toEqual([{ source: "/api/:path*", destination: "http://127.0.0.1:8080/:path*" }]);
+    expect(config.poweredByHeader).toBe(false);
+  });
+
+  it("has no proxy for apps without an API", async () => {
+    const config = createNextConfig({ indexable: true, env: {} });
+    expect(await config.rewrites()).toEqual([]);
+  });
+
+  it("fails the build when a proxied app has no valid API_ORIGIN", () => {
+    expect(() => createNextConfig({ apiOriginVar: "ADMIN_API_ORIGIN", indexable: false, env: {} })).toThrow(/ADMIN_API_ORIGIN is required/);
+  });
+});
