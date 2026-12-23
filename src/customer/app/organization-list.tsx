@@ -1,15 +1,14 @@
 "use client";
 
-import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 
 import { CreateOrganizationForm } from "./create-organization-form";
+import { formatTimestamp } from "./dates";
 import { LoadError } from "./load-error";
 import { listOrganizations, organizationsKey } from "./organization-list-query";
 import { roleLabel } from "./role-label";
 import { useEndSessionOnUnauthenticated } from "./session";
-
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
 /** The caller's organizations with their role in each, an empty state for new accounts, and the create form. */
 export function OrganizationList() {
@@ -37,19 +36,24 @@ export function OrganizationList() {
   } else {
     body = (
       <ul className="divide-y divide-border rounded-lg border border-border bg-card">
-        {orgs.data.map((org) => (
-          <li key={org.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
-            <div className="min-w-0">
-              <p className="break-words font-medium">{org.name}</p>
-              {org.createTime ? (
-                <p className="text-sm text-muted-foreground">
-                  Created <time dateTime={timestampDate(org.createTime).toISOString()}>{dateFormat.format(timestampDate(org.createTime))}</time>
-                </p>
-              ) : null}
-            </div>
-            <span className="rounded-full border border-border px-2.5 py-0.5 text-sm text-muted-foreground">{roleLabel(org.myRole)}</span>
-          </li>
-        ))}
+        {orgs.data.map((org) => {
+          const created = formatTimestamp(org.createTime);
+          return (
+            <li key={org.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
+              <div className="min-w-0">
+                <Link href={`/orgs/${encodeURIComponent(org.id)}`} className="break-words font-medium underline-offset-4 hover:underline">
+                  {org.name}
+                </Link>
+                {created ? (
+                  <p className="text-sm text-muted-foreground">
+                    Created <time dateTime={created.iso}>{created.text}</time>
+                  </p>
+                ) : null}
+              </div>
+              <span className="rounded-full border border-border px-2.5 py-0.5 text-sm text-muted-foreground">{roleLabel(org.myRole)}</span>
+            </li>
+          );
+        })}
       </ul>
     );
   }

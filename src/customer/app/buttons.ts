@@ -5,4 +5,5 @@ const base =
 export const buttonClass = {
   primary: `${base} bg-primary text-on-primary hover:opacity-90`,
   secondary: `${base} border border-border hover:bg-muted`,
+  danger: `${base} border border-destructive text-destructive hover:bg-muted`,
 };

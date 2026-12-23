@@ -1,18 +1,21 @@
 "use client";
 
-import { isInvalidArgument } from "@patchpilot/api/errors";
+import { rpcCode } from "@patchpilot/api/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
+import { actionErrorMessage } from "./action-error";
 import { api } from "./api";
 import { buttonClass } from "./buttons";
 import { organizationNameError } from "./organization-name";
 import { organizationsKey } from "./organization-list-query";
 import { useEndSessionOnUnauthenticated } from "./session";
+import { TextField } from "./text-field";
+
+const rejected = "The API rejected this name. Use 1 to 100 characters, without control characters.";
 
 /** Creates an organization with the caller as owner, then refreshes the list. */
 export function CreateOrganizationForm() {
-  const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const client = useQueryClient();
   const [name, setName] = useState("");
@@ -26,8 +29,8 @@ export function CreateOrganizationForm() {
       void client.invalidateQueries({ queryKey: organizationsKey });
     },
     onError: (error) => {
-      if (isInvalidArgument(error)) {
-        setFieldError("The API rejected this name. Use 1 to 100 characters, without control characters.");
+      if (rpcCode(error) === "invalid_argument") {
+        setFieldError(rejected);
         input.current?.focus();
       }
     },
@@ -46,37 +49,25 @@ export function CreateOrganizationForm() {
     create.mutate(name.trim());
   }
 
-  const failed = create.isError && !isInvalidArgument(create.error);
+  const failed = create.isError && rpcCode(create.error) !== "invalid_argument";
   return (
-    <form onSubmit={submit} noValidate aria-labelledby={`${id}-heading`} className="rounded-lg border border-border bg-card p-6">
-      <h2 id={`${id}-heading`} className="font-heading text-lg font-semibold">
+    <form onSubmit={submit} noValidate aria-labelledby="create-org-heading" className="rounded-lg border border-border bg-card p-6">
+      <h2 id="create-org-heading" className="font-heading text-lg font-semibold">
         Create an organization
       </h2>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">You&apos;ll be its owner and can invite teammates.</p>
-      <label htmlFor={`${id}-name`} className="mt-4 block text-sm font-medium">
-        Organization name
-      </label>
-      <input
+      <TextField
         ref={input}
-        id={`${id}-name`}
+        className="mt-4"
+        label="Organization name"
         name="name"
-        value={name}
         autoComplete="organization"
+        value={name}
         onChange={(e) => setName(e.target.value)}
         onBlur={() => name && setFieldError(organizationNameError(name))}
-        aria-invalid={fieldError ? true : undefined}
-        aria-describedby={fieldError ? `${id}-error` : `${id}-hint`}
-        className="mt-2 block min-h-11 w-full max-w-md rounded-md border border-border bg-background px-3 text-base aria-invalid:border-destructive"
+        hint="Up to 100 characters. You can rename it later."
+        error={fieldError}
       />
-      {fieldError ? (
-        <p id={`${id}-error`} className="mt-2 text-sm text-destructive">
-          {fieldError}
-        </p>
-      ) : (
-        <p id={`${id}-hint`} className="mt-2 text-sm text-muted-foreground">
-          Up to 100 characters. You can rename it later.
-        </p>
-      )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={create.isPending} className={buttonClass.primary}>
           {create.isPending ? "Creating…" : "Create organization"}
@@ -87,7 +78,7 @@ export function CreateOrganizationForm() {
       </div>
       {failed ? (
         <p role="alert" className="mt-3 text-sm text-destructive">
-          We couldn&apos;t create the organization. Try again.
+          {actionErrorMessage(create.error, { other: "We couldn't create the organization. Try again." })}
         </p>
       ) : null}
     </form>

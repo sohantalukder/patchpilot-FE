@@ -1,0 +1,26 @@
+import { Role } from "@patchpilot/api/customer";
+
+const ordered = [Role.OWNER, Role.ADMIN, Role.DEVELOPER, Role.RELEASE_MANAGER, Role.APPROVER, Role.QA, Role.VIEWER, Role.BILLING];
+
+/*
+ * Mirrors the API's role rules (docs/security/p2-3-organizations.md) only to
+ * decide which controls to show. The API enforces them; a shown control can
+ * still be refused.
+ */
+
+/** Owners and admins manage the organization, its members and invitations. */
+export function canManage(role: Role): boolean {
+  return role === Role.OWNER || role === Role.ADMIN;
+}
+
+/** Roles the caller may give or take: owners any, admins any but owner, others none. */
+export function assignableRoles(myRole: Role): Role[] {
+  if (myRole === Role.OWNER) return ordered;
+  if (myRole === Role.ADMIN) return ordered.filter((r) => r !== Role.OWNER);
+  return [];
+}
+
+/** Roles an invitation can carry: never owner. */
+export function invitableRoles(myRole: Role): Role[] {
+  return assignableRoles(myRole).filter((r) => r !== Role.OWNER);
+}

@@ -2,22 +2,22 @@
 
 import { isUnauthenticated } from "@patchpilot/api/errors";
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 
 import { AccountBar } from "./account-bar";
-import { api } from "./api";
 import { LoadError } from "./load-error";
-import { OrganizationList } from "./organization-list";
-import { meKey } from "./session";
+import { meQuery } from "./session";
 import { SignInCard } from "./sign-in-card";
 
-/** Signed-in gate: the API's answer to GetMe decides between sign-in, an error, and the console. */
-export function Home() {
-  const me = useQuery({
-    queryKey: meKey,
-    queryFn: () => api.session.getMe({}),
-    retry: (count, error) => !isUnauthenticated(error) && count < 1,
-  });
+type Props = {
+  /** Local path to come back to after sign-in; the API re-validates it. */
+  returnTo: string;
+  children: ReactNode;
+};
 
+/** Signed-in gate: the API's answer to GetMe decides between sign-in, an error, and the page. */
+export function SessionGate({ returnTo, children }: Props) {
+  const me = useQuery(meQuery);
   if (me.isPending) {
     return (
       <p role="status" className="text-muted-foreground">
@@ -27,7 +27,7 @@ export function Home() {
   }
   if (me.isError) {
     return isUnauthenticated(me.error) ? (
-      <SignInCard />
+      <SignInCard returnTo={returnTo} />
     ) : (
       <LoadError what="your account" onRetry={() => void me.refetch()} retrying={me.isFetching} />
     );
@@ -35,7 +35,7 @@ export function Home() {
   return (
     <div className="space-y-8">
       <AccountBar me={me.data} />
-      <OrganizationList />
+      {children}
     </div>
   );
 }

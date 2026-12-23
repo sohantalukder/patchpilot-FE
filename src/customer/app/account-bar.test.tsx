@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Home } from "./home";
+import { OrganizationList } from "./organization-list";
+import { SessionGate } from "./session-gate";
 import { calls, ok, renderWithClient, reply, resetApi, signedOut, unavailable } from "./test-utils";
 
 vi.mock("./api", async () => ({ api: (await import("./test-utils")).testApi }));
@@ -12,7 +13,11 @@ afterEach(cleanup);
 async function signedIn() {
   reply("GetMe", ok({ identityId: "i1", email: "ana@example.com", displayName: "Ana" }), signedOut);
   reply("ListOrganizations", ok({ organizations: [{ id: "o1", name: "Acme", myRole: "ROLE_OWNER" }] }));
-  renderWithClient(<Home />);
+  renderWithClient(
+    <SessionGate returnTo="/">
+      <OrganizationList />
+    </SessionGate>,
+  );
   expect(await screen.findByText("Acme")).toBeTruthy();
 }
 
