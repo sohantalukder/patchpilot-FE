@@ -15,21 +15,30 @@ concurrency:
 jobs:
   web:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      # Build-time proxy targets; local addresses only, no secrets.
+      CUSTOMER_API_ORIGIN: http://127.0.0.1:8080
+      ADMIN_API_ORIGIN: http://127.0.0.1:8081
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@sohantalukder"
 
-      - name: Install dependencies from lockfiles
-        run: make node-deps
+      - name: Install from lockfile
+        run: pnpm install --frozen-lockfile
+        env:
+          # read:packages token for @sohantalukder/patchpilot-rpc (ADR-0010)
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Typecheck
-        run: make typecheck
-
-      - name: Generated clients match contracts/
-        run: make check-generated
+      - name: Lint, typecheck, test, build
+        run: pnpm ci
