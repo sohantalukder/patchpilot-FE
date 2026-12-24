@@ -41,3 +41,7 @@ If pnpm prints `Failed to switch pnpm to v12.30.1 ... ENOEXEC`, an older pnpm (1
 
 
 Each app proxies `/api/*` to its own Go API, so the browser only ever talks to the app's origin. Production builds refuse a non-https API origin unless it is localhost.
+
+## Container images
+
+`Dockerfile` builds one distroless, non-root image per app (`APP=customer|admin|web`). The private RPC package is read through a BuildKit secret, never a build argument or layer. The images are normally built by patchpilot-BE's single-unit stack (`make deploy-up`, ADR-0011, `docs/ops/deploy.md` there), which runs each dashboard beside its API and proxies `/api` to loopback.
