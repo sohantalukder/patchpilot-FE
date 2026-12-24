@@ -25,6 +25,7 @@ describe("createNextConfig", () => {
     const config = createNextConfig({ apiOriginVar: "CUSTOMER_API_ORIGIN", indexable: false, env: { CUSTOMER_API_ORIGIN: "http://127.0.0.1:8080" } });
     expect(await config.rewrites()).toEqual([{ source: "/api/:path*", destination: "http://127.0.0.1:8080/:path*" }]);
     expect(config.poweredByHeader).toBe(false);
+    expect(config.allowedDevOrigins).toEqual(["127.0.0.1"]);
   });
 
   it("has no proxy for apps without an API", async () => {

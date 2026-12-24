@@ -68,6 +68,9 @@ export function createNextConfig({ apiOriginVar, indexable, localOrigin, env = p
   return {
     reactStrictMode: true,
     poweredByHeader: false,
+    // Local development runs on 127.0.0.1 (the address the APIs and the IdP accept); the dev
+    // server otherwise blocks its own scripts for any host but localhost, so pages never hydrate.
+    allowedDevOrigins: ["127.0.0.1"],
     output: "standalone",
     outputFileTracingRoot: workspaceRoot,
     transpilePackages: ["@patchpilot/ui", "@patchpilot/api"],
