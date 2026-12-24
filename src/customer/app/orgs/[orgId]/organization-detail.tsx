@@ -9,12 +9,13 @@ import { canManage } from "../../permissions";
 import { roleLabel } from "../../role-label";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { ApiTokens } from "./api-tokens";
+import { AppsSection } from "./apps-section";
 import { Invitations } from "./invitations";
 import { MemberList } from "./member-list";
 import { getOrganization, orgKeys } from "./queries";
 import { RenameOrganizationForm } from "./rename-organization-form";
 
-/** One organization: settings, invitations and API tokens for owners and admins, members for everyone in it. */
+/** One organization: apps and members for everyone in it; settings, invitations and API tokens for owners and admins. */
 export function OrganizationDetail({ orgId }: { orgId: string }) {
   const org = useQuery({ queryKey: orgKeys.organization(orgId), queryFn: () => getOrganization(orgId) });
   useEndSessionOnUnauthenticated(org.error);
@@ -56,6 +57,7 @@ export function OrganizationDetail({ orgId }: { orgId: string }) {
         <h1 className="mt-3 break-words font-heading text-2xl font-semibold tracking-tight sm:text-3xl">{org.data.name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">Your role: {roleLabel(org.data.myRole)}</p>
       </div>
+      <AppsSection orgId={orgId} canRegister={manage} />
       {manage ? <RenameOrganizationForm org={org.data} /> : null}
       <MemberList orgId={orgId} myRole={org.data.myRole} />
       {manage ? <Invitations orgId={orgId} myRole={org.data.myRole} /> : null}

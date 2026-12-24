@@ -24,6 +24,7 @@ function signedInAs(identityId: string, myRole: string) {
   reply("ListMembers", ok({ members: [ana, bo] }));
   reply("ListInvitations", ok({ invitations: [] }));
   reply("ListApiTokens", ok({}));
+  reply("ListApps", ok({}));
   renderWithClient(
     <SessionGate returnTo="/orgs/o1">
       <OrganizationDetail orgId="o1" />
