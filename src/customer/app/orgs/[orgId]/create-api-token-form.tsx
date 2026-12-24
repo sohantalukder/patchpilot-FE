@@ -13,8 +13,14 @@ import { nameError } from "../../name-rule";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { orgKeys } from "./queries";
 
-/** The only scope the API knows today; app and release scopes arrive with P3. */
-const scopes = ["org:read"];
+/** Scopes the API knows (ADR-0012), with what each lets a token do. */
+const scopeChoices = [
+  { scope: "apps:read", label: "Read apps, runtimes and releases", hint: "apps:read" },
+  { scope: "releases:write", label: "Register store builds (the CLI's release register)", hint: "releases:write" },
+  { scope: "org:read", label: "Read this organization's name", hint: "org:read" },
+];
+/** What the CLI needs, so the common case is one click. */
+const defaultScopes = ["apps:read", "releases:write"];
 const lifetimes = [7, 30, 90, 180, 365];
 
 type Issued = { name: string; secret: string };
@@ -27,9 +33,11 @@ export function CreateApiTokenForm({ orgId }: { orgId: string }) {
   const [name, setName] = useState("");
   const [days, setDays] = useState(90);
   const [fieldError, setFieldError] = useState<string>();
+  const [scopes, setScopes] = useState<string[]>(defaultScopes);
+  const [scopeError, setScopeError] = useState<string>();
   const [issued, setIssued] = useState<Issued>();
   const create = useMutation({
-    mutationFn: (vars: { name: string; lifetimeDays: number }) => api.apiTokens.createApiToken({ organizationId: orgId, scopes, ...vars }),
+    mutationFn: (vars: { name: string; lifetimeDays: number; scopes: string[] }) => api.apiTokens.createApiToken({ organizationId: orgId, ...vars }),
     gcTime: 0,
   });
   useEndSessionOnUnauthenticated(create.error);
@@ -38,12 +46,14 @@ export function CreateApiTokenForm({ orgId }: { orgId: string }) {
     event.preventDefault();
     const problem = nameError(name, "token");
     setFieldError(problem);
+    setScopeError(scopes.length === 0 ? "Choose at least one scope." : undefined);
     if (problem) {
       input.current?.focus();
       return;
     }
+    if (scopes.length === 0) return;
     try {
-      const res = await create.mutateAsync({ name: name.trim(), lifetimeDays: days });
+      const res = await create.mutateAsync({ name: name.trim(), lifetimeDays: days, scopes });
       setIssued({ name: res.apiToken?.name ?? name.trim(), secret: res.secret });
       create.reset();
       setName("");
@@ -98,9 +108,29 @@ export function CreateApiTokenForm({ orgId }: { orgId: string }) {
           </select>
         </div>
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">
-        Access: read this organization and its members (<code>org:read</code>).
-      </p>
+      <fieldset className="mt-4" aria-describedby={scopeError ? `${id}-scope-error` : undefined}>
+        <legend className="text-sm font-medium">Access</legend>
+        {scopeError ? (
+          <p id={`${id}-scope-error`} className="mt-1 text-sm text-destructive">
+            {scopeError}
+          </p>
+        ) : null}
+        <div className="mt-2 space-y-1">
+          {scopeChoices.map((c) => (
+            <label key={c.scope} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={scopes.includes(c.scope)}
+                onChange={(e) => setScopes(e.target.checked ? [...scopes, c.scope] : scopes.filter((s) => s !== c.scope))}
+                className="size-4"
+              />
+              <span>
+                {c.label} <code className="text-muted-foreground">{c.hint}</code>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <button type="submit" disabled={create.isPending} className={`mt-4 ${buttonClass.primary}`}>
         {create.isPending ? "Creating token…" : "Create token"}
       </button>

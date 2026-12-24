@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { calls, ok, renderWithClient, reply, resetApi } from "../../test-utils";
+import { bodies, calls, ok, renderWithClient, reply, resetApi } from "../../test-utils";
 import { ApiTokens } from "./api-tokens";
 
 vi.mock("../../api", async () => ({ api: (await import("../../test-utils")).testApi }));
@@ -42,9 +42,26 @@ describe("ApiTokens", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create token" }));
     expect(((await screen.findByLabelText("Token")) as HTMLInputElement).value).toBe(secret);
     expect(await screen.findByText("GitHub Actions", { selector: "li p", exact: false })).toBeTruthy();
+    expect(bodies.CreateApiToken?.[0]).toMatchObject({ name: "GitHub Actions", lifetimeDays: 30, scopes: ["apps:read", "releases:write"] });
 
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(document.body.textContent).not.toContain(secret);
+  });
+
+  it("sends the scopes chosen and needs at least one", async () => {
+    reply("ListApiTokens", ok({}));
+    reply("CreateApiToken", ok({ apiToken: active, secret }));
+    renderWithClient(<ApiTokens orgId="o1" />);
+    fireEvent.change(await screen.findByLabelText("Token name"), { target: { value: "Reader" } });
+    fireEvent.click(screen.getByLabelText(/Register store builds/));
+    fireEvent.click(screen.getByLabelText(/Read apps, runtimes and releases/));
+    fireEvent.click(screen.getByRole("button", { name: "Create token" }));
+    expect(screen.getByText("Choose at least one scope.")).toBeTruthy();
+    expect(calls).not.toContain("CreateApiToken");
+    fireEvent.click(screen.getByLabelText(/Read this organization's name/));
+    fireEvent.click(screen.getByRole("button", { name: "Create token" }));
+    await screen.findByLabelText("Token");
+    expect(bodies.CreateApiToken?.[0]).toMatchObject({ scopes: ["org:read"] });
   });
 
   it("revokes after confirmation", async () => {
