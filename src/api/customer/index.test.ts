@@ -17,10 +17,12 @@ describe("createCustomerApi", () => {
     await api.session.getMe({});
     await api.organizations.listOrganizations({});
     await api.apiTokens.listApiTokens({});
+    await api.apps.listApps({});
     expect(calls.map((c) => c.url)).toEqual([
       "/api/patchpilot.customer.v1.SessionService/GetMe",
       "/api/patchpilot.customer.v1.OrganizationService/ListOrganizations",
       "/api/patchpilot.customer.v1.ApiTokenService/ListApiTokens",
+      "/api/patchpilot.customer.v1.AppService/ListApps",
     ]);
   });
 });
