@@ -1,8 +1,8 @@
 import { SignInCard as Card } from "@patchpilot/ui/sign-in-card";
 
-/** Sign-in goes through the API's OIDC redirect flow, which re-validates returnTo as a local path. */
-export function signInHref(returnTo: string) {
-  return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}`;
+/** Sign-in goes through the API's OIDC redirect flow, which re-validates returnTo as a local path. reauth forces a fresh sign-in (step-up). */
+export function signInHref(returnTo: string, reauth = false) {
+  return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}${reauth ? "&reauth=true" : ""}`;
 }
 
 /** Shown when the API reports no valid customer session. */

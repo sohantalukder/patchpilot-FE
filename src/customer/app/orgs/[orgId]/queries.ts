@@ -10,6 +10,10 @@ export const orgKeys = {
   app: (orgId: string, appId: string) => ["org", orgId, "app", appId] as const,
   runtimes: (orgId: string, appId: string) => ["org", orgId, "app", appId, "runtimes"] as const,
   releases: (orgId: string, appId: string) => ["org", orgId, "app", appId, "releases"] as const,
+  updates: (orgId: string, appId: string) => ["org", orgId, "app", appId, "updates"] as const,
+  update: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId] as const,
+  deployments: (orgId: string, appId: string) => ["org", orgId, "app", appId, "deployments"] as const,
+  deployment: (orgId: string, appId: string, id: string) => ["org", orgId, "app", appId, "deployment", id] as const,
 };
 
 export async function getOrganization(orgId: string) {
@@ -46,4 +50,24 @@ export async function listRuntimes(orgId: string, appId: string) {
 
 export async function listReleases(orgId: string, appId: string) {
   return (await api.apps.listReleases({ organizationId: orgId, appId })).releases;
+}
+
+export async function listUpdates(orgId: string, appId: string) {
+  return (await api.apps.listUpdates({ organizationId: orgId, appId })).updates;
+}
+
+export async function getUpdate(orgId: string, appId: string, updateId: string) {
+  const res = await api.apps.getUpdate({ organizationId: orgId, appId, updateId });
+  if (!res.update) throw new Error("update missing from response");
+  return { update: res.update, files: res.files };
+}
+
+export async function listDeployments(orgId: string, appId: string) {
+  return (await api.deployments.listDeployments({ organizationId: orgId, appId })).deployments;
+}
+
+export async function getDeployment(orgId: string, appId: string, deploymentId: string) {
+  const res = await api.deployments.getDeployment({ organizationId: orgId, appId, deploymentId });
+  if (!res.deployment) throw new Error("deployment missing from response");
+  return { deployment: res.deployment, steps: res.steps, approvalRequest: res.approvalRequest };
 }

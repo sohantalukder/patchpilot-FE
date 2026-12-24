@@ -13,10 +13,14 @@ import { nameError } from "../../name-rule";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { orgKeys } from "./queries";
 
-/** Scopes the API knows (ADR-0012), with what each lets a token do. */
+/** Scopes the API knows (ADR-0012, ADR-0013), with what each lets a token do. */
 const scopeChoices = [
   { scope: "apps:read", label: "Read apps, runtimes and releases", hint: "apps:read" },
   { scope: "releases:write", label: "Register store builds (the CLI's release register)", hint: "releases:write" },
+  { scope: "artifacts:write", label: "Upload update files (bundles and assets)", hint: "artifacts:write" },
+  { scope: "updates:write", label: "Draft updates and submit their signatures", hint: "updates:write" },
+  { scope: "roots:write", label: "Upload signed trust roots (key rotation)", hint: "roots:write" },
+  { scope: "deployments:write", label: "Request deployments and publish signed steps", hint: "deployments:write" },
   { scope: "org:read", label: "Read this organization's name", hint: "org:read" },
 ];
 /** What the CLI needs, so the common case is one click. */

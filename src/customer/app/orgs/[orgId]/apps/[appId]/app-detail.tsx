@@ -10,8 +10,10 @@ import { platformLabel } from "../../app-rules";
 import { getApp, orgKeys } from "../../queries";
 import { ReleaseHistory } from "./release-history";
 import { RuntimeList } from "./runtime-list";
+import { DeploymentList } from "./deployment-list";
+import { UpdateList } from "./update-list";
 
-/** One app: platforms, channels, registered runtimes and store releases. */
+/** One app: platforms, channels, deployments, updates, registered runtimes and store releases. */
 export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
   const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
   useEndSessionOnUnauthenticated(app.error);
@@ -84,6 +86,8 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
         </div>
       </section>
 
+      <DeploymentList orgId={orgId} appId={appId} />
+      <UpdateList orgId={orgId} appId={appId} />
       <ReleaseHistory orgId={orgId} appId={appId} slug={a.slug} />
       <RuntimeList orgId={orgId} appId={appId} />
     </div>

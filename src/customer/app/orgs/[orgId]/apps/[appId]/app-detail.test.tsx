@@ -25,6 +25,8 @@ describe("AppDetail", () => {
     reply("ListRuntimes", ok({
       runtimes: [{ id: "rt1", platform: "PLATFORM_ANDROID", fingerprint: fp("a"), frameworkVersion: "0.89.1", engineVersion: "260318099.0.9", buildVariant: "release", releaseCount: 1 }],
     }));
+    reply("ListUpdates", ok({}));
+    reply("ListDeployments", ok({}));
     renderWithClient(<AppDetail orgId="o1" appId="a1" />);
     expect(await screen.findByRole("heading", { name: "Shop" })).toBeTruthy();
     expect(screen.getByText("com.example.shop")).toBeTruthy();
@@ -40,6 +42,8 @@ describe("AppDetail", () => {
     reply("GetApp", ok({ app }));
     reply("ListReleases", ok({}));
     reply("ListRuntimes", ok({}));
+    reply("ListUpdates", ok({}));
+    reply("ListDeployments", ok({}));
     renderWithClient(<AppDetail orgId="o1" appId="a1" />);
     expect(await screen.findByText("No releases yet.")).toBeTruthy();
     expect(screen.getByText(/patchpilot init --app shop/)).toBeTruthy();
