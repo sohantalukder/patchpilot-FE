@@ -28,6 +28,7 @@ describe("rpcCode", () => {
 
   it("maps the codes screens act on", () => {
     expect(rpcCode(new ConnectError("", Code.PermissionDenied))).toBe("permission_denied");
+    expect(rpcCode(new ConnectError("", Code.Aborted))).toBe("aborted");
     expect(rpcCode(new ConnectError("", Code.NotFound))).toBe("not_found");
     expect(rpcCode(new ConnectError("", Code.InvalidArgument))).toBe("invalid_argument");
     expect(rpcCode(new ConnectError("", Code.AlreadyExists))).toBe("already_exists");

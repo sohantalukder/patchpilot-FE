@@ -17,7 +17,7 @@
     "@bufbuild/protobuf": "2.17.0",
     "@connectrpc/connect": "2.4.2",
     "@connectrpc/connect-web": "2.4.2",
-    "@sohantalukder/patchpilot-rpc": "0.4.0"
+    "@sohantalukder/patchpilot-rpc": "0.6.0"
   },
   "devDependencies": {
     "@patchpilot/config": "workspace:*",

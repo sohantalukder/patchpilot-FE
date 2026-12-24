@@ -9,6 +9,7 @@ export type RpcCode =
   | "failed_precondition"
   | "already_exists"
   | "resource_exhausted"
+  | "aborted"
   | "other";
 
 const known: Partial<Record<Code, RpcCode>> = {
@@ -19,6 +20,7 @@ const known: Partial<Record<Code, RpcCode>> = {
   [Code.FailedPrecondition]: "failed_precondition",
   [Code.AlreadyExists]: "already_exists",
   [Code.ResourceExhausted]: "resource_exhausted",
+  [Code.Aborted]: "aborted",
 };
 
 /**
