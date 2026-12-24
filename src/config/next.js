@@ -56,11 +56,13 @@ export function securityHeaders({ indexable, production }) {
 
 /**
  * Builds a Next.js config for one app.
- * @param {{ apiOriginVar?: string, indexable: boolean, env?: Record<string, string | undefined> }} options
+ * @param {{ apiOriginVar?: string, indexable: boolean, localOrigin?: string, env?: Record<string, string | undefined> }} options
  *   apiOriginVar names the env variable with this app's Go API origin; omit it for apps without an API.
+ *   localOrigin is the app's address in local development (e.g. http://127.0.0.1:3000). Outside production,
+ *   requests to localhost redirect there: the API accepts only that Origin, and the IdP returns only there.
  * @returns {import("next").NextConfig}
  */
-export function createNextConfig({ apiOriginVar, indexable, env = process.env }) {
+export function createNextConfig({ apiOriginVar, indexable, localOrigin, env = process.env }) {
   const origin = apiOriginVar ? apiOrigin(env, apiOriginVar) : undefined;
   const headers = securityHeaders({ indexable, production: env.NODE_ENV === "production" });
   return {
@@ -74,6 +76,10 @@ export function createNextConfig({ apiOriginVar, indexable, env = process.env })
     },
     async rewrites() {
       return origin ? [{ source: "/api/:path*", destination: `${origin}/:path*` }] : [];
+    },
+    async redirects() {
+      if (!localOrigin || env.NODE_ENV === "production") return [];
+      return [{ source: "/:path*", has: [{ type: "host", value: "localhost" }], destination: `${localOrigin}/:path*`, permanent: false }];
     },
   };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { isUnauthenticated } from "@patchpilot/api/errors";
+import { isUnauthenticated, rpcCode } from "@patchpilot/api/errors";
 import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
@@ -9,11 +9,11 @@ import { api } from "./api";
 /** Query key of the signed-in identity; every other query belongs to that session. */
 export const meKey = ["me"] as const;
 
-/** The signed-in identity. A 401 is final (signed out); other failures retry once. */
+/** The signed-in identity. Answers from the API (401, refused origin) are final; only outages retry once. */
 export const meQuery = queryOptions({
   queryKey: meKey,
   queryFn: () => api.session.getMe({}),
-  retry: (count, error) => !isUnauthenticated(error) && count < 1,
+  retry: (count, error) => rpcCode(error) === "other" && count < 1,
 });
 
 /** The signed-in identity, for components rendered inside `SessionGate` (undefined elsewhere). */

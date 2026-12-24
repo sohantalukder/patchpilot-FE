@@ -42,6 +42,13 @@ describe("staff console", () => {
     expect(document.body.textContent).not.toContain("10.0.0.5");
   });
 
+  it("explains a refused origin instead of calling it an outage", async () => {
+    reply("GetMe", { status: 403, body: { code: "permission_denied", message: "request origin not allowed" } });
+    renderHome();
+    expect(await screen.findByText("This address isn't accepted by the API.")).toBeTruthy();
+    expect(screen.queryByText("We couldn't load your staff account.")).toBeNull();
+  });
+
   it("explains an account with no roles and never lists staff", async () => {
     reply("GetMe", ok({ identityId: "s3", displayName: "New" }));
     renderHome();

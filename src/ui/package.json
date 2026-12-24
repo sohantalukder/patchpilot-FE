@@ -15,7 +15,8 @@
     "./confirm-button": "./controls/confirm-button.tsx",
     "./text-field": "./controls/text-field.tsx",
     "./one-time-secret": "./controls/one-time-secret.tsx",
-    "./sign-in-card": "./controls/sign-in-card.tsx"
+    "./sign-in-card": "./controls/sign-in-card.tsx",
+    "./origin-refused": "./controls/origin-refused.tsx"
   },
   "scripts": {
     "lint": "eslint .",

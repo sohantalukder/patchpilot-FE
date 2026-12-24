@@ -36,6 +36,15 @@ describe("SessionGate", () => {
     expect(document.body.textContent).not.toContain("10.0.0.5");
   });
 
+  it("explains a refused origin instead of calling it an outage", async () => {
+    reply("GetMe", { status: 403, body: { code: "permission_denied", message: "request origin not allowed" } });
+    renderGate();
+    expect(await screen.findByText("This address isn't accepted by the API.")).toBeTruthy();
+    expect(screen.queryByText("We couldn't load your account.")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(document.body.textContent).not.toContain("request origin not allowed");
+  });
+
   it("shows the signed-in identity and an empty state for a new account", async () => {
     reply("GetMe", ok({ identityId: "i1", email: "ana@example.com", displayName: "Ana" }));
     reply("ListOrganizations", ok({ organizations: [] }));

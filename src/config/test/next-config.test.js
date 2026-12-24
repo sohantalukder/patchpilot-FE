@@ -32,6 +32,16 @@ describe("createNextConfig", () => {
     expect(await config.rewrites()).toEqual([]);
   });
 
+  it("sends localhost to the app's local origin in development only", async () => {
+    const dev = createNextConfig({ indexable: false, localOrigin: "http://127.0.0.1:3001", env: { NODE_ENV: "development" } });
+    expect(await dev.redirects()).toEqual([
+      { source: "/:path*", has: [{ type: "host", value: "localhost" }], destination: "http://127.0.0.1:3001/:path*", permanent: false },
+    ]);
+    const prod = createNextConfig({ indexable: false, localOrigin: "http://127.0.0.1:3001", env: { NODE_ENV: "production" } });
+    expect(await prod.redirects()).toEqual([]);
+    expect(await createNextConfig({ indexable: true, env: {} }).redirects()).toEqual([]);
+  });
+
   it("fails the build when a proxied app has no valid API_ORIGIN", () => {
     expect(() => createNextConfig({ apiOriginVar: "ADMIN_API_ORIGIN", indexable: false, env: {} })).toThrow(/ADMIN_API_ORIGIN is required/);
   });

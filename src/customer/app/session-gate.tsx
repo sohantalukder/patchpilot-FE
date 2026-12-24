@@ -1,7 +1,8 @@
 "use client";
 
-import { isUnauthenticated } from "@patchpilot/api/errors";
+import { rpcCode } from "@patchpilot/api/errors";
 import { LoadError } from "@patchpilot/ui/load-error";
+import { OriginRefused } from "@patchpilot/ui/origin-refused";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -26,11 +27,10 @@ export function SessionGate({ returnTo, children }: Props) {
     );
   }
   if (me.isError) {
-    return isUnauthenticated(me.error) ? (
-      <SignInCard returnTo={returnTo} />
-    ) : (
-      <LoadError what="your account" onRetry={() => void me.refetch()} retrying={me.isFetching} />
-    );
+    const code = rpcCode(me.error);
+    if (code === "unauthenticated") return <SignInCard returnTo={returnTo} />;
+    if (code === "permission_denied") return <OriginRefused />;
+    return <LoadError what="your account" onRetry={() => void me.refetch()} retrying={me.isFetching} />;
   }
   return (
     <div className="space-y-8">
