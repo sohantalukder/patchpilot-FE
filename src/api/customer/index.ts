@@ -5,6 +5,7 @@ import { Analytics } from "@sohantalukder/patchpilot-rpc/customer/v1/analytics";
 import { ApiTokens } from "@sohantalukder/patchpilot-rpc/customer/v1/api_token";
 import { Apps } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
 import { Billing } from "@sohantalukder/patchpilot-rpc/customer/v1/billing";
+import { Data } from "@sohantalukder/patchpilot-rpc/customer/v1/data";
 import { Deployments } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
 import { Exports } from "@sohantalukder/patchpilot-rpc/customer/v1/export";
 import { Organizations } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
@@ -23,7 +24,8 @@ export type { SupportGrant } from "@sohantalukder/patchpilot-rpc/customer/v1/sup
 export type { AttachmentUpload, Ticket, TicketAttachment, TicketMessage, TicketSummary } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
 export type { Webhook, WebhookDelivery } from "@sohantalukder/patchpilot-rpc/customer/v1/webhooks";
 export type { AppActivations, GetBillingData, GetUsageData, Invoice, Plan, Subscription, Usage } from "@sohantalukder/patchpilot-rpc/customer/v1/billing";
-export { DeploymentState, type Deployment, type DeploymentHold, type DeploymentStep, type Guardrail } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
+export { DeploymentState, DeploymentTrack, type Deployment, type DeploymentHold, type DeploymentStep, type Guardrail } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
+export { DataRevisionStatus, type DataConfigEntry, type DataResource, type DataRevision, type DataRevisionResource, type DataSchema, type GetRevisionData } from "@sohantalukder/patchpilot-rpc/customer/v1/data";
 export { Role, type AuditEvent, type Invitation, type Member, type Organization } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 
 /** RPC clients for the customer API. Only the customer app may import this. */
@@ -42,6 +44,7 @@ export function createCustomerApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     tickets: dataClient(createClient(Tickets, transport)),
     exports: dataClient(createClient(Exports, transport)),
     webhooks: dataClient(createClient(Webhooks, transport)),
+    data: dataClient(createClient(Data, transport)),
   };
 }
 
