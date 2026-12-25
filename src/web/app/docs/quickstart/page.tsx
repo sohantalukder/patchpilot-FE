@@ -60,7 +60,8 @@ export default function QuickstartPage() {
         <p>
           Paste the token when asked (tokens start with <code>ppat_</code>; the input is visible), or pipe it in with{" "}
           <code>--token-stdin</code>. The CLI checks it against the API and saves it in your user config folder, readable only by you. In
-          CI, set <code>PATCHPILOT_API_URL</code> and <code>PATCHPILOT_TOKEN</code> instead.
+          CI, set <code>PATCHPILOT_API_URL</code> and <code>PATCHPILOT_TOKEN</code> instead; see{" "}
+          <Link href="/docs/ci">GitHub Actions</Link>.
         </p>
       </DocSection>
 

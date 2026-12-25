@@ -10,6 +10,7 @@ const expected = [
   "/docs/react-native-sdk",
   "/docs/signing",
   "/docs/rollouts",
+  "/docs/ci",
   "/docs/billing",
   "/docs/support",
 ];

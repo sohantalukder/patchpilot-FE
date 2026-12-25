@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
@@ -35,7 +36,8 @@ export default function CliPage() {
         <p>
           Give each token only the scopes its job needs: <code>apps:read</code>, <code>releases:write</code>, <code>artifacts:write</code>,{" "}
           <code>roots:write</code>, <code>updates:write</code>, <code>deployments:write</code>. Commands that work on a project read{" "}
-          <code>patchpilot.json</code> from <code>--dir</code>, which defaults to the current folder.
+          <code>patchpilot.json</code> from <code>--dir</code>, which defaults to the current folder.{" "}
+          <Link href="/docs/ci">GitHub Actions</Link> has a full workflow with one token per job.
         </p>
       </DocSection>
 
