@@ -132,11 +132,17 @@ function PriceForm({ plan, onDone }: { plan: PlanVersion; onDone: () => void }) 
         value={value}
         onChange={(e) => setValue(e.target.value)}
         aria-invalid={set.isError || undefined}
+        aria-describedby={set.isError ? `price-error-${plan.id}` : undefined}
         className="h-8 w-44 rounded-md border bg-background px-2 font-mono text-[13px]"
       />
       <button type="submit" className={buttonClass.secondary} disabled={set.isPending || value.trim() === ""}>
         Set
       </button>
+      {set.isError ? (
+        <p id={`price-error-${plan.id}`} role="alert" className="text-sm text-destructive">
+          {rpcCode(set.error) === "invalid_argument" ? "That isn't a Paddle price ID (pri_ and 26 characters)." : "That didn't work. Try again."}
+        </p>
+      ) : null}
     </form>
   );
 }
