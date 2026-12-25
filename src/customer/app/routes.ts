@@ -17,6 +17,7 @@ export const routes = {
   appUpdates: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/updates`,
   appReleases: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/releases`,
   appRuntimes: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/runtimes`,
+  appKeys: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/keys`,
   update: (orgId: string, appId: string, updateId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/updates/${seg(updateId)}`,
   deployment: (orgId: string, appId: string, deploymentId: string) =>
     `/orgs/${seg(orgId)}/apps/${seg(appId)}/deployments/${seg(deploymentId)}`,

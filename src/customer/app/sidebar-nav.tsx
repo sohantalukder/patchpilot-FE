@@ -165,7 +165,7 @@ function AppBranch({ orgId, app, open, pathname, live }: { orgId: string; app: A
         <ChevronRight aria-hidden className={`!size-3.5 text-sidebar-muted transition-transform ${shown ? "rotate-90" : ""}`} />
         <Initial name={app.name} shape="square" className="size-5 rounded-[5px] text-[10px]" />
         <span className="truncate">{app.name}</span>
-        {live ? <span aria-label="Live update" className="ml-auto size-1.5 shrink-0 rounded-full bg-brand" /> : null}
+        {live ? <span role="img" aria-label="Live update" className="ml-auto size-1.5 shrink-0 rounded-full bg-brand" /> : null}
       </SidebarMenuButton>
       {shown ? (
         <SidebarMenuSub>

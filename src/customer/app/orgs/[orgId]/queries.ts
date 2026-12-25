@@ -10,6 +10,7 @@ export const orgKeys = {
   app: (orgId: string, appId: string) => ["org", orgId, "app", appId] as const,
   runtimes: (orgId: string, appId: string) => ["org", orgId, "app", appId, "runtimes"] as const,
   releases: (orgId: string, appId: string) => ["org", orgId, "app", appId, "releases"] as const,
+  roots: (orgId: string, appId: string) => ["org", orgId, "app", appId, "roots"] as const,
   updates: (orgId: string, appId: string) => ["org", orgId, "app", appId, "updates"] as const,
   update: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId] as const,
   deployments: (orgId: string, appId: string) => ["org", orgId, "app", appId, "deployments"] as const,
@@ -55,6 +56,10 @@ export async function getApp(orgId: string, appId: string) {
 
 export async function listRuntimes(orgId: string, appId: string) {
   return (await api.apps.listRuntimes({ organizationId: orgId, appId })).runtimes;
+}
+
+export async function listRoots(orgId: string, appId: string) {
+  return (await api.apps.listRoots({ organizationId: orgId, appId })).roots;
 }
 
 export async function listReleases(orgId: string, appId: string) {

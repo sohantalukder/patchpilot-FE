@@ -6,6 +6,7 @@ import { Section, EmptyState, PageHeader } from "@patchpilot/ui/page";
 import { canManage } from "../../../permissions";
 import { OrgPage } from "../org-page";
 import { RenameOrganizationForm } from "../rename-organization-form";
+import { OrganizationExport } from "./organization-export";
 import { SupportAccess } from "./support-access";
 
 /** Organization settings, for owners and admins. */
@@ -21,6 +22,7 @@ export function SettingsPage({ orgId }: { orgId: string }) {
                 <RenameOrganizationForm org={org} />
               </Section>
               <SupportAccess orgId={orgId} isOwner={org.myRole === Role.OWNER} />
+              <OrganizationExport orgId={orgId} />
             </>
           ) : (
             <EmptyState title="Only owners and admins change organization settings." />
