@@ -6,7 +6,6 @@ import { rpcCode } from "@patchpilot/api/errors";
 import { SelectField } from "@patchpilot/ui/select-field";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { Badge } from "@patchpilot/ui/components/badge";
-import { TableCell, TableRow } from "@patchpilot/ui/components/table";
 import { ConfirmButton } from "@patchpilot/ui/confirm-button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -18,6 +17,12 @@ import { staffKey } from "./staff-query";
 import { staffRoleLabel, staffRoles } from "./staff-role-label";
 
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+/** Column layout shared by the list header and each row; rows stack into labelled fields below md. */
+export const staffGrid = "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)] md:gap-4";
+
+/** Field label: visible when the row is stacked, screen-reader only once the list header shows the columns. */
+const fieldLabel = "mb-1 block text-xs font-medium text-muted-foreground md:sr-only";
 
 type Change = { kind: "grant" | "revoke"; role: StaffRole };
 
@@ -39,34 +44,34 @@ export function StaffRow({ member, isMe }: { member: StaffMember; isMe: boolean 
   const lastLogin = member.lastLoginTime ? timestampDate(member.lastLoginTime) : undefined;
   const grantable = missing.includes(toGrant as StaffRole) ? toGrant : missing[0];
   return (
-    <TableRow className="align-top hover:bg-muted/30">
-      <TableCell className="min-w-48 px-4 py-3.5 whitespace-normal">
+    <li className={`grid gap-4 px-4 py-4 md:items-center ${staffGrid}`}>
+      <div className="min-w-0">
         <p className="break-words text-sm font-medium">
           {name}
-          {isMe ? <span className="ml-2 text-sm font-normal text-muted-foreground">(you)</span> : null}
+          {isMe ? <span className="ml-2 font-normal text-muted-foreground">(you)</span> : null}
         </p>
         {member.displayName && member.email ? <p className="break-all text-sm text-muted-foreground">{member.email}</p> : null}
-      </TableCell>
-      <TableCell className="px-4 py-3.5 text-sm text-muted-foreground">
+      </div>
+      <div className="text-sm">
+        <span className={fieldLabel}>Last sign-in</span>
         {lastLogin ? (
-          <>
-            <span className="sr-only">Last sign-in </span>
-            <time dateTime={lastLogin.toISOString()} className="text-foreground tabular-nums">
-              {dateTimeFormat.format(lastLogin)}
-            </time>
-          </>
+          <time dateTime={lastLogin.toISOString()} className="tabular-nums">
+            {dateTimeFormat.format(lastLogin)}
+          </time>
         ) : (
-          "Never signed in"
+          <span className="text-muted-foreground">Never signed in</span>
         )}
-      </TableCell>
-      <TableCell className="px-4 py-3.5 whitespace-normal">
-        <ul aria-label={`Roles of ${name}`} className="flex flex-wrap gap-2">
+      </div>
+      <div className="min-w-0">
+        <span className={fieldLabel}>Roles</span>
+        <ul aria-label={`Roles of ${name}`} className="flex flex-wrap items-center gap-2">
           {member.roles.length === 0 ? <li className="text-sm text-muted-foreground">No roles</li> : null}
           {member.roles.map((role) => (
             <li key={role} className="flex flex-wrap items-center gap-1.5">
               <Badge variant="neutral">{staffRoleLabel(role)}</Badge>
               {isMe ? null : (
                 <ConfirmButton
+                  size="sm"
                   label="Revoke"
                   confirmLabel={`Revoke ${staffRoleLabel(role)}`}
                   onConfirm={() => change.mutate({ kind: "revoke", role })}
@@ -81,32 +86,37 @@ export function StaffRow({ member, isMe }: { member: StaffMember; isMe: boolean 
             <ChangeError error={change.error} />
           </div>
         ) : null}
-      </TableCell>
-      <TableCell className="px-4 py-3.5">
+      </div>
+      <div className="min-w-0">
         {!isMe && grantable !== undefined ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <SelectField
-              hideLabel
-              label="Grant a role"
-              className="w-44"
-              value={String(grantable)}
-              onValueChange={(v) => setToGrant(Number(v) as StaffRole)}
-              options={missing.map((role) => ({ value: String(role), label: staffRoleLabel(role) }))}
-            />
-            <button
-              type="button"
-              onClick={() => change.mutate({ kind: "grant", role: grantable })}
-              disabled={change.isPending}
-              className={buttonClass.primary}
-            >
-              Grant
-            </button>
-          </div>
+          <>
+            <span className={fieldLabel} aria-hidden>
+              Grant a role
+            </span>
+            <div className="flex items-center gap-2">
+              <SelectField
+                hideLabel
+                label="Grant a role"
+                className="min-w-0 flex-1 md:max-w-44"
+                value={String(grantable)}
+                onValueChange={(v) => setToGrant(Number(v) as StaffRole)}
+                options={missing.map((role) => ({ value: String(role), label: staffRoleLabel(role) }))}
+              />
+              <button
+                type="button"
+                onClick={() => change.mutate({ kind: "grant", role: grantable })}
+                disabled={change.isPending}
+                className={buttonClass.primary}
+              >
+                Grant
+              </button>
+            </div>
+          </>
         ) : (
           <span className="text-sm text-muted-foreground">{isMe ? "Not on your own account" : "Has every role"}</span>
         )}
-      </TableCell>
-    </TableRow>
+      </div>
+    </li>
   );
 }
 
@@ -117,7 +127,7 @@ function ChangeError({ error }: { error: unknown }) {
     return (
       <div role="alert" className="rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm">
         <p>For security, confirm it&apos;s you: sign in again, then repeat the change.</p>
-        <a href={staffSignInHref("/", true)} className={`mt-2 ${buttonClass.secondary}`}>
+        <a href={staffSignInHref("/staff", true)} className={`mt-2 ${buttonClass.secondary}`}>
           Sign in again
         </a>
       </div>

@@ -4,6 +4,7 @@ import { LogoMark } from "@patchpilot/ui/brand";
 import { ConsoleShell } from "@patchpilot/ui/console-shell";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AccountBar } from "./account-bar";
@@ -14,6 +15,7 @@ import { StatusPanel } from "./status-panel";
 /** The staff console frame. The frame appears once the staff API confirms the session; until then the page owns the screen. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const me = useQuery(meQuery);
+  const title = usePathname() === "/staff" ? "Staff roles" : "Overview";
   return (
     <ConsoleShell
       tone="staff"
@@ -29,7 +31,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       }
       sidebar={me.isSuccess ? <AdminNav roles={me.data.roles} /> : null}
       sidebarFooter={<StatusPanel compact />}
-      title={<span className="truncate text-sm font-medium">Overview</span>}
+      title={<span className="truncate text-sm font-medium">{title}</span>}
       end={me.isSuccess ? <AccountBar me={me.data} /> : null}
     >
       {children}

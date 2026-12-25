@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SessionGate } from "./session-gate";
 import { StaffHome } from "./staff-home";
+import { StaffRolesPage } from "./staff-roles-page";
 import { calls, ok, renderWithClient, reply, resetApi, signedOut, unavailable, choose, openSelect } from "./test-utils";
 
 vi.mock("./api", async () => ({ api: (await import("./test-utils")).testApi }));
@@ -21,10 +22,18 @@ function renderHome() {
   );
 }
 
+function renderStaff() {
+  renderWithClient(
+    <SessionGate returnTo="/staff">
+      <StaffRolesPage />
+    </SessionGate>,
+  );
+}
+
 function asAdmin() {
   reply("GetMe", ok(admin));
   reply("ListStaff", ok({ staff: [admin, bob] }));
-  renderHome();
+  renderStaff();
 }
 
 describe("staff console", () => {
@@ -60,7 +69,21 @@ describe("staff console", () => {
     reply("GetMe", ok(bob));
     renderHome();
     expect(await screen.findByText("Support")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Staff" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Staff roles/ })).toBeNull();
+    expect(calls).not.toContain("ListStaff");
+  });
+
+  it("points a staff admin from the overview to staff roles without loading the list", async () => {
+    reply("GetMe", ok(admin));
+    renderHome();
+    expect((await screen.findByRole("link", { name: /Staff roles/ })).getAttribute("href")).toBe("/staff");
+    expect(calls).not.toContain("ListStaff");
+  });
+
+  it("tells a non-admin that staff roles are for staff admins, without asking the API", async () => {
+    reply("GetMe", ok(bob));
+    renderStaff();
+    expect(await screen.findByText("Staff admins only.")).toBeTruthy();
     expect(calls).not.toContain("ListStaff");
   });
 
@@ -92,7 +115,7 @@ describe("staff console", () => {
     fireEvent.click(within(bobs).getByRole("button", { name: "Revoke" }));
     fireEvent.click(within(bobs).getByRole("button", { name: "Revoke Support" }));
     const again = await screen.findByRole("link", { name: "Sign in again" });
-    expect(again.getAttribute("href")).toBe("/api/v1/auth/login?returnTo=%2F&reauth=true");
+    expect(again.getAttribute("href")).toBe("/api/v1/auth/login?returnTo=%2Fstaff&reauth=true");
     expect(document.body.textContent).not.toContain("reauthentication required");
   });
 });

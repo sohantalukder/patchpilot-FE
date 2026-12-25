@@ -8,7 +8,9 @@ import { usePathname } from "next/navigation";
 
 /** Staff sidebar: the overview, and staff roles for staff admins. Only pages that exist are listed. */
 export function AdminNav({ roles }: { roles: StaffRole[] }) {
-  const home = usePathname() === "/";
+  const path = usePathname();
+  const home = path === "/";
+  const staff = path === "/staff";
   return (
     <SidebarGroup>
       <SidebarMenu>
@@ -22,8 +24,8 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
         </SidebarMenuItem>
         {roles.includes(StaffRole.STAFF_ADMIN) ? (
           <SidebarMenuItem>
-            <SidebarMenuButton asChild className="h-9">
-              <Link href="/#staff">
+            <SidebarMenuButton asChild isActive={staff} className="h-9">
+              <Link href="/staff" aria-current={staff ? "page" : undefined}>
                 <ShieldCheck />
                 <span>Staff roles</span>
               </Link>

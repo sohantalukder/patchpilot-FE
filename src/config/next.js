@@ -71,6 +71,8 @@ export function createNextConfig({ apiOriginVar, indexable, localOrigin, env = p
     // Local development runs on 127.0.0.1 (the address the APIs and the IdP accept); the dev
     // server otherwise blocks its own scripts for any host but localhost, so pages never hydrate.
     allowedDevOrigins: ["127.0.0.1"],
+    // The dev badge defaults to bottom-left, on top of the console sidebar's footer.
+    devIndicators: { position: "bottom-right" },
     output: "standalone",
     outputFileTracingRoot: workspaceRoot,
     transpilePackages: ["@patchpilot/ui", "@patchpilot/api"],
