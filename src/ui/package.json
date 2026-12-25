@@ -23,7 +23,8 @@
     "./brand": "./brand/logo.tsx",
     "./hooks/*": "./hooks/*.ts",
     "./select-field": "./controls/select-field.tsx",
-    "./initial": "./controls/initial.tsx"
+    "./initial": "./controls/initial.tsx",
+    "./charts": "./charts/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
