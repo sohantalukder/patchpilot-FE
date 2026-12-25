@@ -19,6 +19,7 @@ import { CopyId } from "../../copy-id";
 import { updateLabel } from "../../update-status";
 import { ApprovalPanel } from "./approval-panel";
 import { GuardrailPanel } from "./guardrail-panel";
+import { IncidentHold } from "./incident-hold";
 import { RolloutPanel } from "./rollout-panel";
 import { supersession } from "../../supersession";
 import { StepTrack } from "./step-track";
@@ -86,6 +87,7 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
         }
         description="Prepare each rollout step here, then sign it with your deployment key in the CLI. Nothing reaches devices unsigned."
       />
+      {d.hold ? <IncidentHold hold={d.hold} /> : null}
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-10">

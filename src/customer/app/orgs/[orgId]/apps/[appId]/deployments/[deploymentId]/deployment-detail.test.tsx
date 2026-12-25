@@ -73,4 +73,14 @@ describe("DeploymentDetail", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
     await vi.waitFor(() => expect(bodies.PauseDeployment?.[0]).toMatchObject({ deploymentId: id }));
   });
+
+  it("shows PatchPilot's hold and offers withdraw but not resume", async () => {
+    const hold = { staffName: "Sia from PatchPilot", reason: "Crash reports spiking after this update", holdTime: "2026-12-25T11:00:00Z" };
+    reply("GetDeployment", ok({ deployment: { ...base, state: "DEPLOYMENT_STATE_PAUSED", hold } }));
+    render();
+    expect(await screen.findByText("PatchPilot is holding this deployment paused")).toBeTruthy();
+    expect(screen.getByText("Crash reports spiking after this update")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Withdraw" })).toBeTruthy();
+  });
 });

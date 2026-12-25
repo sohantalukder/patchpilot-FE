@@ -75,7 +75,7 @@ export function RolloutPanel({ orgId, appId, deployment: d, pending }: Props) {
             Pause
           </button>
         ) : null}
-        {d.state === DeploymentState.PAUSED ? (
+        {d.state === DeploymentState.PAUSED && !d.hold ? (
           <button type="button" onClick={() => run.mutate(false)} disabled={run.isPending} className={buttonClass.secondary}>
             Resume
           </button>
