@@ -26,6 +26,8 @@
     "./initial": "./controls/initial.tsx",
     "./help-links": "./controls/help-links.tsx",
     "./toast": "./controls/toast.tsx",
+    "./error-reporting": "./error-reporting/index.ts",
+    "./error-reporting/report": "./error-reporting/report.ts",
     "./charts": "./charts/index.ts"
   },
   "scripts": {
