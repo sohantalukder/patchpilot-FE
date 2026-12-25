@@ -24,6 +24,8 @@
     "./hooks/*": "./hooks/*.ts",
     "./select-field": "./controls/select-field.tsx",
     "./initial": "./controls/initial.tsx",
+    "./help-links": "./controls/help-links.tsx",
+    "./toast": "./controls/toast.tsx",
     "./charts": "./charts/index.ts"
   },
   "scripts": {

@@ -15,7 +15,7 @@ export function Initial({ name, shape = "circle", className = "size-8 text-sm" }
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center bg-primary font-semibold text-primary-foreground",
+        "grid shrink-0 place-items-center bg-muted font-semibold text-muted-foreground ring-1 ring-border ring-inset",
         shape === "circle" ? "rounded-full" : "rounded-lg",
         className,
       )}
