@@ -17,6 +17,7 @@ import { percentLabel } from "../../deployment-rules";
 import { DeploymentStateBadge } from "../../deployment-state";
 import { shortId } from "../../update-status";
 import { ApprovalPanel } from "./approval-panel";
+import { GuardrailPanel } from "./guardrail-panel";
 import { RolloutPanel } from "./rollout-panel";
 import { supersession } from "../../supersession";
 import { StepTrack } from "./step-track";
@@ -93,6 +94,12 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
               {canRoll ? <RolloutPanel orgId={orgId} appId={appId} deployment={d} pending={pending} /> : null}
             </div>
           </Section>
+
+          {canRoll ? (
+            <Section id="guardrail" title="Guardrail" description="Pauses new offers when too many installations roll the update back. It never rolls back for you.">
+              <GuardrailPanel orgId={orgId} appId={appId} deployment={d} />
+            </Section>
+          ) : null}
 
           {d.state === DeploymentState.AWAITING_APPROVAL ? (
             <Section id="approval" title="Approval" description={approval}>

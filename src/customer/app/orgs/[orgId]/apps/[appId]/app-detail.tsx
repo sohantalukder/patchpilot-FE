@@ -19,10 +19,11 @@ import { percentLabel } from "./deployment-rules";
 import { DeploymentStateBadge } from "./deployment-state";
 import { RolloutMeter } from "./rollout-meter";
 import { shortId, UpdateStatusBadge } from "./update-status";
+import { UsageSection } from "./usage-section";
 
 const viewAll = "inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground";
 
-/** The app's overview: headline numbers, what is rolling out now, the latest updates and the channels. */
+/** The app's overview: headline numbers, device usage, what is rolling out now, the latest updates and the channels. */
 export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
   const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
   const deployments = useQuery({ queryKey: orgKeys.deployments(orgId, appId), queryFn: () => listDeployments(orgId, appId) });
@@ -90,6 +91,8 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
         <Stat label="Platforms" value={a.platforms.length} hint={a.platforms.map((p) => platformLabel(p.platform)).join(" · ") || "None registered"} />
         <Stat label="Protected channels" value={protectedCount} hint={`of ${a.channels.length} ${a.channels.length === 1 ? "channel" : "channels"}`} />
       </div>
+
+      <UsageSection orgId={orgId} appId={appId} />
 
       <Section
         id="live"

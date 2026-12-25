@@ -14,6 +14,8 @@ export const orgKeys = {
   update: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId] as const,
   deployments: (orgId: string, appId: string) => ["org", orgId, "app", appId, "deployments"] as const,
   deployment: (orgId: string, appId: string, id: string) => ["org", orgId, "app", appId, "deployment", id] as const,
+  usage: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "usage", days] as const,
+  updateHealth: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId, "health"] as const,
 };
 
 export async function getOrganization(orgId: string) {
@@ -70,4 +72,12 @@ export async function getDeployment(orgId: string, appId: string, deploymentId: 
   const res = await api.deployments.getDeployment({ organizationId: orgId, appId, deploymentId });
   if (!res.deployment) throw new Error("deployment missing from response");
   return { deployment: res.deployment, steps: res.steps, approvalRequest: res.approvalRequest };
+}
+
+export async function getAppUsage(orgId: string, appId: string, days: number) {
+  return api.analytics.getAppUsage({ organizationId: orgId, appId, days });
+}
+
+export async function getUpdateHealth(orgId: string, appId: string, updateId: string) {
+  return api.analytics.getUpdateHealth({ organizationId: orgId, appId, updateId });
 }

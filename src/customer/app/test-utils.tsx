@@ -39,7 +39,8 @@ export function reply(method: string, ...queued: Reply[]) {
   replies.set(method, queued);
 }
 
-export const ok = (body: unknown = {}): Reply => ({ status: 200, body });
+/** A success in the API's response model (ADR-0018): body becomes `data`. */
+export const ok = (body: unknown = {}): Reply => ({ status: 200, body: { data: body, meta: { requestId: "req-test" } } });
 export const signedOut: Reply = { status: 401, body: { code: "unauthenticated", message: "sign-in required" } };
 export const unavailable: Reply = { status: 503, body: { code: "unavailable", message: "dial tcp 10.0.0.5:5432: refused" } };
 
