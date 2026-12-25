@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { backendDir, stateDir, urls } from "./env";
@@ -54,4 +54,21 @@ export function shipToStaging(slug: string, token: string): string {
   if (!deployment) throw new Error("deploy create printed no deployment ID");
   run("deploy", "step", deployment, "--percent", "10", "--key", ".keys/deployment.pem");
   return deployment;
+}
+
+/** Runs the CLI in the project shipToStaging made for this app (its keys are under .keys/), with the given token. */
+export function cliForApp(appId: string, token: string): (...args: string[]) => string {
+  const dir = readdirSync(stateDir)
+    .filter((d) => d.startsWith("project-"))
+    .map((d) => path.join(stateDir, d))
+    .find((d) => {
+      try {
+        return JSON.parse(readFileSync(path.join(d, "patchpilot.json"), "utf8")).appId === appId;
+      } catch {
+        return false;
+      }
+    });
+  if (!dir) throw new Error(`no CLI project for app ${appId}`);
+  const env = { ...process.env, PATCHPILOT_API_URL: urls.customerApi, PATCHPILOT_TOKEN: token };
+  return (...args: string[]) => execFileSync(path.join(stateDir, "patchpilot"), args, { cwd: dir, env, encoding: "utf8" });
 }

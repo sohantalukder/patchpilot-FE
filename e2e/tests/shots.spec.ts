@@ -6,6 +6,7 @@ import { as, type Actor } from "../lib/actors";
 import { freshCustomer, rpcData } from "../lib/auth";
 import { customers, stateDir, urls } from "../lib/env";
 import { fixtures } from "../lib/fixtures";
+import { cliForApp } from "../lib/ship";
 
 // Screenshots of every P9 page in the light theme at 1440 and 390 px, for a person to look at (project "shots",
 // not part of the gate run). Each page must not scroll sideways. Set SHOTS_DIR to keep them somewhere else.
@@ -48,6 +49,54 @@ test("customer pages", async ({ browser }) => {
   const ticket = await rpcData(page, "customer.v1.Tickets/CreateTicket", { organizationId: f.gate.id, subject: "Screenshot ticket", body: "A ticket to photograph." });
   await page.goto(`${org}/support/${ticket.number}`);
   await shoot(page, "customer-ticket");
+});
+
+test("data pages", async ({ browser }) => {
+  const f = fixtures();
+  const app = `${urls.customer}/orgs/${f.gate.id}/apps/${f.app.id}`;
+  // Setup makes a fresh app each run, so give it a schema, a signed revision with flags and a data deployment first.
+  const owner = await as(browser, "owner");
+  await owner.goto(urls.customer);
+  const ids = { organizationId: f.gate.id, appId: f.app.id };
+  const keys = [
+    { key: "home.title", type: "string", default: "Welcome", maxLength: 80, description: "Headline on the home screen" },
+    { key: "maxItems", type: "int", default: 20, min: 1, max: 100 },
+    { key: "theme", type: "string", default: "light", enum: ["light", "dark", "system"] },
+    { key: "checkout.enabled", type: "bool", default: false },
+  ];
+  await rpcData(owner, "customer.v1.Data/CreateSchema", { ...ids, schema: { name: "app-config", major: 1 }, keysJson: JSON.stringify(keys) });
+  const flags = [
+    {
+      key: "checkout.v2",
+      variants: { off: { type: "bool", value: false }, on: { type: "bool", value: true } },
+      default: "off",
+      seed: "shots-checkout-seed-01",
+      rules: [
+        { conditions: [{ field: "channel", op: "eq", value: "beta" }], variant: "on" },
+        { conditions: [{ field: "attribute", name: "tier", op: "in", values: ["gold", "platinum"] }, { field: "appVersion", op: "gte", value: "2.4" }], split: [{ variant: "on", basisPoints: 2500 }, { variant: "off", basisPoints: 7500 }] },
+      ],
+    },
+  ];
+  const draft = await rpcData(owner, "customer.v1.Data/CreateRevisionDraft", { ...ids, platform: "PLATFORM_ANDROID", schema: { name: "app-config", major: 1 }, valuesJson: '{"maxItems":40,"theme":"dark"}', flagsJson: JSON.stringify(flags) });
+  await rpcData(owner, "customer.v1.Data/CreateRevisionDraft", { ...ids, platform: "PLATFORM_ANDROID", schema: { name: "app-config", major: 1 }, valuesJson: '{"maxItems":60}', flagsJson: JSON.stringify(flags) });
+  const token = await rpcData(owner, "customer.v1.ApiTokens/CreateApiToken", { organizationId: f.gate.id, name: `Shots ${f.stamp}`, scopes: ["apps:read", "data:read", "data:write", "deployments:write"], lifetimeDays: 1 });
+  const cli = cliForApp(f.app.id, token.secret);
+  cli("data", "sign", String(draft.revision.number), "--key", ".keys/content.pem");
+  const deployment = /Deployment (\S+):/.exec(cli("deploy", "create", "--track", "data", "--revision", String(draft.revision.number), "--channel", "staging", "--max-percent", "50"))![1]!;
+  cli("deploy", "step", deployment, "--percent", "25", "--key", ".keys/deployment.pem");
+
+  const page = await visit(browser, "owner", [
+    ["data-config", `${app}/data?tab=config`],
+    ["data-flags", `${app}/data?tab=flags`],
+    ["data-resources", `${app}/data?tab=resources`],
+    ["data-revisions", `${app}/data?tab=revisions`],
+    ["data-deployments", `${app}/deployments`],
+  ]);
+  await page.goto(`${app}/deployments/${deployment}`);
+  await shoot(page, "data-deployment");
+  await page.goto(`${app}/data?tab=config`);
+  await page.getByRole("button", { name: "New schema" }).click();
+  await shoot(page, "data-new-schema");
 });
 
 test("staff pages", async ({ browser }) => {

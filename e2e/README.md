@@ -11,7 +11,7 @@ From `patchpilot-BE`: `make dev`, `make migrate`, then `make run-customer`, `mak
 ```sh
 pnpm e2e:install   # once: npm install in e2e/ (Playwright 1.66.1, matching the cached browsers)
 pnpm e2e           # Chromium gate run, plus the sign-in flows in WebKit
-pnpm e2e:shots     # light-theme screenshots of every P9 page at 1440 and 390 px into e2e/.state/shots
+pnpm e2e:shots     # light-theme screenshots of every P9 page and the P10 Data pages at 1440 and 390 px into e2e/.state/shots
 ```
 
 Playwright flags go straight after the script name, for example `pnpm e2e --project=chromium -g consent`. `SHOTS_DIR` changes where screenshots go.
@@ -37,4 +37,5 @@ Every run leaves new organizations, a ticket, a webhook endpoint and audit rows 
 | `04-support-consent-audit` | A member opens a ticket with a log file; support replies and asks for access from the ticket; the owner allows it inline; support sees the organization; the owner revokes and support loses it on reload; security holds the deployment and the customer sees the reason; the staff audit log and the customer's Activity show each step; security releases the hold. |
 | `05-debug-logs` | Security finds a customer request by its request ID in Logs, and the stored request has no session cookie, API token or webhook secret. |
 | `06-webhooks` | A private address is refused; a public endpoint shows its `ppwh_` secret once and never again. |
+| `07-data` | An owner creates a schema (a default outside its limits is caught first), edits flag rules with a split that must add up to 100% and checks the on-page preview, uploads a JSON resource until it is Ready, and drafts a revision that waits for the CLI's signature; the real CLI then signs it and deploys it, and Deployments labels it Data with its revision and schema; a QA member sees the Data page read-only and the API refuses their write. |
 | `sign-in` | Customer and staff (password and one-time code) sign-in from each console's own button, in Chromium and WebKit. |
