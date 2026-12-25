@@ -19,7 +19,7 @@ export type { FunnelPoint, GetAppUsageData, GetUpdateHealthData, UsagePoint } fr
 export type { SupportGrant } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 export type { AppActivations, GetBillingData, GetUsageData, Invoice, Plan, Subscription, Usage } from "@sohantalukder/patchpilot-rpc/customer/v1/billing";
 export { DeploymentState, type Deployment, type DeploymentHold, type DeploymentStep, type Guardrail } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
-export { Role, type Invitation, type Member, type Organization } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
+export { Role, type AuditEvent, type Invitation, type Member, type Organization } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 
 /** RPC clients for the customer API. Only the customer app may import this. */
 export function createCustomerApi(baseUrl = "/api", fetchImpl?: FetchLike) {

@@ -20,6 +20,7 @@ describe("createAdminApi", () => {
     await api.finance.getFinanceOverview({});
     await api.support.listMyGrants({});
     await api.incidents.listHolds({});
+    await api.audit.listStaffAudit({});
     expect(calls.map((c) => c.url)).toEqual([
       "/api/admin.v1.Session/GetMe",
       "/api/admin.v1.Staff/ListStaff",
@@ -27,6 +28,7 @@ describe("createAdminApi", () => {
       "/api/admin.v1.Finance/GetFinanceOverview",
       "/api/admin.v1.Support/ListMyGrants",
       "/api/admin.v1.Incidents/ListHolds",
+      "/api/admin.v1.Audit/ListStaffAudit",
     ]);
   });
 });
