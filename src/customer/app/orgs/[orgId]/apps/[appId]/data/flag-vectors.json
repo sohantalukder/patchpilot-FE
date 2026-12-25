@@ -1,0 +1,675 @@
+{
+ "source": "patchpilot-BE docs/spec/vectors/data-protocol-v1.json, flags section (manifest flags decoded from the signed payload, cases copied as-is). Regenerate when the vectors change.",
+ "flags": [
+  {
+   "key": "banner",
+   "variants": {
+    "a": {
+     "type": "string",
+     "value": "a"
+    },
+    "b": {
+     "type": "string",
+     "value": "b"
+    },
+    "c": {
+     "type": "string",
+     "value": "c"
+    },
+    "off": {
+     "type": "string",
+     "value": "off"
+    }
+   },
+   "default": "off",
+   "seed": "seed-banner-00001",
+   "rules": [
+    {
+     "conditions": [
+      {
+       "field": "platform",
+       "op": "eq",
+       "value": "android"
+      }
+     ],
+     "split": [
+      {
+       "variant": "a",
+       "basisPoints": 2500
+      },
+      {
+       "variant": "b",
+       "basisPoints": 7499
+      },
+      {
+       "variant": "c",
+       "basisPoints": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "checkout.v2",
+   "variants": {
+    "beta": {
+     "type": "string",
+     "value": "beta"
+    },
+    "gold": {
+     "type": "string",
+     "value": "gold"
+    },
+    "new": {
+     "type": "string",
+     "value": "new"
+    },
+    "off": {
+     "type": "string",
+     "value": "off"
+    }
+   },
+   "default": "off",
+   "seed": "seed-checkout-0001",
+   "rules": [
+    {
+     "conditions": [
+      {
+       "field": "channel",
+       "op": "eq",
+       "value": "beta"
+      }
+     ],
+     "variant": "beta"
+    },
+    {
+     "conditions": [
+      {
+       "field": "attribute",
+       "name": "tier",
+       "op": "in",
+       "values": [
+        "gold",
+        "platinum"
+       ]
+      },
+      {
+       "field": "platform",
+       "op": "eq",
+       "value": "ios"
+      }
+     ],
+     "variant": "gold"
+    },
+    {
+     "conditions": [
+      {
+       "field": "appVersion",
+       "op": "gte",
+       "value": "2.0.0"
+      },
+      {
+       "field": "appVersion",
+       "op": "lt",
+       "value": "3.0.0"
+      }
+     ],
+     "variant": "new"
+    }
+   ]
+  },
+  {
+   "key": "list_limit",
+   "variants": {
+    "high": {
+     "type": "int",
+     "value": 200
+    },
+    "low": {
+     "type": "int",
+     "value": 10
+    },
+    "mid": {
+     "type": "int",
+     "value": 50
+    }
+   },
+   "default": "low",
+   "seed": "seed-list-limit-01",
+   "rules": [
+    {
+     "conditions": [
+      {
+       "field": "channel",
+       "op": "in",
+       "values": [
+        "staging",
+        "beta"
+       ]
+      }
+     ],
+     "variant": "high"
+    },
+    {
+     "conditions": [],
+     "split": [
+      {
+       "variant": "low",
+       "basisPoints": 5000
+      },
+      {
+       "variant": "mid",
+       "basisPoints": 5000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "min_version",
+   "variants": {
+    "mid": {
+     "type": "string",
+     "value": "mid"
+    },
+    "old": {
+     "type": "string",
+     "value": "old"
+    },
+    "v7": {
+     "type": "string",
+     "value": "v7"
+    }
+   },
+   "default": "mid",
+   "seed": "seed-min-version-1",
+   "rules": [
+    {
+     "conditions": [
+      {
+       "field": "appVersion",
+       "op": "gte",
+       "value": "7.0.1"
+      }
+     ],
+     "variant": "v7"
+    },
+    {
+     "conditions": [
+      {
+       "field": "appVersion",
+       "op": "lt",
+       "value": "1.2"
+      }
+     ],
+     "variant": "old"
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "no rule matches: default",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "ios",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "off"
+  },
+  {
+   "name": "first matching rule wins",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "ios",
+    "channel": "beta",
+    "appVersion": "2.5.0",
+    "installationId": "i-1",
+    "attributes": {
+     "tier": "gold"
+    }
+   },
+   "expect": "beta"
+  },
+  {
+   "name": "all conditions match",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "ios",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "i-1",
+    "attributes": {
+     "tier": "platinum"
+    }
+   },
+   "expect": "gold"
+  },
+  {
+   "name": "one condition fails",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "i-1",
+    "attributes": {
+     "tier": "gold"
+    }
+   },
+   "expect": "off"
+  },
+  {
+   "name": "missing attribute is false",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "ios",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "i-1",
+    "attributes": {
+     "plan": "gold"
+    }
+   },
+   "expect": "off"
+  },
+  {
+   "name": "attribute compared exactly",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "ios",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "i-1",
+    "attributes": {
+     "tier": "Gold"
+    }
+   },
+   "expect": "off"
+  },
+  {
+   "name": "later rule after earlier rules miss",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "ios",
+    "channel": "production",
+    "appVersion": "2.0.0",
+    "installationId": "i-1",
+    "attributes": {
+     "tier": "silver"
+    }
+   },
+   "expect": "new"
+  },
+  {
+   "name": "version at gte bound",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "2.0.0",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "new"
+  },
+  {
+   "name": "version just below gte bound",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.999999999.999999999",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "off"
+  },
+  {
+   "name": "version just below lt bound",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "2.999.999",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "new"
+  },
+  {
+   "name": "version at lt bound",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "3.0.0",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "off"
+  },
+  {
+   "name": "versions compare as numbers",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "2.10.0",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "new"
+  },
+  {
+   "name": "prerelease app version never matches",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "2.1.0-beta",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "off"
+  },
+  {
+   "name": "two-part app version matches",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "2.1",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "new"
+  },
+  {
+   "name": "one-part app version equals x.0.0",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "2",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "new"
+  },
+  {
+   "name": "app version 1.2.0 equals manifest 1.2",
+   "flag": "min_version",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.2.0",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "mid"
+  },
+  {
+   "name": "app version 1.2 equals manifest 1.2",
+   "flag": "min_version",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.2",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "mid"
+  },
+  {
+   "name": "app version 1.1.9 below manifest 1.2",
+   "flag": "min_version",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.1.9",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "old"
+  },
+  {
+   "name": "app version 1 below manifest 1.2",
+   "flag": "min_version",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "old"
+  },
+  {
+   "name": "app version 7 below gte 7.0.1",
+   "flag": "min_version",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "7",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "mid"
+  },
+  {
+   "name": "app version 7.0.1 at gte 7.0.1",
+   "flag": "min_version",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "7.0.1",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "v7"
+  },
+  {
+   "name": "four-part app version matches no version condition",
+   "flag": "min_version",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.2.3.4",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "mid"
+  },
+  {
+   "name": "empty app version never matches",
+   "flag": "checkout.v2",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "off"
+  },
+  {
+   "name": "split rule skipped when its condition fails",
+   "flag": "banner",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "ios",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "off"
+  },
+  {
+   "name": "in condition matches",
+   "flag": "list_limit",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "staging",
+    "appVersion": "1.0.0",
+    "installationId": "i-1",
+    "attributes": {}
+   },
+   "expect": "high"
+  },
+  {
+   "name": "banner split at bucket 0",
+   "flag": "banner",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-2938",
+    "attributes": {}
+   },
+   "bucket": 0,
+   "expect": "a"
+  },
+  {
+   "name": "banner split at bucket 2499",
+   "flag": "banner",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-5131",
+    "attributes": {}
+   },
+   "bucket": 2499,
+   "expect": "a"
+  },
+  {
+   "name": "banner split at bucket 2500",
+   "flag": "banner",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-25470",
+    "attributes": {}
+   },
+   "bucket": 2500,
+   "expect": "b"
+  },
+  {
+   "name": "banner split at bucket 9998",
+   "flag": "banner",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-4850",
+    "attributes": {}
+   },
+   "bucket": 9998,
+   "expect": "b"
+  },
+  {
+   "name": "banner split at bucket 9999",
+   "flag": "banner",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-350",
+    "attributes": {}
+   },
+   "bucket": 9999,
+   "expect": "c"
+  },
+  {
+   "name": "list_limit split at bucket 0",
+   "flag": "list_limit",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-4835",
+    "attributes": {}
+   },
+   "bucket": 0,
+   "expect": "low"
+  },
+  {
+   "name": "list_limit split at bucket 4999",
+   "flag": "list_limit",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-5341",
+    "attributes": {}
+   },
+   "bucket": 4999,
+   "expect": "low"
+  },
+  {
+   "name": "list_limit split at bucket 5000",
+   "flag": "list_limit",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-19383",
+    "attributes": {}
+   },
+   "bucket": 5000,
+   "expect": "mid"
+  },
+  {
+   "name": "list_limit split at bucket 9999",
+   "flag": "list_limit",
+   "context": {
+    "appId": "0190a000-0000-7000-8000-00000000000a",
+    "platform": "android",
+    "channel": "production",
+    "appVersion": "1.0.0",
+    "installationId": "install-8750",
+    "attributes": {}
+   },
+   "bucket": 9999,
+   "expect": "mid"
+  }
+ ]
+}
