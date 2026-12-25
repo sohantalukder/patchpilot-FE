@@ -8,6 +8,7 @@ import { Jobs } from "@sohantalukder/patchpilot-rpc/admin/v1/jobs";
 import { Operations } from "@sohantalukder/patchpilot-rpc/admin/v1/operations";
 import { Staff } from "@sohantalukder/patchpilot-rpc/admin/v1/staff";
 import { Support } from "@sohantalukder/patchpilot-rpc/admin/v1/support";
+import { Tickets } from "@sohantalukder/patchpilot-rpc/admin/v1/tickets";
 import { Status } from "@sohantalukder/patchpilot-rpc/common/v1";
 
 import { dataClient } from "../data-client";
@@ -21,6 +22,7 @@ export type { Crash, CrashGroup, GetRequestData, RequestSummary } from "@sohanta
 export type { DeploymentHold } from "@sohantalukder/patchpilot-rpc/admin/v1/incidents";
 export type { PlatformDay } from "@sohantalukder/patchpilot-rpc/admin/v1/operations";
 export type { GetSupportViewData, SupportGrant } from "@sohantalukder/patchpilot-rpc/admin/v1/support";
+export type { GetTicketData as StaffTicketThread, SupportPerson, TicketMessage as StaffTicketMessage, TicketSummary as StaffTicket } from "@sohantalukder/patchpilot-rpc/admin/v1/tickets";
 export { StaffRole, type StaffMember } from "@sohantalukder/patchpilot-rpc/admin/v1/staff";
 
 /** RPC clients for the staff admin API. Only the admin app may import this. */
@@ -37,6 +39,7 @@ export function createAdminApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     audit: dataClient(createClient(Audit, transport)),
     jobs: dataClient(createClient(Jobs, transport)),
     debug: dataClient(createClient(Debug, transport)),
+    tickets: dataClient(createClient(Tickets, transport)),
   };
 }
 

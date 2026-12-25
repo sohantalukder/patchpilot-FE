@@ -21,6 +21,7 @@ describe("createCustomerApi", () => {
     await api.analytics.getAppUsage({});
     await api.billing.getBilling({});
     await api.support.listGrants({});
+    await api.tickets.listTickets({});
     expect(calls.map((c) => c.url)).toEqual([
       "/api/customer.v1.Session/GetMe",
       "/api/customer.v1.Organizations/ListOrganizations",
@@ -29,6 +30,7 @@ describe("createCustomerApi", () => {
       "/api/customer.v1.Analytics/GetAppUsage",
       "/api/customer.v1.Billing/GetBilling",
       "/api/customer.v1.Support/ListGrants",
+      "/api/customer.v1.Tickets/ListTickets",
     ]);
   });
 });
