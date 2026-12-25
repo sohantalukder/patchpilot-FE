@@ -18,11 +18,13 @@ describe("createAdminApi", () => {
     await api.staff.listStaff({});
     await api.operations.getPlatformUsage({});
     await api.finance.getFinanceOverview({});
+    await api.support.listMyGrants({});
     expect(calls.map((c) => c.url)).toEqual([
       "/api/admin.v1.Session/GetMe",
       "/api/admin.v1.Staff/ListStaff",
       "/api/admin.v1.Operations/GetPlatformUsage",
       "/api/admin.v1.Finance/GetFinanceOverview",
+      "/api/admin.v1.Support/ListMyGrants",
     ]);
   });
 });
