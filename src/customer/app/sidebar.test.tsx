@@ -46,6 +46,19 @@ describe("customer sidebar", () => {
     expect(field.getAttribute("aria-expanded")).toBe("false"); // the open app folds too
   });
 
+  it("lights the live dot for code updates only, not for a live data deployment", async () => {
+    const live = (id: string, track: string) => ({ id, channel: "production", platform: "PLATFORM_ANDROID", state: "DEPLOYMENT_STATE_ACTIVE", track, currentBasisPoints: 10000 });
+    reply(
+      "ListDeployments",
+      ok({ deployments: [live("d1", "DEPLOYMENT_TRACK_DATA")] }),
+      ok({ deployments: [live("d2", "DEPLOYMENT_TRACK_CODE"), live("d3", "DEPLOYMENT_TRACK_DATA")] }),
+    );
+    show({ orgId: "o1" }, "/orgs/o1", <SidebarNav />);
+    const dots = await screen.findAllByLabelText("Live update");
+    expect(dots).toHaveLength(1);
+    expect(within(screen.getByRole("button", { name: /Shop/ })).getByLabelText("Live update")).toBe(dots[0]);
+  });
+
   it("gives workspace pages by role", async () => {
     show({ orgId: "o2" }, "/orgs/o2", <SidebarNav />);
     expect(await screen.findByRole("link", { name: "Members" })).toBeTruthy();

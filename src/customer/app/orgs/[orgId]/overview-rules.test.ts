@@ -1,4 +1,4 @@
-import { DeploymentState, Platform, type App, type Deployment } from "@patchpilot/api/customer";
+import { DeploymentState, DeploymentTrack, Platform, type App, type Deployment } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
 import { channelChips, compact, liveChannels, nearQuota, visibleApps } from "./overview-rules";
@@ -24,6 +24,12 @@ describe("org overview rules", () => {
       dep("production", Platform.ANDROID, DeploymentState.SUPERSEDED),
     ]);
     expect(lines.map((l) => `${l.channel}:${l.paused}:${l.basisPoints}`)).toEqual(["production:true:2500", "staging:false:10000"]);
+  });
+
+  it("leaves live data deployments out, so only code updates light the live dot and chips", () => {
+    const data = { id: "d", channel: "production", platform: Platform.ANDROID, state: DeploymentState.ACTIVE, track: DeploymentTrack.DATA, currentBasisPoints: 5000 } as unknown as Deployment;
+    expect(liveChannels([data])).toEqual([]);
+    expect(channelChips([data])).toEqual([]);
   });
 
   it("folds deployments into one chip per channel", () => {

@@ -1,5 +1,7 @@
 import { DeploymentState, Platform, type App, type Deployment } from "@patchpilot/api/customer";
 
+import { isDataDeployment } from "./apps/[appId]/update-status";
+
 export type PlatformFilter = "all" | "android" | "ios";
 export type AppSort = "name" | "newest" | "activations";
 
@@ -24,12 +26,13 @@ export function visibleApps(apps: App[], search: string, platform: PlatformFilte
 export type ChannelLine = { id: string; channel: string; platform: Platform; updateId: string; basisPoints: number; paused: boolean };
 
 /**
- * What each channel serves now: its live or paused deployment per platform, production first. A channel with nothing
- * live is left out; the card says so when every channel is empty.
+ * What each channel serves now: its live or paused code deployment per platform, production first. A channel with
+ * nothing live is left out; the card says so when every channel is empty. Data deployments (ADR-0028) don't count:
+ * the sidebar's "Live update" dot and the apps table's channel chips are about code updates.
  */
 export function liveChannels(deployments: Deployment[]): ChannelLine[] {
   const lines = deployments
-    .filter((d) => d.state === DeploymentState.ACTIVE || d.state === DeploymentState.PAUSED)
+    .filter((d) => !isDataDeployment(d) && (d.state === DeploymentState.ACTIVE || d.state === DeploymentState.PAUSED))
     .map((d) => ({ id: d.id, channel: d.channel, platform: d.platform, updateId: d.updateId, basisPoints: d.currentBasisPoints, paused: d.state === DeploymentState.PAUSED }));
   return lines.sort((a, b) => rank(a.channel) - rank(b.channel) || a.channel.localeCompare(b.channel) || a.platform - b.platform);
 }
