@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { QueryProvider } from "@patchpilot/ui/query-provider";
+import { ToastProvider } from "@patchpilot/ui/toast";
 
 import { CustomerShell } from "./customer-shell";
 import { fontVariables } from "./fonts";
@@ -16,7 +17,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={fontVariables}>
       <body>
         <QueryProvider>
-          <CustomerShell>{children}</CustomerShell>
+          <ToastProvider>
+            <CustomerShell>{children}</CustomerShell>
+          </ToastProvider>
         </QueryProvider>
       </body>
     </html>

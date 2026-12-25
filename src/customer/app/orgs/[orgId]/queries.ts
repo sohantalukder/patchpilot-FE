@@ -16,6 +16,9 @@ export const orgKeys = {
   deployment: (orgId: string, appId: string, id: string) => ["org", orgId, "app", appId, "deployment", id] as const,
   usage: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "usage", days] as const,
   updateHealth: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId, "health"] as const,
+  billing: (orgId: string) => ["org", orgId, "billing"] as const,
+  usageSummary: (orgId: string) => ["org", orgId, "usage-summary"] as const,
+  plans: (orgId: string) => ["org", orgId, "plans"] as const,
 };
 
 export async function getOrganization(orgId: string) {
@@ -80,4 +83,16 @@ export async function getAppUsage(orgId: string, appId: string, days: number) {
 
 export async function getUpdateHealth(orgId: string, appId: string, updateId: string) {
   return api.analytics.getUpdateHealth({ organizationId: orgId, appId, updateId });
+}
+
+export async function getBilling(orgId: string) {
+  return api.billing.getBilling({ organizationId: orgId });
+}
+
+export async function listPlans(orgId: string) {
+  return (await api.billing.listPlans({ organizationId: orgId })).plans;
+}
+
+export async function getUsage(orgId: string) {
+  return api.billing.getUsage({ organizationId: orgId });
 }

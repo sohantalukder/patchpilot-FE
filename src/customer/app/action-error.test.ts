@@ -15,5 +15,6 @@ describe("actionErrorMessage", () => {
     expect(actionErrorMessage(await failWith("failed_precondition"), { failed_precondition: "Keep an owner." })).toBe("Keep an owner.");
     expect(actionErrorMessage(await failWith("permission_denied"))).toBe("You don't have permission to do that.");
     expect(actionErrorMessage(await failWith("internal"))).toBe("Something went wrong. Try again.");
+    expect(actionErrorMessage(await failWith("unavailable"), { other: "Couldn't save." })).toBe("Couldn't save.");
   });
 });
