@@ -7,6 +7,7 @@ export const routes = {
   members: (orgId: string) => `/orgs/${seg(orgId)}/members`,
   tokens: (orgId: string) => `/orgs/${seg(orgId)}/tokens`,
   settings: (orgId: string) => `/orgs/${seg(orgId)}/settings`,
+  activity: (orgId: string) => `/orgs/${seg(orgId)}/activity`,
   billing: (orgId: string) => `/orgs/${seg(orgId)}/billing`,
   app: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}`,
   appDeployments: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/deployments`,

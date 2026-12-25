@@ -28,6 +28,7 @@ export function contextTabs(orgId: string | undefined, appId: string | undefined
     ...tab(routes.members(orgId), "Members"),
     ...tab(routes.billing(orgId), "Billing", !!role && canReadBilling(role)),
     ...tab(routes.tokens(orgId), "API tokens", !!role && canManage(role)),
+    ...tab(routes.activity(orgId), "Activity", !!role && canManage(role)),
     ...tab(routes.settings(orgId), "Settings", !!role && canManage(role)),
   ];
 }

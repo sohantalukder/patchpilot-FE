@@ -20,6 +20,7 @@ export const orgKeys = {
   usageSummary: (orgId: string) => ["org", orgId, "usage-summary"] as const,
   plans: (orgId: string) => ["org", orgId, "plans"] as const,
   supportGrants: (orgId: string) => ["org", orgId, "support-grants"] as const,
+  activity: (orgId: string) => ["org", orgId, "activity"] as const,
 };
 
 export async function getOrganization(orgId: string) {
