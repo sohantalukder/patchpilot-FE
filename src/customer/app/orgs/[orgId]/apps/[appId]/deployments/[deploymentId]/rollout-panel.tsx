@@ -10,6 +10,7 @@ import { useState } from "react";
 import { actionErrorMessage } from "../../../../../../action-error";
 import { api } from "../../../../../../api";
 import { orgKeys } from "../../../../queries";
+import { CliCommand } from "../../cli-command";
 import { parsePercent, percentLabel } from "../../deployment-rules";
 
 type Props = { orgId: string; appId: string; deployment: Deployment; pending?: DeploymentStep };
@@ -38,12 +39,9 @@ export function RolloutPanel({ orgId, appId, deployment: d, pending }: Props) {
   const live = d.state === DeploymentState.ACTIVE || d.state === DeploymentState.PAUSED;
 
   return (
-    <section aria-labelledby="rollout-heading" className="rounded-lg border border-border bg-card p-6">
-      <h2 id="rollout-heading" className="font-heading text-lg font-semibold">
-        Rollout
-      </h2>
+    <div className="rounded-xl border bg-card p-5 shadow-xs sm:p-6">
       <form
-        className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end"
+        className="grid gap-4 sm:grid-cols-[minmax(0,28rem)_auto] sm:items-start"
         onSubmit={(e) => {
           e.preventDefault();
           const parsed = parsePercent(percent);
@@ -67,7 +65,7 @@ export function RolloutPanel({ orgId, appId, deployment: d, pending }: Props) {
           error={error}
           hint={`Up to ${percentLabel(d.maxBasisPoints)}. Installations already in the rollout stay in it.`}
         />
-        <button type="submit" disabled={prepare.isPending} className={buttonClass.primary}>
+        <button type="submit" disabled={prepare.isPending} className={`sm:mt-[1.375rem] ${buttonClass.primary}`}>
           {prepare.isPending ? "Preparing…" : "Prepare step"}
         </button>
       </form>
@@ -101,14 +99,16 @@ export function RolloutPanel({ orgId, appId, deployment: d, pending }: Props) {
         </p>
       ) : null}
       {pending ? (
-        <div className="mt-4 rounded-md border border-border bg-background p-4">
+        <div className="mt-5 rounded-lg border border-warning/30 bg-warning-soft p-4">
           <p className="text-sm font-medium">
             Generation {String(pending.generation)} ({pending.action === "withdraw" ? "withdrawal" : `rollout to ${percentLabel(pending.basisPoints)}`}) is waiting for
             your deployment key.
           </p>
-          <pre className="mt-2 overflow-x-auto font-mono text-sm">{`patchpilot deploy sign ${d.id} --key <deployment key>`}</pre>
+          <div className="mt-3">
+            <CliCommand command={`patchpilot deploy sign ${d.id} --key <deployment key>`} />
+          </div>
         </div>
       ) : null}
-    </section>
+    </div>
   );
 }

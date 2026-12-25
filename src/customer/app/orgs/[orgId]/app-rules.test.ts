@@ -1,7 +1,7 @@
 import { Platform } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
-import { platformLabel, shortFingerprint, slugError, slugFromName, storeIdError } from "./app-rules";
+import { platformLabel, shortFingerprint, slugError, slugFromName, storeIdError, updateCreateCommand } from "./app-rules";
 
 describe("app rules", () => {
   it("suggests a slug from a name", () => {
@@ -28,5 +28,12 @@ describe("app rules", () => {
     expect(platformLabel(Platform.IOS)).toBe("iOS");
     expect(platformLabel(Platform.ANDROID)).toBe("Android");
     expect(shortFingerprint("rn1-" + "a".repeat(64))).toBe("rn1-aaaaaaaaaaaa…");
+  });
+});
+
+describe("updateCreateCommand", () => {
+  it("uses each platform's flag and React Native's default bundle name", () => {
+    expect(updateCreateCommand(Platform.IOS)).toContain("--platform ios --bundle main.jsbundle");
+    expect(updateCreateCommand(Platform.ANDROID)).toContain("--platform android --bundle index.android.bundle");
   });
 });

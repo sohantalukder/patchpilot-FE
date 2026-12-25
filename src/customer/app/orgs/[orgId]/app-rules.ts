@@ -41,3 +41,9 @@ export function platformLabel(platform: Platform): string {
 export function shortFingerprint(fp: string): string {
   return fp.length > 16 ? `${fp.slice(0, 16)}…` : fp;
 }
+
+/** The CLI command that creates an update for one platform, with React Native's default bundle file name. */
+export function updateCreateCommand(platform: Platform): string {
+  const ios = platform === Platform.IOS;
+  return `patchpilot update create --platform ${ios ? "ios" : "android"} --bundle ${ios ? "main.jsbundle" : "index.android.bundle"} --assets assets --key content.pem`;
+}

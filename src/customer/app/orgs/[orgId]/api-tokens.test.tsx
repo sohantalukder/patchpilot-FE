@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bodies, calls, ok, renderWithClient, reply, resetApi } from "../../test-utils";
+import { bodies, calls, ok, renderWithClient, reply, resetApi, choose } from "../../test-utils";
 import { ApiTokens } from "./api-tokens";
 
 vi.mock("../../api", async () => ({ api: (await import("../../test-utils")).testApi }));
@@ -20,8 +20,8 @@ describe("ApiTokens", () => {
     renderWithClient(<ApiTokens orgId="o1" />);
     const list = await screen.findByRole("list", { name: "API tokens" });
     expect(within(list).getAllByRole("button", { name: "Revoke" })).toHaveLength(1);
-    expect(within(list).getByText("· Revoked")).toBeTruthy();
-    expect(within(list).getByText("· Expired")).toBeTruthy();
+    expect(within(list).getByText("Revoked")).toBeTruthy();
+    expect(within(list).getByText("Expired")).toBeTruthy();
     expect(within(list).getAllByText(/^Never used/)).toHaveLength(2);
   });
 
@@ -38,7 +38,7 @@ describe("ApiTokens", () => {
     reply("CreateApiToken", ok({ apiToken: active, secret }));
     renderWithClient(<ApiTokens orgId="o1" />);
     fireEvent.change(await screen.findByLabelText("Token name"), { target: { value: " GitHub Actions " } });
-    fireEvent.change(screen.getByLabelText("Expires after"), { target: { value: "30" } });
+    await choose(screen.getByLabelText("Expires after"), "30 days");
     fireEvent.click(screen.getByRole("button", { name: "Create token" }));
     expect(((await screen.findByLabelText("Token")) as HTMLInputElement).value).toBe(secret);
     expect(await screen.findByText("GitHub Actions", { selector: "li p", exact: false })).toBeTruthy();

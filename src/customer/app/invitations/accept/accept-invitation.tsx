@@ -40,8 +40,8 @@ export function AcceptInvitation({ token, onSpent }: Props) {
   if (accept.isSuccess && accept.data.organization) {
     const org = accept.data.organization;
     return (
-      <section aria-labelledby="accept-heading" className="max-w-xl rounded-lg border border-success bg-card p-6 sm:p-8">
-        <h1 id="accept-heading" className="font-heading text-2xl font-semibold tracking-tight">
+      <section aria-labelledby="accept-heading" className="mx-auto mt-[8vh] max-w-xl rounded-md border border-success/40 bg-card p-6 sm:p-8">
+        <h1 id="accept-heading" className="text-2xl font-bold tracking-tight">
           You joined {org.name}
         </h1>
         <p className="mt-2 text-muted-foreground">Your role: {roleLabel(org.myRole)}.</p>
@@ -54,8 +54,8 @@ export function AcceptInvitation({ token, onSpent }: Props) {
 
   if (!token) {
     return (
-      <section aria-labelledby="accept-heading" className="max-w-xl rounded-lg border border-border bg-card p-6 sm:p-8">
-        <h1 id="accept-heading" className="font-heading text-2xl font-semibold tracking-tight">
+      <section aria-labelledby="accept-heading" className="mx-auto mt-[8vh] max-w-xl rounded-md border bg-card p-6 sm:p-8">
+        <h1 id="accept-heading" className="text-2xl font-bold tracking-tight">
           Invitation link incomplete
         </h1>
         <p className="mt-2 leading-7 text-muted-foreground">
@@ -69,8 +69,8 @@ export function AcceptInvitation({ token, onSpent }: Props) {
   }
 
   return (
-    <section aria-labelledby="accept-heading" className="max-w-xl rounded-lg border border-border bg-card p-6 sm:p-8">
-      <h1 id="accept-heading" className="font-heading text-2xl font-semibold tracking-tight">
+    <section aria-labelledby="accept-heading" className="mx-auto mt-[8vh] max-w-xl rounded-md border bg-card p-6 sm:p-8">
+      <h1 id="accept-heading" className="text-2xl font-bold tracking-tight">
         Join an organization
       </h1>
       <p className="mt-2 leading-7 text-muted-foreground">

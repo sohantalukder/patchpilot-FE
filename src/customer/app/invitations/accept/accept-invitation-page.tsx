@@ -36,7 +36,7 @@ export function AcceptInvitationPage() {
   const token = useSyncExternalStore(noSubscription, snapshot, () => undefined);
   if (token === undefined) {
     return (
-      <p role="status" className="text-muted-foreground">
+      <p role="status" className="text-sm text-muted-foreground">
         Reading your invitation…
       </p>
     );

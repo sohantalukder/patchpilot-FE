@@ -2,48 +2,44 @@
 
 import { UpdateStatus } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
+import { Badge } from "@patchpilot/ui/components/badge";
+import { DetailList, EmptyState, PageHeader, Section, panelClass, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { formatTimestamp } from "../../../../../../dates";
+import { routes } from "../../../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../../../session";
 import { platformLabel } from "../../../../app-rules";
-import { getUpdate, orgKeys } from "../../../../queries";
+import { getApp, getUpdate, orgKeys } from "../../../../queries";
+import { CliCommand } from "../../cli-command";
+import { DataTable, Td, Th, Tr } from "../../data-table";
 import { shortId, UpdateStatusBadge } from "../../update-status";
 import { DeployForm } from "./deploy-form";
 
-/** One update: its target, signature and every file with its verification status. */
+/** One update: title and status, then its content, signature and deployment beside a details card. */
 export function UpdateDetail({ orgId, appId, updateId }: { orgId: string; appId: string; updateId: string }) {
   const q = useQuery({ queryKey: orgKeys.update(orgId, appId, updateId), queryFn: () => getUpdate(orgId, appId, updateId) });
+  const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
   useEndSessionOnUnauthenticated(q.error);
-
-  const back = (
-    <Link
-      href={`/orgs/${encodeURIComponent(orgId)}/apps/${encodeURIComponent(appId)}`}
-      className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
-    >
-      ← App
-    </Link>
-  );
 
   if (q.isPending) {
     return (
-      <p role="status" className="text-muted-foreground">
-        Loading update…
-      </p>
+      <Loading label="Loading update…" shape="text" />
     );
   }
   if (q.isError) {
     const code = rpcCode(q.error);
     if (code === "not_found" || code === "permission_denied") {
       return (
-        <div className="space-y-4">
-          {back}
-          <div className="rounded-lg border border-border bg-card p-6">
-            <h1 className="font-heading text-xl font-semibold">Update not found</h1>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">It may not exist, or it belongs to an organization you&apos;re not in.</p>
-          </div>
+        <div className="mx-auto max-w-xl space-y-4">
+          <h1 className="text-xl font-semibold">Update not found</h1>
+          <EmptyState title="It may not exist, or it belongs to an organization you're not in.">
+            <Link href={routes.app(orgId, appId)} className="font-medium text-foreground underline">
+              Back to the app
+            </Link>
+          </EmptyState>
         </div>
       );
     }
@@ -54,105 +50,110 @@ export function UpdateDetail({ orgId, appId, updateId }: { orgId: string; appId:
   const signed = u.status === UpdateStatus.SIGNED;
   const drafted = formatTimestamp(u.createTime);
   const signedAt = formatTimestamp(u.signTime);
+  const total = files.reduce((sum, f) => sum + f.sizeBytes, 0n);
+
   return (
     <div className="space-y-8">
-      <div>
-        {back}
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="break-all font-heading text-2xl font-semibold tracking-tight">Update {shortId(u.id)}</h1>
-          <UpdateStatusBadge status={u.status} />
-        </div>
-        <p className="mt-1 break-all font-mono text-sm text-muted-foreground">{u.id}</p>
-      </div>
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            <span>
+              Update <span className="font-mono">{shortId(u.id)}</span>
+            </span>
+            <UpdateStatusBadge status={u.status} />
+          </span>
+        }
+        description={signed ? "Signed with your content key. Request a deployment to roll it out on a channel." : "A draft. Sign it with your content key in the CLI before it can be deployed."}
+      />
 
-      <section aria-labelledby="update-facts" className="rounded-lg border border-border bg-card p-6">
-        <h2 id="update-facts" className="sr-only">
-          Details
-        </h2>
-        <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-muted-foreground">Platform</dt>
-            <dd>{platformLabel(u.platform)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Format</dt>
-            <dd className="font-mono">{u.format}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Runtime</dt>
-            <dd className="break-all font-mono">{u.runtimeId}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Manifest SHA-256</dt>
-            <dd className="break-all font-mono">{u.manifestSha256}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Drafted</dt>
-            <dd>
-              {drafted ? <time dateTime={drafted.iso}>{drafted.text}</time> : "—"}
-              {u.createdByToken ? " · CLI" : null}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Signature</dt>
-            <dd>
-              {signed ? (
-                <>
-                  Verified against root v{String(u.rootVersion)}
-                  {signedAt ? (
-                    <>
-                      {" on "}
-                      <time dateTime={signedAt.iso}>{signedAt.text}</time>
-                    </>
-                  ) : null}
-                </>
-              ) : (
-                "Not signed yet. Sign it with: patchpilot update sign " + u.id + " --key <content key>"
-              )}
-            </dd>
-          </div>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-10">
           {signed ? (
-            <div className="sm:col-span-2">
-              <dt className="text-muted-foreground">Signed by content key{u.signerKeyIds.length > 1 ? "s" : ""}</dt>
-              <dd className="break-all font-mono">{u.signerKeyIds.join(", ")}</dd>
-            </div>
+            <Section id="deploy" title="Deploy" description="Request a deployment of this update to one of the app's channels.">
+              <DeployForm orgId={orgId} appId={appId} updateId={u.id} />
+            </Section>
           ) : null}
-        </dl>
-      </section>
+          <Section id="content" title="Content" description="Every file in the update and whether the API verified it against the manifest.">
+          <dl className="mb-3 flex flex-wrap gap-x-2 text-sm">
+            <dt className="text-muted-foreground">Manifest SHA-256:</dt>
+            <dd className="break-all font-mono text-[13px]">{u.manifestSha256}</dd>
+          </dl>
+          <DataTable
+            minWidth="40rem"
+            head={
+              <>
+                <Th>Path</Th>
+                <Th>Kind</Th>
+                <Th className="text-right">Size</Th>
+                <Th>SHA-256</Th>
+                <Th>Status</Th>
+              </>
+            }
+          >
+            {files.map((f) => (
+              <Tr key={f.path}>
+                <Td className="break-all font-mono text-[13px]">{f.path}</Td>
+                <Td>{f.kind === "hermes_bundle" ? "Hermes bundle" : "Asset"}</Td>
+                <Td className="text-right font-mono text-[13px]">{formatBytes(f.sizeBytes)}</Td>
+                <Td className="font-mono text-[13px]" title={f.sha256}>
+                  {shortId(f.sha256)}
+                </Td>
+                <Td>{f.status === "verified" ? <Badge variant="success">Verified</Badge> : <Badge variant="neutral">{f.status}</Badge>}</Td>
+              </Tr>
+            ))}
+          </DataTable>
+        </Section>
 
-      {signed ? <DeployForm orgId={orgId} appId={appId} updateId={u.id} /> : null}
+        <Section id="signature" title="Signature">
+          {signed ? (
+            <dl className={`${panelClass} grid gap-x-8 gap-y-2 p-5 text-sm sm:grid-cols-[10rem_1fr]`}>
+              <dt className="text-muted-foreground">Verification</dt>
+              <dd>
+                Verified against root v{String(u.rootVersion)}
+                {signedAt ? (
+                  <>
+                    {" on "}
+                    <time dateTime={signedAt.iso}>{signedAt.text}</time>
+                  </>
+                ) : null}
+              </dd>
+              <dt className="text-muted-foreground">Content key{u.signerKeyIds.length > 1 ? "s" : ""}</dt>
+              <dd className="break-all font-mono text-[13px]">{u.signerKeyIds.join(", ")}</dd>
+            </dl>
+          ) : (
+            <EmptyState title="Not signed yet.">
+              <p>Sign it with your content key. The key never leaves your machine.</p>
+              <div className="mt-4 text-left">
+                <CliCommand command={`patchpilot update sign ${u.id} --key <content key>`} />
+              </div>
+            </EmptyState>
+          )}
+        </Section>
 
-      <section aria-labelledby="files-heading" className="space-y-4">
-        <h2 id="files-heading" className="font-heading text-lg font-semibold">
-          Files ({files.length})
-        </h2>
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="border-b border-border text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">Path</th>
-                <th scope="col" className="px-4 py-3 font-medium">Kind</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">Size</th>
-                <th scope="col" className="px-4 py-3 font-medium">SHA-256</th>
-                <th scope="col" className="px-4 py-3 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {files.map((f) => (
-                <tr key={f.path}>
-                  <td className="break-all px-4 py-3 font-mono">{f.path}</td>
-                  <td className="px-4 py-3">{f.kind === "hermes_bundle" ? "Hermes bundle" : "Asset"}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{formatBytes(f.sizeBytes)}</td>
-                  <td className="px-4 py-3 font-mono" title={f.sha256}>
-                    {shortId(f.sha256)}
-                  </td>
-                  <td className="px-4 py-3">{f.status === "verified" ? "Verified" : f.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      </div>
+      <aside className="space-y-4 lg:sticky lg:top-32">
+        <DetailList
+          title="Details"
+          items={[
+            { label: "Update", value: <span className="font-mono text-[13px] break-all">{u.id}</span> },
+            ...(app.data ? [{ label: "App", value: app.data.name }] : []),
+            { label: "Platform", value: platformLabel(u.platform) },
+            { label: "Runtime", value: <span className="font-mono text-[13px] break-all">{u.runtimeId}</span> },
+            { label: "Format", value: u.format },
+            { label: "Size", value: `${formatBytes(total)} in ${files.length} ${files.length === 1 ? "file" : "files"}` },
+            {
+              label: "Drafted",
+              value: (
+                <>
+                  {drafted ? <time dateTime={drafted.iso}>{drafted.text}</time> : "—"}
+                  {u.createdByToken ? " · CLI" : null}
+                </>
+              ),
+            },
+          ]}
+        />
+      </aside>
+      </div>
     </div>
   );
 }

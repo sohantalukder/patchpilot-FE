@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@patchpilot/ui/select-field";
 import { TextField } from "@patchpilot/ui/text-field";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -33,12 +34,9 @@ export function DeployForm({ orgId, appId, updateId }: { orgId: string; appId: s
   });
 
   return (
-    <section aria-labelledby="deploy-heading" className="rounded-lg border border-border bg-card p-6">
-      <h2 id="deploy-heading" className="font-heading text-lg font-semibold">
-        Deploy
-      </h2>
+    <div className="rounded-xl border bg-card p-5 shadow-xs sm:p-6">
       <form
-        className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+        className="grid gap-4 sm:grid-cols-2 sm:items-start"
         onSubmit={(e) => {
           e.preventDefault();
           const parsed = parsePercent(percent);
@@ -50,24 +48,13 @@ export function DeployForm({ orgId, appId, updateId }: { orgId: string; appId: s
           create.mutate(parsed.bp);
         }}
       >
-        <div>
-          <label htmlFor="deploy-channel" className="block text-sm font-medium">
-            Channel
-          </label>
-          <select
-            id="deploy-channel"
-            value={chosen}
-            onChange={(e) => setChannel(e.target.value)}
-            className="mt-1 min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm"
-          >
-            {channels.map((c) => (
-              <option key={c.id} value={c.name}>
-                {c.name}
-                {c.protected ? " (protected)" : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          label="Channel"
+          value={chosen}
+          onValueChange={setChannel}
+          triggerClassName="font-mono text-[13px]"
+          options={channels.map((c) => ({ value: c.name, label: c.protected ? `${c.name} (protected)` : c.name }))}
+        />
         <TextField
           label="Largest rollout (%)"
           inputMode="decimal"
@@ -76,12 +63,12 @@ export function DeployForm({ orgId, appId, updateId }: { orgId: string; appId: s
           error={error}
           hint="Steps up to this need no new approval."
         />
-        <button type="submit" disabled={create.isPending || !chosen} className={buttonClass.primary}>
+        <button type="submit" disabled={create.isPending || !chosen} className={`justify-self-start sm:col-span-2 ${buttonClass.primary}`}>
           {create.isPending ? "Requesting…" : "Request deployment"}
         </button>
       </form>
       {isProtected ? (
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">This channel is protected: another member must approve before the first step.</p>
+        <p className="mt-3 text-sm leading-6 text-warning">This channel is protected: another member must approve before the first step.</p>
       ) : null}
       {create.isError ? (
         <p role="alert" className="mt-3 text-sm text-destructive">
@@ -91,6 +78,6 @@ export function DeployForm({ orgId, appId, updateId }: { orgId: string; appId: s
           })}
         </p>
       ) : null}
-    </section>
+    </div>
   );
 }

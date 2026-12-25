@@ -3,16 +3,22 @@
 import type { Member, Role } from "@patchpilot/api/customer";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { SelectField } from "@patchpilot/ui/select-field";
+import { Badge } from "@patchpilot/ui/components/badge";
 import { ConfirmButton } from "@patchpilot/ui/confirm-button";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
 import { formatTimestamp } from "../../dates";
+import { listStyle } from "../../list-styles";
 import { organizationsKey } from "../../organization-list-query";
 import { assignableRoles } from "../../permissions";
 import { roleLabel } from "../../role-label";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { orgKeys } from "./queries";
+
+/** Column layout shared by the member list header and its rows. */
+export const memberCols = "md:grid-cols-[minmax(0,1fr)_11rem_minmax(10rem,auto)]";
 
 const keepOwner = "An organization must keep at least one owner. Make someone else an owner first.";
 
@@ -47,16 +53,16 @@ export function MemberRow({ orgId, member, myRole, isMe }: Props) {
   const failure = changeRole.error ?? remove.error;
   const joined = formatTimestamp(member.joinTime);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
+    <li className={`${listStyle.row} ${memberCols} border-t first:border-t-0`}>
       <div className="min-w-0">
-        <p className="break-words font-medium">
+        <p className="break-words font-semibold">
           {name}
-          {isMe ? <span className="ml-2 text-sm font-normal text-muted-foreground">(you)</span> : null}
+          {isMe ? <span className="ml-2 text-xs font-normal text-muted-foreground">(you)</span> : null}
         </p>
         {member.displayName && member.email ? <p className="break-all text-sm text-muted-foreground">{member.email}</p> : null}
         {joined ? (
-          <p className="text-sm text-muted-foreground">
-            Joined <time dateTime={joined.iso}>{joined.text}</time>
+          <p className="text-xs text-muted-foreground">
+            Joined <time dateTime={joined.iso} className="font-mono">{joined.text}</time>
           </p>
         ) : null}
         {failure ? (
@@ -65,24 +71,22 @@ export function MemberRow({ orgId, member, myRole, isMe }: Props) {
           </p>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div>
         {canEdit ? (
-          <select
-            aria-label={`Role for ${name}`}
-            value={member.role}
+          <SelectField
+            hideLabel
+            label={`Role for ${name}`}
+            className="w-full max-w-44"
+            value={String(member.role)}
             disabled={changeRole.isPending}
-            onChange={(e) => changeRole.mutate(Number(e.target.value) as Role)}
-            className="min-h-11 rounded-md border border-border bg-background px-3 text-sm"
-          >
-            {assignable.map((role) => (
-              <option key={role} value={role}>
-                {roleLabel(role)}
-              </option>
-            ))}
-          </select>
+            onValueChange={(v) => changeRole.mutate(Number(v) as Role)}
+            options={assignable.map((role) => ({ value: String(role), label: roleLabel(role) }))}
+          />
         ) : (
-          <span className="rounded-full border border-border px-2.5 py-0.5 text-sm text-muted-foreground">{roleLabel(member.role)}</span>
+          <Badge variant="neutral">{roleLabel(member.role)}</Badge>
         )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 md:justify-end">
         {canEdit ? (
           <ConfirmButton label="Remove" confirmLabel={`Remove ${name}`} onConfirm={() => remove.mutate()} pending={remove.isPending} />
         ) : null}

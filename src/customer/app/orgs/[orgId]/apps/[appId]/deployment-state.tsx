@@ -1,25 +1,19 @@
 import { DeploymentState } from "@patchpilot/api/customer";
+import { Badge } from "@patchpilot/ui/components/badge";
 
-const stateLabels: Record<DeploymentState, string> = {
-  [DeploymentState.UNSPECIFIED]: "Unknown",
-  [DeploymentState.AWAITING_APPROVAL]: "Awaiting approval",
-  [DeploymentState.APPROVED]: "Approved",
-  [DeploymentState.REJECTED]: "Rejected",
-  [DeploymentState.ACTIVE]: "Active",
-  [DeploymentState.PAUSED]: "Paused",
-  [DeploymentState.SUPERSEDED]: "Superseded",
-  [DeploymentState.WITHDRAWN]: "Withdrawn",
+const states: Record<DeploymentState, { label: string; variant: "info" | "success" | "warning" | "neutral" | "danger" }> = {
+  [DeploymentState.UNSPECIFIED]: { label: "Unknown", variant: "neutral" },
+  [DeploymentState.AWAITING_APPROVAL]: { label: "Awaiting approval", variant: "warning" },
+  [DeploymentState.APPROVED]: { label: "Approved", variant: "info" },
+  [DeploymentState.REJECTED]: { label: "Rejected", variant: "danger" },
+  [DeploymentState.ACTIVE]: { label: "Active", variant: "success" },
+  [DeploymentState.PAUSED]: { label: "Paused", variant: "warning" },
+  [DeploymentState.SUPERSEDED]: { label: "Superseded", variant: "neutral" },
+  [DeploymentState.WITHDRAWN]: { label: "Withdrawn", variant: "danger" },
 };
 
 /** A deployment state as a text badge (never color alone). */
 export function DeploymentStateBadge({ state }: { state: DeploymentState }) {
-  const tone =
-    state === DeploymentState.ACTIVE
-      ? "border-success text-success"
-      : state === DeploymentState.AWAITING_APPROVAL || state === DeploymentState.PAUSED
-        ? "border-warning text-warning"
-        : state === DeploymentState.REJECTED || state === DeploymentState.WITHDRAWN
-          ? "border-destructive text-destructive"
-          : "border-border text-muted-foreground";
-  return <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${tone}`}>{stateLabels[state]}</span>;
+  const s = states[state];
+  return <Badge variant={s.variant}>{s.label}</Badge>;
 }

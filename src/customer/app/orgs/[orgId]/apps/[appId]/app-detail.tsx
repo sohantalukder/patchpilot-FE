@@ -1,46 +1,50 @@
 "use client";
 
+import { DeploymentState } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
+import { Badge } from "@patchpilot/ui/components/badge";
+import { EmptyState, PageHeader, Section, Stat, panelClass, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { formatTimestamp } from "../../../../dates";
+import { routes } from "../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../session";
-import { platformLabel } from "../../app-rules";
-import { getApp, orgKeys } from "../../queries";
-import { ReleaseHistory } from "./release-history";
-import { RuntimeList } from "./runtime-list";
-import { DeploymentList } from "./deployment-list";
-import { UpdateList } from "./update-list";
+import { platformLabel, updateCreateCommand } from "../../app-rules";
+import { getApp, listDeployments, listUpdates, orgKeys } from "../../queries";
+import { CliCommand } from "./cli-command";
+import { percentLabel } from "./deployment-rules";
+import { DeploymentStateBadge } from "./deployment-state";
+import { RolloutMeter } from "./rollout-meter";
+import { shortId, UpdateStatusBadge } from "./update-status";
 
-/** One app: platforms, channels, deployments, updates, registered runtimes and store releases. */
+const viewAll = "inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground";
+
+/** The app's overview: headline numbers, what is rolling out now, the latest updates and the channels. */
 export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
   const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
-  useEndSessionOnUnauthenticated(app.error);
-
-  const back = (
-    <Link href={`/orgs/${encodeURIComponent(orgId)}`} className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">
-      ← Organization
-    </Link>
-  );
+  const deployments = useQuery({ queryKey: orgKeys.deployments(orgId, appId), queryFn: () => listDeployments(orgId, appId) });
+  const updates = useQuery({ queryKey: orgKeys.updates(orgId, appId), queryFn: () => listUpdates(orgId, appId) });
+  useEndSessionOnUnauthenticated(app.error ?? deployments.error ?? updates.error);
 
   if (app.isPending) {
     return (
-      <p role="status" className="text-muted-foreground">
-        Loading app…
-      </p>
+      <Loading label="Loading app…" shape="text" />
     );
   }
   if (app.isError) {
     const code = rpcCode(app.error);
     if (code === "not_found" || code === "permission_denied") {
       return (
-        <div className="space-y-4">
-          {back}
-          <div className="rounded-lg border border-border bg-card p-6">
-            <h1 className="font-heading text-xl font-semibold">App not found</h1>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">It may not exist, or it belongs to an organization you&apos;re not in.</p>
-          </div>
+        <div className="mx-auto max-w-xl space-y-4">
+          <h1 className="text-xl font-semibold">App not found</h1>
+          <EmptyState title="It may not exist, or it belongs to an organization you're not in.">
+            <Link href={routes.org(orgId)} className="font-medium text-foreground underline">
+              Back to the organization
+            </Link>
+          </EmptyState>
         </div>
       );
     }
@@ -48,48 +52,148 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
   }
 
   const a = app.data;
+  const live = (deployments.data ?? []).filter((d) => d.state === DeploymentState.ACTIVE);
+  const recent = (updates.data ?? []).slice(0, 5);
+  const latest = updates.data?.[0];
+  const latestWhen = latest ? formatTimestamp(latest.createTime) : undefined;
+  const protectedCount = a.channels.filter((c) => c.protected).length;
+
   return (
     <div className="space-y-8">
-      <div>
-        {back}
-        <h1 className="mt-3 break-words font-heading text-2xl font-semibold tracking-tight sm:text-3xl">{a.name}</h1>
-        <p className="mt-1 font-mono text-sm text-muted-foreground">{a.slug}</p>
+      <PageHeader
+        title={a.name}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[13px]">{a.slug}</span>
+            {a.platforms.map((p) => (
+              <Badge key={p.platform} variant="outline" className="font-normal">
+                {platformLabel(p.platform)} <span className="font-mono text-muted-foreground">{p.storeId}</span>
+              </Badge>
+            ))}
+          </span>
+        }
+        actions={
+          <Link href={routes.appUpdates(orgId, appId)} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            Deploy an update
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="Live rollouts" value={deployments.data ? live.length : "…"} hint={live.length === 1 ? "1 channel receiving an update" : "Active deployments"} />
+        <Stat
+          label="Latest update"
+          value={latest ? <span className="font-mono text-xl">{shortId(latest.id)}</span> : updates.data ? "None" : "…"}
+          hint={latestWhen ? <time dateTime={latestWhen.iso}>{latestWhen.text}</time> : "Created in the CLI"}
+        />
+        <Stat label="Platforms" value={a.platforms.length} hint={a.platforms.map((p) => platformLabel(p.platform)).join(" · ") || "None registered"} />
+        <Stat label="Protected channels" value={protectedCount} hint={`of ${a.channels.length} ${a.channels.length === 1 ? "channel" : "channels"}`} />
       </div>
 
-      <section aria-labelledby="platforms-heading" className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h2 id="platforms-heading" className="font-heading text-lg font-semibold">
-            Platforms
-          </h2>
-          <dl className="mt-3 space-y-2 text-sm">
-            {a.platforms.map((p) => (
-              <div key={p.platform} className="flex flex-wrap justify-between gap-2">
-                <dt className="text-muted-foreground">{platformLabel(p.platform)}</dt>
-                <dd className="break-all font-mono">{p.storeId}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h2 className="font-heading text-lg font-semibold">Channels</h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            {a.channels.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono">{c.name}</span>
-                {c.protected ? (
-                  <span className="rounded-full border border-warning px-2.5 py-0.5 text-xs font-medium text-warning">Protected</span>
-                ) : null}
+      <Section
+        id="live"
+        title="Live rollouts"
+        description="Updates reaching devices right now."
+        action={
+          <Link href={routes.appDeployments(orgId, appId)} className={viewAll}>
+            All deployments <ArrowRight aria-hidden className="size-3.5" />
+          </Link>
+        }
+      >
+        {deployments.isError ? (
+          <LoadError what="the deployments" onRetry={() => void deployments.refetch()} retrying={deployments.isFetching} />
+        ) : deployments.isPending ? (
+          <Loading label="Loading deployments…" shape="rows" />
+        ) : live.length === 0 ? (
+          <EmptyState title="Nothing is rolling out.">Open a signed update and choose Deploy to start a rollout.</EmptyState>
+        ) : (
+          <ul className={`${panelClass} divide-y`}>
+            {live.map((d) => (
+              <li key={d.id} className="relative flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 hover:bg-muted/40">
+                <div className="min-w-0 flex-1">
+                  <Link href={routes.deployment(orgId, appId, d.id)} className="font-medium after:absolute after:inset-0 hover:underline">
+                    <span className="font-mono text-[13px]">{shortId(d.updateId)}</span>
+                    <span className="sr-only"> on {d.channel}</span>
+                  </Link>
+                  <p className="text-sm text-muted-foreground">
+                    {d.channel} · {platformLabel(d.platform)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <RolloutMeter current={d.currentBasisPoints} max={d.maxBasisPoints} />
+                  <span className="text-sm whitespace-nowrap tabular-nums">
+                    {percentLabel(d.currentBasisPoints)} <span className="text-muted-foreground">of {percentLabel(d.maxBasisPoints)}</span>
+                  </span>
+                </div>
+                <DeploymentStateBadge state={d.state} />
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">Deployments to protected channels will need approval.</p>
-        </div>
-      </section>
+        )}
+      </Section>
 
-      <DeploymentList orgId={orgId} appId={appId} />
-      <UpdateList orgId={orgId} appId={appId} />
-      <ReleaseHistory orgId={orgId} appId={appId} slug={a.slug} />
-      <RuntimeList orgId={orgId} appId={appId} />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Section
+          id="recent-updates"
+          title="Recent updates"
+          action={
+            <Link href={routes.appUpdates(orgId, appId)} className={viewAll}>
+              All updates <ArrowRight aria-hidden className="size-3.5" />
+            </Link>
+          }
+        >
+          {updates.isError ? (
+            <LoadError what="the updates" onRetry={() => void updates.refetch()} retrying={updates.isFetching} />
+          ) : updates.isPending ? (
+            <Loading label="Loading updates…" shape="rows" />
+          ) : recent.length === 0 ? (
+            <EmptyState title="No updates yet.">
+              <p>Create one from your project, then sign it with your content key. The key never leaves your machine.</p>
+              <div className="mt-4 text-left">
+                <CliCommand command={[`patchpilot init --app ${a.slug}`, ...a.platforms.map((p) => updateCreateCommand(p.platform))].join("\n")} />
+              </div>
+            </EmptyState>
+          ) : (
+            <ul className={`${panelClass} divide-y`}>
+              {recent.map((u) => {
+                const when = formatTimestamp(u.createTime);
+                return (
+                  <li key={u.id} className="relative flex items-center justify-between gap-4 px-5 py-3 hover:bg-muted/40">
+                    <div className="min-w-0">
+                      <Link href={routes.update(orgId, appId, u.id)} aria-label={`Update ${u.id}`} className="font-mono text-[13px] font-medium after:absolute after:inset-0 hover:underline">
+                        {shortId(u.id)}
+                      </Link>
+                      <p className="text-sm text-muted-foreground">
+                        {platformLabel(u.platform)}
+                        {when ? (
+                          <>
+                            {" · "}
+                            <time dateTime={when.iso}>{when.text}</time>
+                          </>
+                        ) : null}
+                      </p>
+                    </div>
+                    <UpdateStatusBadge status={u.status} />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Section>
+
+        <Section id="channels" title="Channels" description="Protected channels need a second member's approval.">
+          <ul className={`${panelClass} divide-y`}>
+            {a.channels.map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                <span className="font-mono text-[13px]">{c.name}</span>
+                {c.protected ? <Badge variant="warning">Protected</Badge> : <span className="text-sm text-muted-foreground">Open</span>}
+              </li>
+            ))}
+            {a.channels.length === 0 ? <li className="px-5 py-3 text-sm text-muted-foreground">No channels.</li> : null}
+          </ul>
+        </Section>
+      </div>
     </div>
   );
 }

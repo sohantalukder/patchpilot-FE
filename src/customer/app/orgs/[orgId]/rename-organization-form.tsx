@@ -9,6 +9,7 @@ import { TextField } from "@patchpilot/ui/text-field";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
+import { listStyle } from "../../list-styles";
 import { organizationsKey } from "../../organization-list-query";
 import { nameError } from "../../name-rule";
 import { useEndSessionOnUnauthenticated } from "../../session";
@@ -52,13 +53,9 @@ export function RenameOrganizationForm({ org }: { org: Organization }) {
 
   const unchanged = name.trim() === org.name;
   return (
-    <form onSubmit={submit} noValidate aria-labelledby="settings-heading" className="rounded-lg border border-border bg-card p-6">
-      <h2 id="settings-heading" className="font-heading text-lg font-semibold">
-        Settings
-      </h2>
+    <form onSubmit={submit} noValidate aria-labelledby="display-name-heading" className={`max-w-2xl ${listStyle.panel}`}>
       <TextField
         ref={input}
-        className="mt-4"
         label="Organization name"
         name="name"
         autoComplete="organization"

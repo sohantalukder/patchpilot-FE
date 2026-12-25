@@ -3,12 +3,15 @@
 import { rpcCode } from "@patchpilot/api/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState, type FormEvent } from "react";
+import { Checkbox } from "@patchpilot/ui/components/checkbox";
+import { SelectField } from "@patchpilot/ui/select-field";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { OneTimeSecret } from "@patchpilot/ui/one-time-secret";
 import { TextField } from "@patchpilot/ui/text-field";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
+import { listStyle } from "../../list-styles";
 import { nameError } from "../../name-rule";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { orgKeys } from "./queries";
@@ -80,11 +83,11 @@ export function CreateApiTokenForm({ orgId }: { orgId: string }) {
 
   const failed = create.isError && rpcCode(create.error) !== "invalid_argument";
   return (
-    <form onSubmit={submit} noValidate aria-label="Create an API token" className="rounded-lg border border-border bg-card p-6">
+    <form onSubmit={submit} noValidate aria-label="Create an API token" className={listStyle.panel}>
       <div className="flex flex-wrap items-start gap-4">
         <TextField
           ref={input}
-          className="min-w-64 flex-1"
+          className="w-full max-w-md"
           label="Token name"
           name="token-name"
           autoComplete="off"
@@ -94,48 +97,38 @@ export function CreateApiTokenForm({ orgId }: { orgId: string }) {
           hint="Where it's used, e.g. GitHub Actions."
           error={fieldError}
         />
-        <div>
-          <label htmlFor={`${id}-days`} className="block text-sm font-medium">
-            Expires after
-          </label>
-          <select
-            id={`${id}-days`}
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
-            className="mt-2 min-h-11 rounded-md border border-border bg-background px-3 text-base"
-          >
-            {lifetimes.map((d) => (
-              <option key={d} value={d}>
-                {d} days
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          className="w-full sm:w-44"
+          label="Expires after"
+          value={String(days)}
+          onValueChange={(v) => setDays(Number(v))}
+          options={lifetimes.map((d) => ({ value: String(d), label: `${d} days` }))}
+        />
       </div>
-      <fieldset className="mt-4" aria-describedby={scopeError ? `${id}-scope-error` : undefined}>
+      <fieldset className="mt-5" aria-describedby={scopeError ? `${id}-scope-error` : undefined}>
         <legend className="text-sm font-medium">Access</legend>
         {scopeError ? (
           <p id={`${id}-scope-error`} className="mt-1 text-sm text-destructive">
             {scopeError}
           </p>
         ) : null}
-        <div className="mt-2 space-y-1">
+        <div className="mt-2 grid gap-x-6 sm:grid-cols-2">
           {scopeChoices.map((c) => (
-            <label key={c.scope} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-              <input
-                type="checkbox"
+            <label key={c.scope} className="flex min-h-10 cursor-pointer items-start gap-2.5 py-1.5 text-sm">
+              <Checkbox
                 checked={scopes.includes(c.scope)}
-                onChange={(e) => setScopes(e.target.checked ? [...scopes, c.scope] : scopes.filter((s) => s !== c.scope))}
-                className="size-4"
+                onCheckedChange={(on) => setScopes(on === true ? [...scopes, c.scope] : scopes.filter((s) => s !== c.scope))}
+                className="mt-0.5"
               />
               <span>
-                {c.label} <code className="text-muted-foreground">{c.hint}</code>
+                {c.label}
+                <code className="block font-mono text-xs text-muted-foreground">{c.hint}</code>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
-      <button type="submit" disabled={create.isPending} className={`mt-4 ${buttonClass.primary}`}>
+      <button type="submit" disabled={create.isPending} className={`mt-5 ${buttonClass.primary}`}>
         {create.isPending ? "Creating token…" : "Create token"}
       </button>
       {failed ? (

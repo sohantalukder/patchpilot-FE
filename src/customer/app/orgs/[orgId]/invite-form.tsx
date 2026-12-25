@@ -3,13 +3,15 @@
 import { Role } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { SelectField } from "@patchpilot/ui/select-field";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { OneTimeSecret } from "@patchpilot/ui/one-time-secret";
 import { TextField } from "@patchpilot/ui/text-field";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
+import { listStyle } from "../../list-styles";
 import { invitableRoles } from "../../permissions";
 import { roleLabel } from "../../role-label";
 import { useEndSessionOnUnauthenticated } from "../../session";
@@ -25,7 +27,6 @@ type Issued = { email: string; link: string };
 
 /** Invites one address with a role. The one-time link lives only in this component's state. */
 export function InviteForm({ orgId, myRole }: { orgId: string; myRole: Role }) {
-  const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const client = useQueryClient();
   const roles = invitableRoles(myRole);
@@ -71,11 +72,11 @@ export function InviteForm({ orgId, myRole }: { orgId: string; myRole: Role }) {
 
   const failed = invite.isError && rpcCode(invite.error) !== "invalid_argument";
   return (
-    <form onSubmit={submit} noValidate aria-label="Invite a member" className="rounded-lg border border-border bg-card p-6">
+    <form onSubmit={submit} noValidate aria-label="Invite a member" className={listStyle.panel}>
       <div className="flex flex-wrap items-start gap-4">
         <TextField
           ref={input}
-          className="min-w-64 flex-1"
+          className="w-full max-w-md"
           label="Email address"
           type="email"
           name="email"
@@ -87,23 +88,13 @@ export function InviteForm({ orgId, myRole }: { orgId: string; myRole: Role }) {
           hint="The invitation only works for this address."
           error={fieldError}
         />
-        <div>
-          <label htmlFor={`${id}-role`} className="block text-sm font-medium">
-            Role
-          </label>
-          <select
-            id={`${id}-role`}
-            value={role}
-            onChange={(e) => setRole(Number(e.target.value) as Role)}
-            className="mt-2 min-h-11 rounded-md border border-border bg-background px-3 text-base"
-          >
-            {roles.map((r) => (
-              <option key={r} value={r}>
-                {roleLabel(r)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          className="w-full sm:w-48"
+          label="Role"
+          value={String(role)}
+          onValueChange={(v) => setRole(Number(v) as Role)}
+          options={roles.map((r) => ({ value: String(r), label: roleLabel(r) }))}
+        />
       </div>
       <button type="submit" disabled={invite.isPending} className={`mt-4 ${buttonClass.primary}`}>
         {invite.isPending ? "Creating invitation…" : "Create invitation"}

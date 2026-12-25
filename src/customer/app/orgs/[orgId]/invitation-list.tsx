@@ -2,15 +2,20 @@
 
 import type { Invitation } from "@patchpilot/api/customer";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Badge } from "@patchpilot/ui/components/badge";
 import { ConfirmButton } from "@patchpilot/ui/confirm-button";
+import { EmptyState, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
 import { formatTimestamp } from "../../dates";
+import { listStyle } from "../../list-styles";
 import { roleLabel } from "../../role-label";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { listInvitations, orgKeys } from "./queries";
+
+const cols = "md:grid-cols-[minmax(0,1fr)_9rem_9rem_minmax(9rem,auto)]";
 
 /** Invitations that can still be accepted, each revocable. */
 export function InvitationList({ orgId }: { orgId: string }) {
@@ -19,23 +24,29 @@ export function InvitationList({ orgId }: { orgId: string }) {
 
   if (invitations.isPending) {
     return (
-      <p role="status" className="text-muted-foreground">
-        Loading invitations…
-      </p>
+      <Loading label="Loading invitations…" shape="rows" />
     );
   }
   if (invitations.isError) {
     return <LoadError what="the invitations" onRetry={() => void invitations.refetch()} retrying={invitations.isFetching} />;
   }
   if (invitations.data.length === 0) {
-    return <p className="text-sm text-muted-foreground">No pending invitations.</p>;
+    return <EmptyState title="No pending invitations." />;
   }
   return (
-    <ul aria-label="Pending invitations" className="divide-y divide-border rounded-lg border border-border bg-card">
-      {invitations.data.map((inv) => (
-        <InvitationRow key={inv.id} orgId={orgId} invitation={inv} />
-      ))}
-    </ul>
+    <div className={listStyle.frame}>
+      <div aria-hidden className={`${listStyle.head} ${cols}`}>
+        <span>Email</span>
+        <span>Role</span>
+        <span>Expires</span>
+        <span className="text-right">Actions</span>
+      </div>
+      <ul aria-label="Pending invitations">
+        {invitations.data.map((inv) => (
+          <InvitationRow key={inv.id} orgId={orgId} invitation={inv} />
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -48,24 +59,31 @@ function InvitationRow({ orgId, invitation }: { orgId: string; invitation: Invit
   useEndSessionOnUnauthenticated(revoke.error);
   const expires = formatTimestamp(invitation.expireTime);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
+    <li className={`${listStyle.row} ${cols} border-t first:border-t-0`}>
       <div className="min-w-0">
-        <p className="break-all font-medium">{invitation.email}</p>
-        <p className="text-sm text-muted-foreground">
-          {roleLabel(invitation.role)}
-          {expires ? (
-            <>
-              {" · "}Expires <time dateTime={expires.iso}>{expires.text}</time>
-            </>
-          ) : null}
-        </p>
+        <p className="break-all font-semibold">{invitation.email}</p>
         {revoke.isError ? (
           <p role="alert" className="mt-1 text-sm text-destructive">
             {actionErrorMessage(revoke.error)}
           </p>
         ) : null}
       </div>
-      <ConfirmButton label="Revoke" confirmLabel={`Revoke for ${invitation.email}`} onConfirm={() => revoke.mutate()} pending={revoke.isPending} />
+      <div>
+        <Badge variant="neutral">{roleLabel(invitation.role)}</Badge>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {expires ? (
+          <>
+            <span className="md:sr-only">Expires </span>
+            <time dateTime={expires.iso} className="font-mono text-[13px]">
+              {expires.text}
+            </time>
+          </>
+        ) : null}
+      </p>
+      <div className="flex md:justify-end">
+        <ConfirmButton label="Revoke" confirmLabel={`Revoke for ${invitation.email}`} onConfirm={() => revoke.mutate()} pending={revoke.isPending} />
+      </div>
     </li>
   );
 }

@@ -45,11 +45,11 @@ describe("SessionGate", () => {
     expect(document.body.textContent).not.toContain("request origin not allowed");
   });
 
-  it("shows the signed-in identity and an empty state for a new account", async () => {
+  it("shows the page, with an empty state for a new account", async () => {
     reply("GetMe", ok({ identityId: "i1", email: "ana@example.com", displayName: "Ana" }));
     reply("ListOrganizations", ok({ organizations: [] }));
     renderGate();
-    expect(await screen.findByText("Ana")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Organizations" })).toBeTruthy();
     expect(await screen.findByText("You're not in any organization yet.")).toBeTruthy();
   });
 
@@ -58,6 +58,6 @@ describe("SessionGate", () => {
     reply("ListOrganizations", signedOut);
     renderGate();
     expect(await screen.findByRole("link", { name: "Sign in" })).toBeTruthy();
-    expect(screen.queryByText("Ana")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Organizations" })).toBeNull();
   });
 });

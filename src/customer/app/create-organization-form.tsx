@@ -8,6 +8,7 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { actionErrorMessage } from "./action-error";
 import { api } from "./api";
+import { listStyle } from "./list-styles";
 import { nameError } from "./name-rule";
 import { organizationsKey } from "./organization-list-query";
 import { useEndSessionOnUnauthenticated } from "./session";
@@ -51,14 +52,9 @@ export function CreateOrganizationForm() {
 
   const failed = create.isError && rpcCode(create.error) !== "invalid_argument";
   return (
-    <form onSubmit={submit} noValidate aria-labelledby="create-org-heading" className="rounded-lg border border-border bg-card p-6">
-      <h2 id="create-org-heading" className="font-heading text-lg font-semibold">
-        Create an organization
-      </h2>
-      <p className="mt-1 text-sm leading-6 text-muted-foreground">You&apos;ll be its owner and can invite teammates.</p>
+    <form onSubmit={submit} noValidate aria-labelledby="create-org-heading" className={`max-w-2xl ${listStyle.panel}`}>
       <TextField
         ref={input}
-        className="mt-4"
         label="Organization name"
         name="name"
         autoComplete="organization"

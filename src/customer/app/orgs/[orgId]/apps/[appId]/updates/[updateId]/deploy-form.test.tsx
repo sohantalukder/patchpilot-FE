@@ -31,7 +31,7 @@ describe("DeployForm", () => {
   it("checks the percentage before asking the API", async () => {
     reply("GetApp", ok({ app }));
     renderWithClient(<DeployForm orgId="o1" appId="a1" updateId="u1" />);
-    await screen.findByRole("option", { name: "staging" });
+    await vi.waitFor(() => expect(screen.getByLabelText("Channel").textContent).toContain("production"));
     fireEvent.change(screen.getByLabelText("Largest rollout (%)"), { target: { value: "150" } });
     fireEvent.click(screen.getByRole("button", { name: "Request deployment" }));
     expect(await screen.findByText("A rollout is between 0.01% and 100%.")).toBeTruthy();

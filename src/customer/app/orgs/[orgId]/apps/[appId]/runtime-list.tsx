@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
 
@@ -7,6 +8,7 @@ import { formatTimestamp } from "../../../../dates";
 import { useEndSessionOnUnauthenticated } from "../../../../session";
 import { platformLabel, shortFingerprint } from "../../app-rules";
 import { listRuntimes, orgKeys } from "../../queries";
+import { DataTable, Td, Th, Tr } from "./data-table";
 
 /** Registered native runtimes. A build only ever runs JavaScript made for its own runtime. */
 export function RuntimeList({ orgId, appId }: { orgId: string; appId: string }) {
@@ -16,30 +18,37 @@ export function RuntimeList({ orgId, appId }: { orgId: string; appId: string }) 
   let body;
   if (runtimes.isPending) {
     body = (
-      <p role="status" className="text-muted-foreground">
-        Loading runtimes…
-      </p>
+      <Loading label="Loading runtimes…" shape="rows" />
     );
   } else if (runtimes.isError) {
     body = <LoadError what="the runtimes" onRetry={() => void runtimes.refetch()} retrying={runtimes.isFetching} />;
   } else if (runtimes.data.length === 0) {
-    body = <p className="text-sm text-muted-foreground">No runtimes yet. Registering a release registers its runtime.</p>;
+    body = <EmptyState title="No runtimes yet.">Registering a release registers its runtime.</EmptyState>;
   } else {
     body = (
-      <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+      <DataTable
+        minWidth="40rem"
+        head={
+          <>
+            <Th>Fingerprint</Th>
+            <Th>Platform</Th>
+            <Th>Built with</Th>
+            <Th>Releases</Th>
+          </>
+        }
+      >
         {runtimes.data.map((rt) => {
           const when = formatTimestamp(rt.createTime);
           return (
-            <li key={rt.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
-              <div className="min-w-0">
-                <p className="break-all font-mono text-sm" title={rt.fingerprint}>
-                  {shortFingerprint(rt.fingerprint)}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {platformLabel(rt.platform)} · React Native {rt.frameworkVersion} · Hermes {rt.engineVersion} · {rt.buildVariant}
-                </p>
-              </div>
-              <p className="text-sm text-muted-foreground">
+            <Tr key={rt.id}>
+              <Td className="font-mono text-[13px]" title={rt.fingerprint}>
+                {shortFingerprint(rt.fingerprint)}
+              </Td>
+              <Td>{platformLabel(rt.platform)}</Td>
+              <Td className="text-muted-foreground">
+                React Native {rt.frameworkVersion} · Hermes {rt.engineVersion} · {rt.buildVariant}
+              </Td>
+              <Td className="text-muted-foreground">
                 {rt.releaseCount === 1 ? "1 release" : `${rt.releaseCount} releases`}
                 {when ? (
                   <>
@@ -47,24 +56,16 @@ export function RuntimeList({ orgId, appId }: { orgId: string; appId: string }) 
                     <time dateTime={when.iso}>{when.text}</time>
                   </>
                 ) : null}
-              </p>
-            </li>
+              </Td>
+            </Tr>
           );
         })}
-      </ul>
+      </DataTable>
     );
   }
 
   return (
-    <section aria-labelledby="runtimes-heading" className="space-y-4">
-      <div>
-        <h2 id="runtimes-heading" className="font-heading text-lg font-semibold">
-          Runtimes
-        </h2>
-        <p className="mt-1 max-w-prose text-sm leading-6 text-muted-foreground">
-          Each runtime is one set of native code. A native change gives a new runtime, so updates are never sent to a build they weren&apos;t made for.
-        </p>
-      </div>
+    <section id="runtimes" aria-label="Runtimes">
       {body}
     </section>
   );

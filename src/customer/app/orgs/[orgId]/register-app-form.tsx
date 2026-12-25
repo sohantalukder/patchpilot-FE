@@ -2,6 +2,7 @@
 
 import { Platform, type App } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
+import { Checkbox } from "@patchpilot/ui/components/checkbox";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { TextField } from "@patchpilot/ui/text-field";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,12 +11,39 @@ import { useState, type FormEvent } from "react";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
+import { listStyle } from "../../list-styles";
 import { nameError } from "../../name-rule";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { platformLabel, slugError, slugFromName, storeIdError } from "./app-rules";
 import { orgKeys } from "./queries";
 
 const platforms = [Platform.ANDROID, Platform.IOS];
+
+/** Which of the wizard's two steps is showing; the current one is announced with aria-current. */
+function Steps({ current }: { current: 1 | 2 }) {
+  const steps = ["App details", "Connect the CLI"];
+  return (
+    <ol aria-label="Register app steps" className="mb-5 flex flex-wrap gap-x-6 gap-y-2 border-b pb-4 text-sm">
+      {steps.map((label, i) => {
+        const n = i + 1;
+        const state = n < current ? "done" : n === current ? "current" : "next";
+        return (
+          <li key={label} aria-current={state === "current" ? "step" : undefined} className="flex items-center gap-2">
+            <span
+              aria-hidden
+              className={`grid size-6 place-items-center rounded-sm font-mono text-xs font-medium ${
+                state === "next" ? "border text-muted-foreground" : "bg-primary text-primary-foreground"
+              }`}
+            >
+              {n}
+            </span>
+            <span className={state === "next" ? "text-muted-foreground" : "font-semibold"}>{label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 type Errors = Partial<Record<"name" | "slug" | "platforms" | `store-${Platform}`, string>>;
 
@@ -66,13 +94,14 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
   if (created) {
     const appHref = `/orgs/${encodeURIComponent(orgId)}/apps/${encodeURIComponent(created.id)}`;
     return (
-      <div className="rounded-lg border border-success bg-card p-6">
-        <p className="font-medium">Registered {created.name}.</p>
+      <div className={listStyle.panel}>
+        <Steps current={2} />
+        <p className="font-semibold">Registered {created.name}.</p>
         <p className="mt-1 text-sm leading-6 text-muted-foreground">
           Next, link your React Native project and register each store build with the PatchPilot CLI. Production and staging channels were
           created; production is protected.
         </p>
-        <pre className="mt-4 overflow-x-auto rounded-md border border-border bg-background p-4 font-mono text-sm">
+        <pre className="mt-4 overflow-x-auto rounded-md border bg-muted/50 p-4 font-mono text-[13px] leading-6">
           {`patchpilot login --api-url <API URL>\npatchpilot init --app ${created.slug}\npatchpilot doctor\npatchpilot release register --platform android --version 1.0.0 --build 1`}
         </pre>
         <p className="mt-2 text-sm text-muted-foreground">The CLI needs an API token with the apps:read and releases:write scopes.</p>
@@ -90,7 +119,8 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
 
   const failed = register.isError && rpcCode(register.error) !== "already_exists";
   return (
-    <form onSubmit={submit} noValidate aria-label="Register an app" className="space-y-4 rounded-lg border border-border bg-card p-6">
+    <form onSubmit={submit} noValidate aria-label="Register an app" className={`space-y-5 ${listStyle.panel}`}>
+      <Steps current={1} />
       <TextField
         label="App name"
         value={name}
@@ -118,16 +148,11 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
             {errors.platforms}
           </p>
         ) : null}
-        <div className="mt-2 space-y-3">
+        <div className="mt-2 grid gap-3 md:grid-cols-2">
           {platforms.map((p) => (
-            <div key={p} className="rounded-md border border-border p-4">
-              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-                <input
-                  type="checkbox"
-                  checked={!!enabled[p]}
-                  onChange={(e) => setEnabled({ ...enabled, [p]: e.target.checked })}
-                  className="size-4"
-                />
+            <div key={p} className="rounded-lg border p-4 transition-colors has-[[data-state=checked]]:border-foreground/25 has-[[data-state=checked]]:bg-muted/40">
+              <label className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm font-semibold">
+                <Checkbox checked={!!enabled[p]} onCheckedChange={(on) => setEnabled({ ...enabled, [p]: on === true })} />
                 {platformLabel(p)}
               </label>
               {enabled[p] ? (

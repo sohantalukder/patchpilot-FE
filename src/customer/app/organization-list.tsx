@@ -1,16 +1,21 @@
 "use client";
 
+import { Initial } from "@patchpilot/ui/initial";
+import { Badge } from "@patchpilot/ui/components/badge";
+import { EmptyState, PageHeader, Section, panelClass, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { CreateOrganizationForm } from "./create-organization-form";
 import { formatTimestamp } from "./dates";
 import { listOrganizations, organizationsKey } from "./organization-list-query";
 import { roleLabel } from "./role-label";
+import { routes } from "./routes";
 import { useEndSessionOnUnauthenticated } from "./session";
 
-/** The caller's organizations with their role in each, an empty state for new accounts, and the create form. */
+/** The caller's organizations as cards with their role in each, an empty state for new accounts, and the create form. */
 export function OrganizationList() {
   const orgs = useQuery({ queryKey: organizationsKey, queryFn: listOrganizations });
   useEndSessionOnUnauthenticated(orgs.error);
@@ -18,39 +23,38 @@ export function OrganizationList() {
   let body;
   if (orgs.isPending) {
     body = (
-      <p role="status" className="text-muted-foreground">
-        Loading organizations…
-      </p>
+      <Loading label="Loading organizations…" shape="cards" />
     );
   } else if (orgs.isError) {
     body = <LoadError what="your organizations" onRetry={() => void orgs.refetch()} retrying={orgs.isFetching} />;
   } else if (orgs.data.length === 0) {
     body = (
-      <div className="rounded-lg border border-dashed border-border p-6">
-        <p className="font-medium">You&apos;re not in any organization yet.</p>
-        <p className="mt-1 max-w-prose text-sm leading-6 text-muted-foreground">
-          Create one below to start managing apps and releases. If a teammate invited you, open the invitation link they sent you.
-        </p>
-      </div>
+      <EmptyState title="You're not in any organization yet.">
+        Create one below to start managing apps and releases. If a teammate invited you, open the invitation link they sent you.
+      </EmptyState>
     );
   } else {
     body = (
-      <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+      <ul aria-label="Your organizations" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {orgs.data.map((org) => {
           const created = formatTimestamp(org.createTime);
           return (
-            <li key={org.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
-              <div className="min-w-0">
-                <Link href={`/orgs/${encodeURIComponent(org.id)}`} className="break-words font-medium underline-offset-4 hover:underline">
-                  {org.name}
-                </Link>
+            <li key={org.id} className={`group relative p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-md ${panelClass}`}>
+              <div className="flex items-start justify-between gap-3">
+                <Initial name={org.name} shape="circle" className="size-10 text-sm" />
+                <ArrowUpRight aria-hidden className="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </div>
+              <Link href={routes.org(org.id)} className="mt-4 block truncate font-semibold after:absolute after:inset-0 after:rounded-xl">
+                {org.name}
+              </Link>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <Badge variant="neutral">{roleLabel(org.myRole)}</Badge>
                 {created ? (
-                  <p className="text-sm text-muted-foreground">
+                  <span>
                     Created <time dateTime={created.iso}>{created.text}</time>
-                  </p>
+                  </span>
                 ) : null}
               </div>
-              <span className="rounded-full border border-border px-2.5 py-0.5 text-sm text-muted-foreground">{roleLabel(org.myRole)}</span>
             </li>
           );
         })}
@@ -59,14 +63,12 @@ export function OrganizationList() {
   }
 
   return (
-    <section aria-labelledby="organizations-heading">
-      <h1 id="organizations-heading" className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-        Organizations
-      </h1>
-      <div className="mt-6">{body}</div>
-      <div className="mt-8">
+    <div className="space-y-10">
+      <PageHeader title="Organizations" description="Open an organization to see its apps, members and API tokens." />
+      {body}
+      <Section id="create-org" title="Create an organization" description="You'll be its owner and can invite teammates.">
         <CreateOrganizationForm />
-      </div>
-    </section>
+      </Section>
+    </div>
   );
 }

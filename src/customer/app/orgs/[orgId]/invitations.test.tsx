@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Role } from "@patchpilot/api/customer";
 
-import { calls, ok, renderWithClient, reply, resetApi } from "../../test-utils";
+import { calls, ok, renderWithClient, reply, resetApi, openSelect } from "../../test-utils";
 import { Invitations } from "./invitations";
 import { invitationLink } from "./invite-form";
 
@@ -31,9 +31,11 @@ describe("Invitations", () => {
   it("offers no owner role and defaults to viewer", async () => {
     reply("ListInvitations", ok({ invitations: [] }));
     renderWithClient(<Invitations orgId="o1" myRole={Role.OWNER} />);
-    const select = (await screen.findByLabelText("Role")) as HTMLSelectElement;
-    expect([...select.options].map((o) => o.text)).not.toContain("Owner");
-    expect(select.selectedOptions[0]?.text).toBe("Viewer");
+    const role = await screen.findByLabelText("Role");
+    expect(role.textContent).toBe("Viewer");
+    openSelect(role);
+    expect(await screen.findByRole("option", { name: "Admin" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "Owner" })).toBeNull();
   });
 
   it("shows the link once, then lists the invitation", async () => {

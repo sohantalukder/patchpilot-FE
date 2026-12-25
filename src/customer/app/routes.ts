@@ -1,0 +1,18 @@
+const seg = encodeURIComponent;
+
+/** Console paths, built in one place so links and the header tabs' active state agree. */
+export const routes = {
+  home: "/",
+  org: (orgId: string) => `/orgs/${seg(orgId)}`,
+  members: (orgId: string) => `/orgs/${seg(orgId)}/members`,
+  tokens: (orgId: string) => `/orgs/${seg(orgId)}/tokens`,
+  settings: (orgId: string) => `/orgs/${seg(orgId)}/settings`,
+  app: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}`,
+  appDeployments: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/deployments`,
+  appUpdates: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/updates`,
+  appReleases: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/releases`,
+  appRuntimes: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/runtimes`,
+  update: (orgId: string, appId: string, updateId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/updates/${seg(updateId)}`,
+  deployment: (orgId: string, appId: string, deploymentId: string) =>
+    `/orgs/${seg(orgId)}/apps/${seg(appId)}/deployments/${seg(deploymentId)}`,
+};

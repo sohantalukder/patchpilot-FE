@@ -27,15 +27,12 @@ export function ApprovalPanel({ orgId, appId, deployment: d, approvalRequest, pa
   const stepUp = decide.isError && rpcCode(decide.error) === "failed_precondition";
 
   return (
-    <section aria-labelledby="approval-heading" className="rounded-lg border border-warning bg-card p-6">
-      <h2 id="approval-heading" className="font-heading text-lg font-semibold">
-        Approval
-      </h2>
+    <div className="rounded-xl border border-warning/30 bg-warning-soft p-5 shadow-xs sm:p-6">
       {d.requestedByMe ? (
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">You requested this deployment, so another member must approve it.</p>
+        <p className="text-sm leading-6">You requested this deployment, so another member must approve it.</p>
       ) : (
         <>
-          <p className="mt-2 max-w-prose text-sm leading-6 text-muted-foreground">
+          <p className="max-w-prose text-sm leading-6">
             Approving lets this update roll out on this channel up to the largest rollout below. You may be asked to sign in again first.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -65,12 +62,12 @@ export function ApprovalPanel({ orgId, appId, deployment: d, approvalRequest, pa
       ) : null}
       <details className="mt-4">
         <summary className="cursor-pointer text-sm font-medium">What you approve</summary>
-        <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-background p-3 font-mono text-xs leading-5">
+        <pre className="mt-2 overflow-x-auto rounded-lg border bg-card p-3 font-mono text-xs leading-5">
           {prettyJSON(approvalRequest)}
         </pre>
         <p className="mt-2 break-all font-mono text-xs text-muted-foreground">SHA-256 {d.approvalDigest}</p>
       </details>
-    </section>
+    </div>
   );
 }
 

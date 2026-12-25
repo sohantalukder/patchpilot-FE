@@ -1,11 +1,16 @@
 "use client";
 
+import { Initial } from "@patchpilot/ui/initial";
 import { buttonClass } from "@patchpilot/ui/buttons";
+import { Badge } from "@patchpilot/ui/components/badge";
+import { EmptyState, Section, panelClass, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { routes } from "../../routes";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { platformLabel } from "./app-rules";
 import { listApps, orgKeys } from "./queries";
@@ -20,44 +25,40 @@ export function AppsSection({ orgId, canRegister }: { orgId: string; canRegister
   let body;
   if (apps.isPending) {
     body = (
-      <p role="status" className="text-muted-foreground">
-        Loading apps…
-      </p>
+      <Loading label="Loading apps…" shape="cards" />
     );
   } else if (apps.isError) {
     body = <LoadError what="the apps" onRetry={() => void apps.refetch()} retrying={apps.isFetching} />;
   } else if (apps.data.length === 0) {
     body = (
-      <div className="rounded-lg border border-dashed border-border p-6">
-        <p className="font-medium">No apps yet.</p>
-        <p className="mt-1 max-w-prose text-sm leading-6 text-muted-foreground">
-          {canRegister
-            ? "Register your React Native app to start recording its store builds."
-            : "An owner or admin registers apps. Once they do, they appear here."}
-        </p>
-      </div>
+      <EmptyState title="No apps yet.">
+        {canRegister
+          ? "Register your React Native app to start recording its store builds."
+          : "An owner or admin registers apps. Once they do, they appear here."}
+      </EmptyState>
     );
   } else {
     body = (
-      <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+      <ul aria-label="Apps" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {apps.data.map((app) => (
-          <li key={app.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
-            <div className="min-w-0">
-              <Link
-                href={`/orgs/${encodeURIComponent(orgId)}/apps/${encodeURIComponent(app.id)}`}
-                className="break-words font-medium underline-offset-4 hover:underline"
-              >
-                {app.name}
-              </Link>
-              <p className="font-mono text-sm text-muted-foreground">{app.slug}</p>
+          <li key={app.id} className={`group relative p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-md ${panelClass}`}>
+            <div className="flex items-start justify-between gap-3">
+              <Initial name={app.name} shape="square" className="size-10 text-sm" />
+              <ArrowUpRight aria-hidden className="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </div>
-            <ul aria-label={`Platforms of ${app.name}`} className="flex flex-wrap gap-2">
-              {app.platforms.map((p) => (
-                <li key={p.platform} className="rounded-full border border-border px-2.5 py-0.5 text-sm text-muted-foreground">
-                  {platformLabel(p.platform)}
-                </li>
-              ))}
-            </ul>
+            <Link href={routes.app(orgId, app.id)} className="mt-4 block truncate font-semibold after:absolute after:inset-0 after:rounded-xl">
+              {app.name}
+            </Link>
+            <p className="truncate font-mono text-xs text-muted-foreground">{app.slug}</p>
+            <div className="mt-4">
+              <ul aria-label={`Platforms of ${app.name}`} className="flex flex-wrap gap-1.5">
+                {app.platforms.map((p) => (
+                  <li key={p.platform}>
+                    <Badge variant="neutral">{platformLabel(p.platform)}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
         ))}
       </ul>
@@ -65,19 +66,23 @@ export function AppsSection({ orgId, canRegister }: { orgId: string; canRegister
   }
 
   return (
-    <section aria-labelledby="apps-heading" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="apps-heading" className="font-heading text-lg font-semibold">
-          Apps
-        </h2>
-        {canRegister && !registering ? (
-          <button type="button" onClick={() => setRegistering(true)} className={buttonClass.secondary}>
+    <Section
+      id="apps"
+      title="Apps"
+      description="Each app has its own channels, store releases, updates and deployments."
+      action={
+        canRegister && !registering ? (
+          <button type="button" onClick={() => setRegistering(true)} className={buttonClass.primary}>
+            <Plus aria-hidden />
             Register app
           </button>
-        ) : null}
+        ) : null
+      }
+    >
+      <div className="space-y-4">
+        {registering ? <RegisterAppForm orgId={orgId} onClose={() => setRegistering(false)} /> : null}
+        {body}
       </div>
-      {registering ? <RegisterAppForm orgId={orgId} onClose={() => setRegistering(false)} /> : null}
-      {body}
-    </section>
+    </Section>
   );
 }
