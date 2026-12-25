@@ -6,10 +6,14 @@ import { EmptyState, PageHeader, Section, panelClass } from "@patchpilot/ui/page
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
+import { PlatformUsage } from "./platform-usage";
 import { useMe } from "./session";
 import { staffRoleLabel } from "./staff-role-label";
 
-/** Staff landing page: the caller's roles, and a way into staff management for staff admins. */
+/** Staff roles that may read platform totals; the API decides, this only hides the section. */
+const platformReaders = [StaffRole.OPERATIONS, StaffRole.SECURITY, StaffRole.STAFF_ADMIN];
+
+/** Staff landing page: the caller's roles, platform totals for operations staff, and staff management for staff admins. */
 export function StaffHome() {
   const me = useMe();
   const roles = me?.roles ?? [];
@@ -35,6 +39,7 @@ export function StaffHome() {
           You have no staff roles yet, so there&apos;s nothing you can do here. Ask a staff admin to grant you the role your work needs.
         </EmptyState>
       ) : null}
+      {roles.some((r) => platformReaders.includes(r)) ? <PlatformUsage /> : null}
       {roles.includes(StaffRole.STAFF_ADMIN) ? (
         <Section id="manage" title="Manage">
           <Link
