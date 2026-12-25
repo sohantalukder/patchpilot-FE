@@ -1,10 +1,12 @@
 "use client";
 
+import { Role } from "@patchpilot/api/customer";
 import { Section, EmptyState, PageHeader } from "@patchpilot/ui/page";
 
 import { canManage } from "../../../permissions";
 import { OrgPage } from "../org-page";
 import { RenameOrganizationForm } from "../rename-organization-form";
+import { SupportAccess } from "./support-access";
 
 /** Organization settings, for owners and admins. */
 export function SettingsPage({ orgId }: { orgId: string }) {
@@ -14,9 +16,12 @@ export function SettingsPage({ orgId }: { orgId: string }) {
         <div className="space-y-8">
           <PageHeader title="Settings" description={`Settings for ${org.name}.`} />
           {canManage(org.myRole) ? (
-            <Section id="display-name" title="Display name" description="Shown to everyone in the organization and on invitations.">
-              <RenameOrganizationForm org={org} />
-            </Section>
+            <>
+              <Section id="display-name" title="Display name" description="Shown to everyone in the organization and on invitations.">
+                <RenameOrganizationForm org={org} />
+              </Section>
+              <SupportAccess orgId={orgId} isOwner={org.myRole === Role.OWNER} />
+            </>
           ) : (
             <EmptyState title="Only owners and admins change organization settings." />
           )}

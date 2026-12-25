@@ -1,0 +1,139 @@
+"use client";
+
+import type { SupportGrant } from "@patchpilot/api/customer";
+import { rpcCode } from "@patchpilot/api/errors";
+import { Badge } from "@patchpilot/ui/components/badge";
+import { buttonClass } from "@patchpilot/ui/buttons";
+import { ConfirmButton } from "@patchpilot/ui/confirm-button";
+import { LoadError } from "@patchpilot/ui/load-error";
+import { EmptyState, Loading, Section } from "@patchpilot/ui/page";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { actionErrorMessage } from "../../../action-error";
+import { api } from "../../../api";
+import { formatTimestamp } from "../../../dates";
+import { signInHref } from "../../../sign-in-card";
+import { CopyId } from "../apps/[appId]/copy-id";
+import { orgKeys } from "../queries";
+
+const durations = [
+  { hours: 1, label: "1 hour" },
+  { hours: 4, label: "4 hours" },
+  { hours: 24, label: "24 hours" },
+  { hours: 72, label: "72 hours" },
+];
+
+const statusLabel: Record<string, string> = { requested: "Waiting", active: "Active", expired: "Ended", declined: "Declined", revoked: "Revoked" };
+
+/**
+ * Support access (ADR-0020): PatchPilot support asks, an owner allows read-only access for a few hours or declines,
+ * and owners or admins can end it at any time. Staff never see members, tokens, signing keys or invoices.
+ */
+export function SupportAccess({ orgId, isOwner }: { orgId: string; isOwner: boolean }) {
+  const grants = useQuery({ queryKey: orgKeys.supportGrants(orgId), queryFn: async () => (await api.support.listGrants({ organizationId: orgId })).grants });
+  return (
+    <Section
+      id="support-access"
+      title="Support access"
+      description="PatchPilot support can ask to see this organization's apps, channels, deployments and activity, read-only and only for as long as an owner allows. They never see members, API tokens, signing keys or invoices."
+    >
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        When support asks which organization this is, share its ID:
+        <CopyId id={orgId} what="organization" />
+      </div>
+      {grants.isError ? (
+        <LoadError what="support access" onRetry={() => void grants.refetch()} retrying={grants.isFetching} />
+      ) : grants.isPending ? (
+        <Loading label="Loading support access…" shape="rows" />
+      ) : grants.data.length === 0 ? (
+        <EmptyState title="No support requests." />
+      ) : (
+        <ul className="divide-y rounded-md border">
+          {grants.data.map((g) => (
+            <GrantRow key={g.id} orgId={orgId} grant={g} isOwner={isOwner} />
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+function GrantRow({ orgId, grant: g, isOwner }: { orgId: string; grant: SupportGrant; isOwner: boolean }) {
+  const client = useQueryClient();
+  const [hours, setHours] = useState(4);
+  const done = () => void client.invalidateQueries({ queryKey: orgKeys.supportGrants(orgId) });
+  const ids = { organizationId: orgId, grantId: g.id };
+  const approve = useMutation({ mutationFn: () => api.support.approveGrant({ ...ids, hours }), onSuccess: done });
+  const decline = useMutation({ mutationFn: () => api.support.declineGrant(ids), onSuccess: done });
+  const revoke = useMutation({ mutationFn: () => api.support.revokeGrant(ids), onSuccess: done });
+  const failed = approve.error ?? decline.error ?? revoke.error;
+  const asked = formatTimestamp(g.requestTime);
+  const ends = formatTimestamp(g.expireTime);
+  const busy = approve.isPending || decline.isPending || revoke.isPending;
+
+  return (
+    <li className="space-y-3 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-medium">
+            {g.staffName} <Badge variant={g.status === "active" ? "success" : g.status === "requested" ? "warning" : "secondary"}>{statusLabel[g.status] ?? g.status}</Badge>
+          </p>
+          <p className="text-sm text-muted-foreground">{g.purpose}</p>
+          <p className="text-xs text-muted-foreground">
+            {asked ? (
+              <>
+                Asked <time dateTime={asked.iso}>{asked.text}</time>
+              </>
+            ) : null}
+            {ends && g.status === "active" ? (
+              <>
+                {" · "}access ends <time dateTime={ends.iso}>{ends.text}</time>
+              </>
+            ) : null}
+          </p>
+        </div>
+        {g.status === "active" ? <ConfirmButton label="Revoke" confirmLabel="End access now" onConfirm={() => revoke.mutate()} pending={revoke.isPending} /> : null}
+      </div>
+      {g.status === "requested" ? (
+        isOwner ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="text-sm text-muted-foreground" htmlFor={`hours-${g.id}`}>
+              Allow for
+            </label>
+            <select id={`hours-${g.id}`} value={hours} onChange={(e) => setHours(Number(e.target.value))} className="h-9 rounded-md border bg-background px-2 text-sm">
+              {durations.map((d) => (
+                <option key={d.hours} value={d.hours}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+            <button type="button" className={buttonClass.primary} disabled={busy} onClick={() => approve.mutate()}>
+              Allow access
+            </button>
+            <button type="button" className={buttonClass.secondary} disabled={busy} onClick={() => decline.mutate()}>
+              Decline
+            </button>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Waiting for an owner to allow or decline.</p>
+        )
+      ) : null}
+      {failed ? (
+        rpcCode(failed) === "failed_precondition" ? (
+          <p role="alert" className="text-sm text-warning">
+            Confirm it&apos;s you first:{" "}
+            <a href={signInHref(window.location.pathname, true)} className="font-medium underline">
+              sign in again
+            </a>
+            , then allow or decline.
+          </p>
+        ) : (
+          <p role="alert" className="text-sm text-destructive">
+            {actionErrorMessage(failed, { not_found: "This request has already been decided or has ended.", permission_denied: "Only owners allow or decline support access." })}
+          </p>
+        )
+      ) : null}
+    </li>
+  );
+}

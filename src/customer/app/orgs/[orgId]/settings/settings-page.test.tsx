@@ -13,6 +13,7 @@ afterEach(cleanup);
 function signedInAs(myRole: string) {
   reply("GetMe", ok({ identityId: "i1" }));
   reply("GetOrganization", ok({ organization: { id: "o1", name: "Acme", myRole } }));
+  reply("ListGrants", ok({ grants: [] }));
   renderWithClient(
     <SessionGate returnTo="/orgs/o1/settings">
       <SettingsPage orgId="o1" />
