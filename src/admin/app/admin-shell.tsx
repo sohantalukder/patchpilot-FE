@@ -10,13 +10,14 @@ import type { ReactNode } from "react";
 
 import { AccountBar } from "./account-bar";
 import { AdminNav } from "./admin-nav";
+import { locationTitle } from "./location-title";
 import { meQuery } from "./session";
 import { StatusPanel } from "./status-panel";
 
 /** The staff console frame. The frame appears once the staff API confirms the session; until then the page owns the screen. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const me = useQuery(meQuery);
-  const title = usePathname() === "/staff" ? "Staff roles" : "Overview";
+  const title = locationTitle(usePathname());
   return (
     <ConsoleShell
       tone="staff"
