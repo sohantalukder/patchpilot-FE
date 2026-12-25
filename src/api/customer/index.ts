@@ -10,6 +10,7 @@ import { Exports } from "@sohantalukder/patchpilot-rpc/customer/v1/export";
 import { Organizations } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 import { Support } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 import { Tickets } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
+import { Webhooks } from "@sohantalukder/patchpilot-rpc/customer/v1/webhooks";
 
 import { dataClient } from "../data-client";
 import { createTransport, type FetchLike } from "../transport";
@@ -20,6 +21,7 @@ export { Platform, UpdateStatus, type App, type Channel, type Release, type Runt
 export type { FunnelPoint, GetAppUsageData, GetUpdateHealthData, UsagePoint } from "@sohantalukder/patchpilot-rpc/customer/v1/analytics";
 export type { SupportGrant } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 export type { AttachmentUpload, Ticket, TicketAttachment, TicketMessage, TicketSummary } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
+export type { Webhook, WebhookDelivery } from "@sohantalukder/patchpilot-rpc/customer/v1/webhooks";
 export type { AppActivations, GetBillingData, GetUsageData, Invoice, Plan, Subscription, Usage } from "@sohantalukder/patchpilot-rpc/customer/v1/billing";
 export { DeploymentState, type Deployment, type DeploymentHold, type DeploymentStep, type Guardrail } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
 export { Role, type AuditEvent, type Invitation, type Member, type Organization } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
@@ -39,6 +41,7 @@ export function createCustomerApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     support: dataClient(createClient(Support, transport)),
     tickets: dataClient(createClient(Tickets, transport)),
     exports: dataClient(createClient(Exports, transport)),
+    webhooks: dataClient(createClient(Webhooks, transport)),
   };
 }
 
