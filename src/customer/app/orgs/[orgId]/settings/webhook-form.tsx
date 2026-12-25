@@ -76,7 +76,7 @@ export function WebhookForm({ orgId, eventTypes }: { orgId: string; eventTypes: 
         autoComplete="off"
         placeholder="https://hooks.example.com/patchpilot"
         value={url}
-        onChange={(e) => setUrl(e.target.value)}
+        onChange={(e) => (setUrl(e.target.value), setUrlProblem(undefined))}
         onBlur={() => url && setUrlProblem(urlError(url))}
         hint="HTTPS on port 443, reachable from the internet."
         error={urlProblem}

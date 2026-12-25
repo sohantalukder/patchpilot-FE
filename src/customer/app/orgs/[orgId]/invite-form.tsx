@@ -83,7 +83,7 @@ export function InviteForm({ orgId, myRole }: { orgId: string; myRole: Role }) {
           autoComplete="off"
           spellCheck={false}
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => (setEmail(e.target.value), setFieldError(undefined))}
           onBlur={() => email && setFieldError(inviteEmailError(email))}
           hint="The invitation only works for this address."
           error={fieldError}

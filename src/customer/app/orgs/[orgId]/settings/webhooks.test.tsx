@@ -45,6 +45,9 @@ describe("Webhooks", () => {
     fireEvent.change(await screen.findByLabelText("Endpoint URL"), { target: { value: "https://10.0.0.1:8443/" } });
     fireEvent.click(screen.getByRole("button", { name: "Add endpoint" }));
     expect(await screen.findByText(/PatchPilot can't send to this URL/)).toBeTruthy();
+    // Editing clears the refusal before blur, so the form doesn't shift under the next click.
+    fireEvent.change(screen.getByLabelText("Endpoint URL"), { target: { value: "https://hooks.example.com/" } });
+    expect(screen.queryByText(/PatchPilot can't send to this URL/)).toBeNull();
   });
 
   it("lists endpoints by URL with their deliveries, and tests, redelivers and rotates", async () => {
