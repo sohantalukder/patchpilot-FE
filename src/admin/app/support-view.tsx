@@ -76,7 +76,7 @@ export function SupportView({ orgId }: { orgId: string }) {
                 <Th>Created</Th>
                 <Th>App</Th>
                 <Th>Channel</Th>
-                <Th>Update</Th>
+                <Th>Content</Th>
                 <Th>State</Th>
                 <Th className="text-right">Ceiling</Th>
               </>
@@ -89,7 +89,7 @@ export function SupportView({ orgId }: { orgId: string }) {
                 <Td>
                   {channelName.get(d.channelId) ?? "—"} · {d.platform}
                 </Td>
-                <Td>#{d.updateNumber}</Td>
+                <Td>{d.revisionNumber > 0 ? `Data · Revision #${d.revisionNumber}` : `Update #${d.updateNumber}`}</Td>
                 <Td>
                   <Badge variant="secondary">{d.state.replaceAll("_", " ")}</Badge>
                 </Td>
