@@ -8,6 +8,7 @@ import { OrgPage } from "../org-page";
 import { RenameOrganizationForm } from "../rename-organization-form";
 import { OrganizationExport } from "./organization-export";
 import { SupportAccess } from "./support-access";
+import { Webhooks } from "./webhooks";
 
 /** Organization settings, for owners and admins. */
 export function SettingsPage({ orgId }: { orgId: string }) {
@@ -22,6 +23,7 @@ export function SettingsPage({ orgId }: { orgId: string }) {
                 <RenameOrganizationForm org={org} />
               </Section>
               <SupportAccess orgId={orgId} isOwner={org.myRole === Role.OWNER} />
+              <Webhooks orgId={orgId} />
               <OrganizationExport orgId={orgId} />
             </>
           ) : (

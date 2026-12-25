@@ -24,6 +24,8 @@ export const orgKeys = {
   activity: (orgId: string) => ["org", orgId, "activity"] as const,
   tickets: (orgId: string) => ["org", orgId, "tickets"] as const,
   ticket: (orgId: string, number: number) => ["org", orgId, "tickets", number] as const,
+  webhooks: (orgId: string) => ["org", orgId, "webhooks"] as const,
+  webhookDeliveries: (orgId: string, webhookId: string) => ["org", orgId, "webhooks", webhookId, "deliveries"] as const,
 };
 
 export async function getOrganization(orgId: string) {
