@@ -11,7 +11,10 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "ci": "turbo run lint typecheck test build"
+    "ci": "turbo run lint typecheck test build",
+    "e2e:install": "npm --prefix e2e install",
+    "e2e": "npm --prefix e2e test --",
+    "e2e:shots": "npm --prefix e2e run shots --"
   },
   "devDependencies": {
     "turbo": "2.11.17"
