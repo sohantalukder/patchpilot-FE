@@ -1,0 +1,778 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T21:33:18+00:00",
+  "title": "Design System: PatchPilot",
+  "extensions": {
+    "colorMeta": {
+      "ink-blue": {
+        "role": "primary",
+        "displayName": "Ink Blue",
+        "canonical": "#1b2c4f",
+        "tonalRamp": [
+          "#080d18",
+          "#0e1628",
+          "#131f37",
+          "#182847",
+          "#5f6b84",
+          "#98a0b0",
+          "#c6cad3",
+          "#e8eaed"
+        ]
+      },
+      "ink-blue-night": {
+        "role": "primary",
+        "displayName": "Ink Blue Night",
+        "canonical": "#16284a",
+        "tonalRamp": [
+          "#070c16",
+          "#0b1425",
+          "#0f1c34",
+          "#142443",
+          "#5c6880",
+          "#969eae",
+          "#c5c9d2",
+          "#e8eaed"
+        ]
+      },
+      "ink-blue-raised": {
+        "role": "primary",
+        "displayName": "Ink Blue Raised",
+        "canonical": "#2a4170",
+        "tonalRamp": [
+          "#0d1422",
+          "#152038",
+          "#1d2e4e",
+          "#263a65",
+          "#6a7a9b",
+          "#9faabf",
+          "#cad0db",
+          "#eaecf1"
+        ]
+      },
+      "ink-blue-rule": {
+        "role": "primary",
+        "displayName": "Ink Blue Rule",
+        "canonical": "#2d4373",
+        "tonalRamp": [
+          "#0e1422",
+          "#16223a",
+          "#202f50",
+          "#283c68",
+          "#6c7b9d",
+          "#a0aac0",
+          "#cad0dc",
+          "#eaecf1"
+        ]
+      },
+      "sidebar-text": {
+        "role": "primary",
+        "displayName": "Sidebar Text",
+        "canonical": "#dfe6f3",
+        "tonalRamp": [
+          "#434549",
+          "#70737a",
+          "#9ca1aa",
+          "#c9cfdb",
+          "#e9eef7",
+          "#f1f4fa",
+          "#f7f9fc",
+          "#fcfcfe"
+        ]
+      },
+      "sidebar-muted": {
+        "role": "primary",
+        "displayName": "Sidebar Muted",
+        "canonical": "#a3b3d3",
+        "tonalRamp": [
+          "#31363f",
+          "#525a6a",
+          "#727d94",
+          "#93a1be",
+          "#bfcae0",
+          "#d6ddeb",
+          "#e8ecf4",
+          "#f6f7fb"
+        ]
+      },
+      "burnt-umber": {
+        "role": "secondary",
+        "displayName": "Burnt Umber",
+        "canonical": "#3a2410",
+        "tonalRamp": [
+          "#110b05",
+          "#1d1208",
+          "#29190b",
+          "#34200e",
+          "#756658",
+          "#a69c93",
+          "#cec8c3",
+          "#ebe9e7"
+        ]
+      },
+      "burnt-umber-night": {
+        "role": "secondary",
+        "displayName": "Burnt Umber Night",
+        "canonical": "#2a1a0b",
+        "tonalRamp": [
+          "#0d0803",
+          "#150d06",
+          "#1d1208",
+          "#26170a",
+          "#6a5f54",
+          "#9f9891",
+          "#cac6c2",
+          "#eae8e7"
+        ]
+      },
+      "burnt-umber-raised": {
+        "role": "secondary",
+        "displayName": "Burnt Umber Raised",
+        "canonical": "#573719",
+        "tonalRamp": [
+          "#1a1008",
+          "#2c1c0c",
+          "#3d2612",
+          "#4e3216",
+          "#89735e",
+          "#b3a598",
+          "#d5cdc6",
+          "#eeebe8"
+        ]
+      },
+      "staff-amber": {
+        "role": "secondary",
+        "displayName": "Staff Amber",
+        "canonical": "#9a4a06",
+        "tonalRamp": [
+          "#2e1602",
+          "#4d2503",
+          "#6c3404",
+          "#8b4305",
+          "#b88051",
+          "#d2ae8f",
+          "#e6d2c1",
+          "#f5ede6"
+        ]
+      },
+      "staff-amber-night": {
+        "role": "secondary",
+        "displayName": "Staff Amber Night",
+        "canonical": "#fbbf24",
+        "tonalRamp": [
+          "#4b390b",
+          "#7e6012",
+          "#b08619",
+          "#e2ac20",
+          "#fcd266",
+          "#fde29c",
+          "#feefc8",
+          "#fff9e9"
+        ]
+      },
+      "cool-paper": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "canonical": "#f5f7fa",
+        "tonalRamp": [
+          "#4a4a4b",
+          "#7a7c7d",
+          "#acadaf",
+          "#dcdee1",
+          "#f8f9fc",
+          "#fafbfd",
+          "#fcfdfe",
+          "#fefefe"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4c4c4c",
+          "#808080",
+          "#b2b2b2",
+          "#e6e6e6",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#121722",
+        "tonalRamp": [
+          "#05070a",
+          "#090c11",
+          "#0d1018",
+          "#10151f",
+          "#595d64",
+          "#94979c",
+          "#c4c5c8",
+          "#e7e8e9"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#4f5a6e",
+        "tonalRamp": [
+          "#181b21",
+          "#282d37",
+          "#373f4d",
+          "#475163",
+          "#848c9a",
+          "#b0b5be",
+          "#d3d6db",
+          "#edeef0"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#eaeef4",
+        "tonalRamp": [
+          "#464749",
+          "#75777a",
+          "#a4a7ab",
+          "#d3d6dc",
+          "#f0f3f7",
+          "#f6f7fa",
+          "#fafbfc",
+          "#fdfdfe"
+        ]
+      },
+      "hover-wash": {
+        "role": "neutral",
+        "displayName": "Hover Wash",
+        "canonical": "#e4eaf5",
+        "tonalRamp": [
+          "#44464a",
+          "#72757a",
+          "#a0a4ac",
+          "#cdd3dc",
+          "#ecf0f8",
+          "#f3f6fa",
+          "#f8fafc",
+          "#fcfdfe"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5dbe5",
+        "tonalRamp": [
+          "#404245",
+          "#6a6e72",
+          "#9599a0",
+          "#c0c5ce",
+          "#e2e6ed",
+          "#eceff3",
+          "#f4f6f8",
+          "#fbfbfc"
+        ]
+      },
+      "field-rule": {
+        "role": "neutral",
+        "displayName": "Field Rule",
+        "canonical": "#c3ccd9",
+        "tonalRamp": [
+          "#3a3d41",
+          "#62666c",
+          "#888f98",
+          "#b0b8c3",
+          "#d5dbe4",
+          "#e4e8ee",
+          "#f0f2f6",
+          "#f9fafb"
+        ]
+      },
+      "focus-blue": {
+        "role": "neutral",
+        "displayName": "Focus Blue",
+        "canonical": "#2f5bd3",
+        "tonalRamp": [
+          "#0e1b3f",
+          "#182e6a",
+          "#214094",
+          "#2a52be",
+          "#6d8ce0",
+          "#a1b5eb",
+          "#cbd6f4",
+          "#eaeffb"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0e131c",
+        "tonalRamp": [
+          "#040608",
+          "#070a0e",
+          "#0a0d14",
+          "#0d1119",
+          "#565a60",
+          "#939599",
+          "#c3c4c6",
+          "#e7e7e8"
+        ]
+      },
+      "night-sheet": {
+        "role": "neutral",
+        "displayName": "Night Sheet",
+        "canonical": "#151c28",
+        "tonalRamp": [
+          "#06080c",
+          "#0a0e14",
+          "#0f141c",
+          "#131924",
+          "#5b6068",
+          "#96999e",
+          "#c4c6c9",
+          "#e8e8ea"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#e4e9f2",
+        "tonalRamp": [
+          "#444649",
+          "#727479",
+          "#a0a3a9",
+          "#cdd2da",
+          "#ecf0f6",
+          "#f3f5f9",
+          "#f8fafc",
+          "#fcfdfe"
+        ]
+      },
+      "night-graphite": {
+        "role": "neutral",
+        "displayName": "Night Graphite",
+        "canonical": "#a3aec2",
+        "tonalRamp": [
+          "#31343a",
+          "#525761",
+          "#727a88",
+          "#939daf",
+          "#bfc6d4",
+          "#d6dbe4",
+          "#e8ebf0",
+          "#f6f7f9"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#2a3446",
+        "tonalRamp": [
+          "#0d1015",
+          "#151a23",
+          "#1d2431",
+          "#262f3f",
+          "#6a717e",
+          "#9fa4ac",
+          "#caccd1",
+          "#eaebec"
+        ]
+      },
+      "night-primary": {
+        "role": "neutral",
+        "displayName": "Night Primary",
+        "canonical": "#dbe4f7",
+        "tonalRamp": [
+          "#42444a",
+          "#6e727c",
+          "#99a0ad",
+          "#c5cdde",
+          "#e6ecf9",
+          "#eff3fb",
+          "#f6f8fd",
+          "#fbfcfe"
+        ]
+      },
+      "signed-blue": {
+        "role": "tertiary",
+        "displayName": "Signed Blue",
+        "canonical": "#2a52c2",
+        "tonalRamp": [
+          "#0d193a",
+          "#152961",
+          "#1d3988",
+          "#264aaf",
+          "#6a86d4",
+          "#9fb1e4",
+          "#cad4f0",
+          "#eaeef9"
+        ]
+      },
+      "signed-blue-soft": {
+        "role": "tertiary",
+        "displayName": "Signed Blue Soft",
+        "canonical": "#e5ecfb",
+        "tonalRamp": [
+          "#45474b",
+          "#72767e",
+          "#a0a5b0",
+          "#ced4e2",
+          "#edf2fc",
+          "#f3f6fd",
+          "#f8fafe",
+          "#fcfdff"
+        ]
+      },
+      "live-green": {
+        "role": "tertiary",
+        "displayName": "Live Green",
+        "canonical": "#1d6f46",
+        "tonalRamp": [
+          "#092115",
+          "#0e3823",
+          "#144e31",
+          "#1a643f",
+          "#619a7e",
+          "#99beac",
+          "#c6dbd1",
+          "#e8f1ec"
+        ]
+      },
+      "live-green-soft": {
+        "role": "tertiary",
+        "displayName": "Live Green Soft",
+        "canonical": "#e1f2e8",
+        "tonalRamp": [
+          "#444946",
+          "#707974",
+          "#9ea9a2",
+          "#cadad1",
+          "#eaf6ef",
+          "#f2f9f5",
+          "#f8fcf9",
+          "#fcfefd"
+        ]
+      },
+      "awaiting-amber": {
+        "role": "tertiary",
+        "displayName": "Awaiting Amber",
+        "canonical": "#8a5300",
+        "tonalRamp": [
+          "#291900",
+          "#452a00",
+          "#613a00",
+          "#7c4b00",
+          "#ad874c",
+          "#cab28c",
+          "#e2d4bf",
+          "#f3eee6"
+        ]
+      },
+      "awaiting-amber-soft": {
+        "role": "tertiary",
+        "displayName": "Awaiting Amber Soft",
+        "canonical": "#fbefdc",
+        "tonalRamp": [
+          "#4b4842",
+          "#7e786e",
+          "#b0a79a",
+          "#e2d7c6",
+          "#fcf4e6",
+          "#fdf8ef",
+          "#fefbf6",
+          "#fffdfc"
+        ]
+      },
+      "withdrawn-grey": {
+        "role": "tertiary",
+        "displayName": "Withdrawn Grey",
+        "canonical": "#525c6e",
+        "tonalRamp": [
+          "#191c21",
+          "#292e37",
+          "#39404d",
+          "#4a5363",
+          "#868d9a",
+          "#b1b6be",
+          "#d4d6db",
+          "#eeeff0"
+        ]
+      },
+      "withdrawn-grey-soft": {
+        "role": "tertiary",
+        "displayName": "Withdrawn Grey Soft",
+        "canonical": "#eaedf1",
+        "tonalRamp": [
+          "#464748",
+          "#757678",
+          "#a4a6a9",
+          "#d3d5d9",
+          "#f0f2f5",
+          "#f6f7f9",
+          "#fafafc",
+          "#fdfdfe"
+        ]
+      },
+      "error-red": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "canonical": "#c42b1c",
+        "tonalRamp": [
+          "#3b0d08",
+          "#62160e",
+          "#891e14",
+          "#b02719",
+          "#d66b60",
+          "#e4a099",
+          "#f0cac6",
+          "#f9eae8"
+        ]
+      },
+      "error-red-soft": {
+        "role": "tertiary",
+        "displayName": "Error Red Soft",
+        "canonical": "#fbe6e3",
+        "tonalRamp": [
+          "#4b4544",
+          "#7e7372",
+          "#b0a19f",
+          "#e2cfcc",
+          "#fceeeb",
+          "#fdf4f2",
+          "#fef9f8",
+          "#fffcfc"
+        ]
+      },
+      "night-error-red": {
+        "role": "tertiary",
+        "displayName": "Night Error Red",
+        "canonical": "#f2726a",
+        "tonalRamp": [
+          "#492220",
+          "#793935",
+          "#a9504a",
+          "#da675f",
+          "#f69c97",
+          "#f9c0bc",
+          "#fcdcda",
+          "#fef1f0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Public site hero headline only; 40px to 72px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1 in PageHeader; public site section h2."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Numbered DocSection h2."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Console prose and descriptions, capped at 70ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column headers and badges."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Header block, identifiers, hashes, sizes, timestamps, percentages."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-md",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Dropdown menus."
+      },
+      {
+        "name": "overlay-lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Dropdown sub-menus and the mobile sidebar sheet."
+      },
+      {
+        "name": "field-xs",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Inherited by the shadcn input."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "150ms ease (Tailwind transition default)",
+        "purpose": "Hover and focus colour changes on buttons, rows, nav and the contents rail."
+      },
+      {
+        "name": "draw-in",
+        "value": "0.9s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Public site only: the two-key diagram's arrows draw in once; skipped under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition durations collapse when prefers-reduced-motion is set."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "focus": {
+      "ring": "2px solid var(--ring) offset 2px, plus 3px ring at 50% on buttons and inputs"
+    },
+    "themes": {
+      "dark": "prefers-color-scheme: dark redefines the :root tokens in src/ui/styles.css; admin overrides only --sidebar-* in src/admin/app/globals.css"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-blue solid button for the one primary action of a page or section.",
+      "html": "<button class=\"ds-btn-primary\">Register app</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:40px;padding:8px 16px;border:0;border-radius:6px;background:var(--primary,#1b2c4f);color:var(--primary-foreground,#fff);font:500 14px/20px 'Public Sans',system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-primary:hover{background:color-mix(in srgb,var(--primary,#1b2c4f) 90%,transparent)}.ds-btn-primary:focus-visible{outline:2px solid var(--ring,#2f5bd3);outline-offset:2px;box-shadow:0 0 0 3px color-mix(in srgb,var(--ring,#2f5bd3) 50%,transparent)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outline button on a white sheet for secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">Copy CLI command</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:40px;padding:8px 16px;border:1px solid var(--input,#c3ccd9);border-radius:6px;background:var(--card,#fff);color:var(--foreground,#121722);font:500 14px/20px 'Public Sans',system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-secondary:hover{background:var(--accent,#e4eaf5)}.ds-btn-secondary:focus-visible{outline:2px solid var(--ring,#2f5bd3);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Red outline button, only for destructive actions such as withdraw or revoke.",
+      "html": "<button class=\"ds-btn-danger\">Revoke token</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;height:40px;padding:8px 16px;border:1px solid color-mix(in srgb,var(--destructive,#c42b1c) 60%,transparent);border-radius:6px;background:var(--background,#f5f7fa);color:var(--destructive,#c42b1c);font:500 14px/20px 'Public Sans',system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-danger:hover{background:var(--danger-soft,#fbe6e3)}.ds-btn-danger:focus-visible{outline:2px solid var(--ring,#2f5bd3);outline-offset:2px}"
+    },
+    {
+      "name": "Document State Badges",
+      "kind": "chip",
+      "refersTo": "badge-signed",
+      "description": "Status as a word on its soft ground: Signed, Live, Awaiting, Withdrawn, error.",
+      "html": "<span class=\"ds-badge ds-info\">Signed</span> <span class=\"ds-badge ds-success\">Live</span> <span class=\"ds-badge ds-warning\">Awaiting</span> <span class=\"ds-badge ds-neutral\">Withdrawn</span> <span class=\"ds-badge ds-danger\">Failed</span>",
+      "css": ".ds-badge{display:inline-flex;padding:2px 8px;border-radius:4px;font:600 12px/16px 'Public Sans',system-ui,sans-serif}.ds-info{background:var(--info-soft,#e5ecfb);color:var(--info,#2a52c2)}.ds-success{background:var(--success-soft,#e1f2e8);color:var(--success,#1d6f46)}.ds-warning{background:var(--warning-soft,#fbefdc);color:var(--warning,#8a5300)}.ds-neutral{background:var(--neutral-soft,#eaedf1);color:var(--neutral,#525c6e)}.ds-danger{background:var(--danger-soft,#fbe6e3);color:var(--destructive,#c42b1c)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Labelled input with hint tied by aria-describedby.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Organization name</span><input class=\"ds-input\" placeholder=\"acme\"><span class=\"ds-hint\">Lowercase letters, digits and dashes.</span></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;max-width:448px;font-family:'Public Sans',system-ui,sans-serif}.ds-label{font:500 14px/20px inherit;color:var(--foreground,#121722)}.ds-input{margin-top:8px;height:40px;padding:4px 12px;border:1px solid var(--input,#c3ccd9);border-radius:6px;background:var(--card,#fff);color:var(--foreground,#121722);font:14px/20px inherit;outline:none;transition:border-color .15s,box-shadow .15s}.ds-input:focus-visible{border-color:var(--ring,#2f5bd3);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring,#2f5bd3) 50%,transparent)}.ds-hint{margin-top:6px;font-size:14px;color:var(--muted-foreground,#4f5a6e)}"
+    },
+    {
+      "name": "Header Block",
+      "kind": "custom",
+      "refersTo": "doc-header",
+      "description": "Two-column mono block naming the record and its state; opens every detail page.",
+      "html": "<div class=\"ds-doc\"><dl><div><dt>Organization:</dt><dd>acme</dd></div><div><dt>App:</dt><dd>shop-mobile</dd></div><div><dt>Platform:</dt><dd>Android</dd></div></dl><dl class=\"ds-end\"><div><dt>Current release:</dt><dd>1.4.2</dd></div><div><dt>Supersedes:</dt><dd>01HQ3K9ZX2\u2026</dd></div><div><dt>Status:</dt><dd>Live</dd></div></dl></div>",
+      "css": ".ds-doc{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border,#d5dbe5);background:var(--card,#fff);font:13px/24px 'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--foreground,#121722)}.ds-doc dl{margin:0;padding:16px 20px}.ds-doc dl+dl{border-left:1px solid var(--border,#d5dbe5)}.ds-doc div{display:flex;gap:8px}.ds-doc .ds-end div{justify-content:flex-end}.ds-doc dt{color:var(--muted-foreground,#4f5a6e)}.ds-doc dd{margin:0}"
+    },
+    {
+      "name": "Numbered Section Heading",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "Section h2 with aria-hidden mono number, one-line description, and its action.",
+      "html": "<div class=\"ds-sec\"><div><h2><span aria-hidden=\"true\">1.</span>Apps</h2><p>Each app has its own channels, store releases, updates and deployments.</p></div><button class=\"ds-sec-btn\">Register app</button></div>",
+      "css": ".ds-sec{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;font-family:'Public Sans',system-ui,sans-serif}.ds-sec h2{display:flex;align-items:baseline;gap:10px;margin:0;font:700 16px/24px inherit;color:var(--foreground,#121722)}.ds-sec h2 span{font:500 14px 'JetBrains Mono',ui-monospace,monospace;color:var(--info,#2a52c2)}.ds-sec p{margin:2px 0 0;font-size:14px;color:var(--muted-foreground,#4f5a6e)}.ds-sec-btn{height:40px;padding:8px 16px;border:0;border-radius:6px;background:var(--primary,#1b2c4f);color:var(--primary-foreground,#fff);font:500 14px inherit;cursor:pointer}.ds-sec-btn:hover{background:color-mix(in srgb,var(--primary,#1b2c4f) 90%,transparent)}.ds-sec-btn:focus-visible{outline:2px solid var(--ring,#2f5bd3);outline-offset:2px}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Ink-blue sidebar in both themes; the staff console swaps to burnt umber with a Staff only marker.",
+      "html": "<nav class=\"ds-nav\"><p class=\"ds-brand\">PatchPilot</p><p class=\"ds-surface\">Customer console</p><a class=\"ds-item ds-on\" href=\"#\">Apps</a><a class=\"ds-item\" href=\"#\">Members</a><a class=\"ds-item\" href=\"#\">API tokens</a><a class=\"ds-item\" href=\"#\">Settings</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:2px;width:256px;padding:16px 8px;background:var(--sidebar,#1b2c4f);color:var(--sidebar-foreground,#dfe6f3);font-family:'Public Sans',system-ui,sans-serif}.ds-brand{margin:0 8px;font:700 15px/22px inherit;color:#fff}.ds-surface{margin:0 8px 12px;font-size:12px;color:var(--sidebar-muted,#a3b3d3)}.ds-item{padding:8px;border-radius:6px;color:inherit;text-decoration:none;font-size:14px}.ds-item:hover,.ds-on{background:var(--sidebar-accent,#2a4170);color:#fff}.ds-on{font-weight:600}.ds-item:focus-visible{outline:2px solid var(--sidebar-ring,#8fb0ff);outline-offset:-2px}"
+    },
+    {
+      "name": "Empty State",
+      "kind": "card",
+      "description": "Dashed box saying what is missing and how to create it; never placeholder numbers.",
+      "html": "<div class=\"ds-empty\"><p class=\"ds-empty-t\">No apps yet.</p><p class=\"ds-empty-b\">Register your React Native app to start recording its store builds.</p></div>",
+      "css": ".ds-empty{padding:20px;border:1px dashed var(--input,#c3ccd9);border-radius:6px;background:color-mix(in srgb,var(--card,#fff) 50%,transparent);font-family:'Public Sans',system-ui,sans-serif}.ds-empty-t{margin:0;font-weight:600;color:var(--foreground,#121722)}.ds-empty-b{margin:4px 0 0;max-width:70ch;font-size:14px;line-height:24px;color:var(--muted-foreground,#4f5a6e)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Numbered Standard",
+    "overview": "Every record in PatchPilot reads like a page from a published standard. A detail page opens on a two-column mono header block that says where the record lives (organization, app, platform) and what state it is in (current release, supersedes, status). Then comes the page title with one sentence under it, then numbered sections, each with its own heading, a one-line description and the action that belongs to it. The grey dashboard of stat cards over a table is what this system replaces.\n\nThe material is paper and ink. A cool paper ground carries white sheets bounded by hairlines, with no card shadows. One ink-blue sidebar anchors the frame in both themes. Colour inside the page is spent on document state (Signed, Live, Awaiting, Withdrawn) and on errors, and almost nowhere else. Density is high but calm: 36px column headers, ruled lists, tabular numerals, a sticky numbered contents rail on wide screens.\n\nThe same world runs three apps. The customer console and the public site share the ink blue. The staff console swaps the sidebar to burnt umber and carries a \"Staff only\" marker so it can never be mistaken for the customer app.",
+    "keyCharacteristics": [
+      "Mono header block opens every detail page; numbered sections follow.",
+      "Ink-blue sidebar in both light and dark themes; burnt umber for staff.",
+      "Hairline borders, 6px radius, flat sheets on cool paper.",
+      "Status colours are document states with text labels, never colour alone.",
+      "Mono only for machine facts: identifiers, hashes, sizes, timestamps, percentages."
+    ],
+    "rules": [
+      {
+        "name": "The Reserved Red Rule",
+        "body": "Red appears only for errors and destructive actions (withdraw, revoke, remove). A failing state that is not an error, such as Awaiting or Superseded, takes amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The State Is Text Rule",
+        "body": "Every status badge carries its word. Colour confirms the state; it never carries it alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ink Rule",
+        "body": "Ink blue is the only brand colour in the customer console. It lives in the sidebar and the primary button; the page body stays paper, ink and state colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Machine Facts Rule",
+        "body": "JetBrains Mono is for identifiers, hashes, sizes, timestamps, percentages and the header block, nothing else. Names, titles, descriptions and buttons stay in Public Sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Silent Number Rule",
+        "body": "Section numbers are aria-hidden. The order is visual scaffolding; a screen reader hears the section title, not \"one period\".",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "A surface that sits in the page flow is separated by a 1px hairline and a tone change, never a shadow. If it does not float, it does not cast.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do open every detail page with the mono header block, then the title and one sentence, then numbered sections.",
+      "Do keep the sidebar ink blue (#1b2c4f light, #16284a dark) in both themes, and burnt umber (#3a2410 / #2a1a0b) only in the staff console.",
+      "Do put each action in the heading of the section it belongs to.",
+      "Do separate surfaces with 1px hairlines (#d5dbe5 / #2a3446) and a tone step, at 6px radius.",
+      "Do set identifiers, hashes, sizes, timestamps and percentages in JetBrains Mono with tabular numerals, right-aligned in tables.",
+      "Do give every status badge its word: Signed, Live, Awaiting, Superseded, Withdrawn, Draft.",
+      "Do mark the staff console three ways: umber sidebar, \"Staff only\" marker, 4px amber top border."
+    ],
+    "donts": [
+      "Don't build a dashboard of stat cards over a table; the page is a document, not a metrics wall.",
+      "Don't use red (#c42b1c / #f2726a) for anything but errors and destructive actions.",
+      "Don't put shadows on cards, panels, tables or the header block; shadows are for menus and sheets only.",
+      "Don't set names, titles, prose or buttons in mono.",
+      "Don't let section numbers be read aloud; keep them aria-hidden.",
+      "Don't show placeholder numbers for features that are not built; use the empty state.",
+      "Don't use staff amber or burnt umber anywhere in the customer console or public site."
+    ]
+  }
+}
