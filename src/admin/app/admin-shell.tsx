@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpLinks } from "@patchpilot/ui/help-links";
 import { LogoMark } from "@patchpilot/ui/brand";
 import { ConsoleShell } from "@patchpilot/ui/console-shell";
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +31,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </Link>
       }
       sidebar={me.isSuccess ? <AdminNav roles={me.data.roles} /> : null}
-      sidebarFooter={<StatusPanel compact />}
+      sidebarFooter={
+        <>
+          <HelpLinks />
+          <StatusPanel compact />
+        </>
+      }
       title={<span className="truncate text-sm font-medium">{title}</span>}
       end={me.isSuccess ? <AccountBar me={me.data} /> : null}
     >

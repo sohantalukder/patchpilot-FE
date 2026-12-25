@@ -2,15 +2,18 @@
 
 import { StaffRole } from "@patchpilot/api/admin";
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@patchpilot/ui/components/sidebar";
-import { LayoutDashboard, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, ReceiptText, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/** Staff sidebar: the overview, and staff roles for staff admins. Only pages that exist are listed. */
+import { canReadFinance } from "./finance-rules";
+
+/** Staff sidebar: the overview, finance for billing staff and staff admins, staff roles for staff admins. */
 export function AdminNav({ roles }: { roles: StaffRole[] }) {
   const path = usePathname();
   const home = path === "/";
   const staff = path === "/staff";
+  const finance = path === "/finance";
   return (
     <SidebarGroup>
       <SidebarMenu>
@@ -22,6 +25,16 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
+        {canReadFinance(roles) ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={finance} className="h-9">
+              <Link href="/finance" aria-current={finance ? "page" : undefined}>
+                <ReceiptText />
+                <span>Finance</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
         {roles.includes(StaffRole.STAFF_ADMIN) ? (
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={staff} className="h-9">

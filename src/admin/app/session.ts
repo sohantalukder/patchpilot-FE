@@ -13,7 +13,7 @@ export const meKey = ["me"] as const;
 export const meQuery = queryOptions({
   queryKey: meKey,
   queryFn: () => api.session.getMe({}),
-  retry: (count, error) => rpcCode(error) === "other" && count < 1,
+  retry: (count, error) => (rpcCode(error) === "other" || rpcCode(error) === "unavailable") && count < 1,
 });
 
 /** The signed-in staff identity, for components rendered inside `SessionGate` (undefined elsewhere). */
