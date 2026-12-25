@@ -18,6 +18,12 @@ describe("securityHeaders", () => {
     expect(header(h, "Strict-Transport-Security")).toMatch(/max-age=\d+/);
     expect(header(h, "X-Robots-Tag")).toBe("noindex, nofollow");
   });
+
+  it("allows payments only for the origins an app names", () => {
+    expect(header(securityHeaders({ indexable: false, production: true }), "Permissions-Policy")).toContain("payment=()");
+    const paddle = securityHeaders({ indexable: false, production: true, paymentOrigins: ["https://buy.paddle.com"] });
+    expect(header(paddle, "Permissions-Policy")).toContain('payment=("https://buy.paddle.com")');
+  });
 });
 
 describe("createNextConfig", () => {
@@ -26,6 +32,11 @@ describe("createNextConfig", () => {
     expect(await config.rewrites()).toEqual([{ source: "/api/:path*", destination: "http://127.0.0.1:8080/:path*" }]);
     expect(config.poweredByHeader).toBe(false);
     expect(config.allowedDevOrigins).toEqual(["127.0.0.1"]);
+  });
+
+  it("lets the dev server serve named tunnel hosts", () => {
+    const config = createNextConfig({ indexable: false, env: { DEV_TUNNEL_HOSTS: "a.trycloudflare.com, b.example.dev," } });
+    expect(config.allowedDevOrigins).toEqual(["127.0.0.1", "a.trycloudflare.com", "b.example.dev"]);
   });
 
   it("has no proxy for apps without an API", async () => {

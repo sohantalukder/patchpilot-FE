@@ -37,14 +37,16 @@ export function apiOrigin(env, name) {
 
 /**
  * Response headers for every route.
- * @param {{ indexable: boolean, production: boolean }} options
+ * @param {{ indexable: boolean, production: boolean, paymentOrigins?: string[] }} options
+ *   paymentOrigins may use the Payment Request API (wallets in a payment provider's checkout frame); none by default.
  */
-export function securityHeaders({ indexable, production }) {
+export function securityHeaders({ indexable, production, paymentOrigins = [] }) {
+  const payment = paymentOrigins.length ? `payment=(${paymentOrigins.map((o) => `"${o}"`).join(" ")})` : "payment=()";
   const headers = [
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "X-Frame-Options", value: "DENY" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+    { key: "Permissions-Policy", value: `camera=(), microphone=(), geolocation=(), ${payment}` },
     // shortcut: CSP restricts framing, base and forms but not scripts; a
     // nonce-based script-src needs middleware and lands with P9 hardening.
     { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
@@ -56,21 +58,22 @@ export function securityHeaders({ indexable, production }) {
 
 /**
  * Builds a Next.js config for one app.
- * @param {{ apiOriginVar?: string, indexable: boolean, localOrigin?: string, env?: Record<string, string | undefined> }} options
+ * @param {{ apiOriginVar?: string, indexable: boolean, localOrigin?: string, paymentOrigins?: string[], env?: Record<string, string | undefined> }} options
  *   apiOriginVar names the env variable with this app's Go API origin; omit it for apps without an API.
  *   localOrigin is the app's address in local development (e.g. http://127.0.0.1:3000). Outside production,
  *   requests to localhost redirect there: the API accepts only that Origin, and the IdP returns only there.
  * @returns {import("next").NextConfig}
  */
-export function createNextConfig({ apiOriginVar, indexable, localOrigin, env = process.env }) {
+export function createNextConfig({ apiOriginVar, indexable, localOrigin, paymentOrigins, env = process.env }) {
   const origin = apiOriginVar ? apiOrigin(env, apiOriginVar) : undefined;
-  const headers = securityHeaders({ indexable, production: env.NODE_ENV === "production" });
+  const headers = securityHeaders({ indexable, production: env.NODE_ENV === "production", paymentOrigins });
   return {
     reactStrictMode: true,
     poweredByHeader: false,
     // Local development runs on 127.0.0.1 (the address the APIs and the IdP accept); the dev
     // server otherwise blocks its own scripts for any host but localhost, so pages never hydrate.
-    allowedDevOrigins: ["127.0.0.1"],
+    // DEV_TUNNEL_HOSTS (comma-separated) adds a tunnel host, e.g. for Paddle's sandbox checkout.
+    allowedDevOrigins: ["127.0.0.1", ...(env.DEV_TUNNEL_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean)],
     // The dev badge defaults to bottom-left, on top of the console sidebar's footer.
     devIndicators: { position: "bottom-right" },
     output: "standalone",
