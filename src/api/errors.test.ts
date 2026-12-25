@@ -1,7 +1,7 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 
-import { isUnauthenticated, rpcCode } from "./errors";
+import { isUnauthenticated, problemOf, rpcCode } from "./errors";
 import { createCustomerApi } from "./customer";
 import { stubFetch } from "./test-utils";
 
@@ -39,5 +39,23 @@ describe("rpcCode", () => {
     expect(rpcCode(new ConnectError("internal error", Code.Internal))).toBe("other");
     expect(rpcCode(new TypeError("Failed to fetch"))).toBe("other");
     expect(rpcCode(undefined)).toBe("other");
+  });
+});
+
+describe("problemOf", () => {
+  it("reads the problem detail the API attaches to an error", async () => {
+    const { createCustomerApi } = await import("./customer");
+    const { stubFetch } = await import("./test-utils");
+    const { ProblemSchema } = await import("@sohantalukder/patchpilot-rpc/common/v1/meta");
+    const { create, toBinary } = await import("@bufbuild/protobuf");
+    const problem = create(ProblemSchema, { type: "about:blank", title: "Not Found", status: 404, code: "not_found", detail: "app not found", requestId: "req-9" });
+    const value = btoa(String.fromCharCode(...toBinary(ProblemSchema, problem))).replace(/=+$/, "");
+    const { fetchImpl } = stubFetch(404, { code: "not_found", message: "app not found", details: [{ type: "common.v1.Problem", value }] });
+    const err = await createCustomerApi("/api", fetchImpl).apps.getApp({}).catch((e: unknown) => e);
+    expect(problemOf(err)).toMatchObject({ status: 404, code: "not_found", requestId: "req-9" });
+  });
+
+  it("is undefined for failures that never reached the API", () => {
+    expect(problemOf(new Error("offline"))).toBeUndefined();
   });
 });

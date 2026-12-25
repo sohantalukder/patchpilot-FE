@@ -1,20 +1,24 @@
 import { createClient } from "@connectrpc/connect";
-import { SessionService } from "@sohantalukder/patchpilot-rpc/admin/v1";
-import { StaffService } from "@sohantalukder/patchpilot-rpc/admin/v1/staff";
-import { StatusService } from "@sohantalukder/patchpilot-rpc/common/v1";
+import { Session } from "@sohantalukder/patchpilot-rpc/admin/v1";
+import { Operations } from "@sohantalukder/patchpilot-rpc/admin/v1/operations";
+import { Staff } from "@sohantalukder/patchpilot-rpc/admin/v1/staff";
+import { Status } from "@sohantalukder/patchpilot-rpc/common/v1";
 
+import { dataClient } from "../data-client";
 import { createTransport, type FetchLike } from "../transport";
 
-export type { GetMeResponse as StaffMe } from "@sohantalukder/patchpilot-rpc/admin/v1";
+export type { GetMeData as StaffMe } from "@sohantalukder/patchpilot-rpc/admin/v1";
+export type { PlatformDay } from "@sohantalukder/patchpilot-rpc/admin/v1/operations";
 export { StaffRole, type StaffMember } from "@sohantalukder/patchpilot-rpc/admin/v1/staff";
 
 /** RPC clients for the staff admin API. Only the admin app may import this. */
 export function createAdminApi(baseUrl = "/api", fetchImpl?: FetchLike) {
   const transport = createTransport(baseUrl, fetchImpl);
   return {
-    status: createClient(StatusService, transport),
-    session: createClient(SessionService, transport),
-    staff: createClient(StaffService, transport),
+    status: dataClient(createClient(Status, transport)),
+    session: dataClient(createClient(Session, transport)),
+    staff: dataClient(createClient(Staff, transport)),
+    operations: dataClient(createClient(Operations, transport)),
   };
 }
 

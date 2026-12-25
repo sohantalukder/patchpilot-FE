@@ -1,4 +1,5 @@
 import { Code, ConnectError } from "@connectrpc/connect";
+import { ProblemSchema, type Problem } from "@sohantalukder/patchpilot-rpc/common/v1/meta";
 
 /** The API error codes the dashboards act on; everything else is "other". */
 export type RpcCode =
@@ -34,4 +35,12 @@ export function rpcCode(error: unknown): RpcCode {
 /** True only when the API says the caller has no valid session; outages and other failures are not sign-outs. */
 export function isUnauthenticated(error: unknown): boolean {
   return rpcCode(error) === "unauthenticated";
+}
+
+/**
+ * The RFC 9457 problem the API attached to a failure (ADR-0018): status, code, a safe detail and the request ID to
+ * quote to support. Undefined for failures that never reached the API.
+ */
+export function problemOf(error: unknown): Problem | undefined {
+  return error instanceof ConnectError ? error.findDetails(ProblemSchema)[0] : undefined;
 }
