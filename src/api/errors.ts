@@ -11,6 +11,7 @@ export type RpcCode =
   | "already_exists"
   | "resource_exhausted"
   | "aborted"
+  | "unavailable"
   | "other";
 
 const known: Partial<Record<Code, RpcCode>> = {
@@ -22,6 +23,7 @@ const known: Partial<Record<Code, RpcCode>> = {
   [Code.AlreadyExists]: "already_exists",
   [Code.ResourceExhausted]: "resource_exhausted",
   [Code.Aborted]: "aborted",
+  [Code.Unavailable]: "unavailable",
 };
 
 /**
@@ -43,4 +45,20 @@ export function isUnauthenticated(error: unknown): boolean {
  */
 export function problemOf(error: unknown): Problem | undefined {
   return error instanceof ConnectError ? error.findDetails(ProblemSchema)[0] : undefined;
+}
+
+// The API's domain errors read "<kind>: <sentence>"; the kind duplicates the code.
+const kindPrefix = /^(not found|invalid argument|quota exceeded|conflict|already exists|your role does not allow this|paid plans are not available yet): /i;
+
+/**
+ * The API's own explanation of a refused action, from the problem's detail (ADR-0018), for codes whose text the
+ * API writes for people. Undefined for sign-outs, internal errors and failures that never reached the API.
+ */
+export function apiMessage(error: unknown): string | undefined {
+  const code = rpcCode(error);
+  if (code === "other" || code === "unauthenticated") return undefined;
+  const detail = problemOf(error)?.detail?.trim();
+  if (!detail || detail === "internal error") return undefined;
+  const text = detail.replace(kindPrefix, "");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

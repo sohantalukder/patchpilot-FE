@@ -1,7 +1,7 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 
-import { isUnauthenticated, problemOf, rpcCode } from "./errors";
+import { apiMessage, isUnauthenticated, problemOf, rpcCode } from "./errors";
 import { createCustomerApi } from "./customer";
 import { stubFetch } from "./test-utils";
 
@@ -57,5 +57,25 @@ describe("problemOf", () => {
 
   it("is undefined for failures that never reached the API", () => {
     expect(problemOf(new Error("offline"))).toBeUndefined();
+  });
+});
+
+describe("apiMessage", () => {
+  async function refused(code: string, detail: string) {
+    const { ProblemSchema } = await import("@sohantalukder/patchpilot-rpc/common/v1/meta");
+    const { create, toBinary } = await import("@bufbuild/protobuf");
+    const problem = create(ProblemSchema, { type: "about:blank", title: "x", status: 409, code, detail, requestId: "r" });
+    const value = btoa(String.fromCharCode(...toBinary(ProblemSchema, problem))).replace(/=+$/, "");
+    const { fetchImpl } = stubFetch(409, { code, message: detail, details: [{ type: "common.v1.Problem", value }] });
+    return createCustomerApi("/api", fetchImpl).apps.getApp({}).catch((e: unknown) => e);
+  }
+
+  it("shows the API's sentence without its error-kind prefix", async () => {
+    expect(apiMessage(await refused("aborted", "quota exceeded: the Free plan includes 2 apps"))).toBe("The Free plan includes 2 apps");
+  });
+
+  it("never shows internal errors or text that didn't come in a problem", async () => {
+    expect(apiMessage(await refused("internal", "internal error"))).toBeUndefined();
+    expect(apiMessage(new ConnectError("dial tcp 10.0.0.5", Code.Aborted))).toBeUndefined();
   });
 });

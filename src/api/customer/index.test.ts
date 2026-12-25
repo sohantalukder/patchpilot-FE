@@ -19,12 +19,14 @@ describe("createCustomerApi", () => {
     await api.apiTokens.listApiTokens({});
     await api.apps.listApps({});
     await api.analytics.getAppUsage({});
+    await api.billing.getBilling({});
     expect(calls.map((c) => c.url)).toEqual([
       "/api/customer.v1.Session/GetMe",
       "/api/customer.v1.Organizations/ListOrganizations",
       "/api/customer.v1.ApiTokens/ListApiTokens",
       "/api/customer.v1.Apps/ListApps",
       "/api/customer.v1.Analytics/GetAppUsage",
+      "/api/customer.v1.Billing/GetBilling",
     ]);
   });
 });

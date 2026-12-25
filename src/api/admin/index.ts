@@ -1,5 +1,6 @@
 import { createClient } from "@connectrpc/connect";
 import { Session } from "@sohantalukder/patchpilot-rpc/admin/v1";
+import { Finance } from "@sohantalukder/patchpilot-rpc/admin/v1/finance";
 import { Operations } from "@sohantalukder/patchpilot-rpc/admin/v1/operations";
 import { Staff } from "@sohantalukder/patchpilot-rpc/admin/v1/staff";
 import { Status } from "@sohantalukder/patchpilot-rpc/common/v1";
@@ -8,6 +9,7 @@ import { dataClient } from "../data-client";
 import { createTransport, type FetchLike } from "../transport";
 
 export type { GetMeData as StaffMe } from "@sohantalukder/patchpilot-rpc/admin/v1";
+export type { Adjustment, BillingEvent, GetFinanceOverviewData, PlanVersion, SubscriptionState } from "@sohantalukder/patchpilot-rpc/admin/v1/finance";
 export type { PlatformDay } from "@sohantalukder/patchpilot-rpc/admin/v1/operations";
 export { StaffRole, type StaffMember } from "@sohantalukder/patchpilot-rpc/admin/v1/staff";
 
@@ -19,6 +21,7 @@ export function createAdminApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     session: dataClient(createClient(Session, transport)),
     staff: dataClient(createClient(Staff, transport)),
     operations: dataClient(createClient(Operations, transport)),
+    finance: dataClient(createClient(Finance, transport)),
   };
 }
 

@@ -268,8 +268,8 @@ importers:
         specifier: 2.4.2
         version: 2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
       '@sohantalukder/patchpilot-rpc':
-        specifier: 0.8.0
-        version: 0.8.0
+        specifier: file:/private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz
+        version: file:../../../../../../private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz
     devDependencies:
       '@patchpilot/config':
         specifier: workspace:*
@@ -452,6 +452,12 @@ importers:
       '@tailwindcss/postcss':
         specifier: 4.3.5
         version: 4.3.5
+      '@testing-library/dom':
+        specifier: 10.4.2
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: 16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -461,15 +467,24 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
+      '@vitejs/plugin-react':
+        specifier: 6.4.0
+        version: 6.4.0(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0))
       eslint:
         specifier: 9.39.5
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      jsdom:
+        specifier: 31.3.0
+        version: 31.3.0
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0))
 
 packages:
 
@@ -1774,8 +1789,9 @@ packages:
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
 
-  '@sohantalukder/patchpilot-rpc@0.8.0':
-    resolution: {integrity: sha512-60447AIYohwyNiX+G1B/W1Iu2DqB3FukRAnaXWHII11K4bcruAdHzMiC90xukgTViVneHqMYyD7UOwFSUiLw4A==, tarball: https://npm.pkg.github.com/download/@sohantalukder/patchpilot-rpc/0.8.0/8bff5cfe918163ac71f2670452c07936b831a8c9}
+  '@sohantalukder/patchpilot-rpc@file:../../../../../../private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz':
+    resolution: {integrity: sha512-cztbG1tUQULquRct07dD9WPtFWdp/yxIaoiBtB8lymXYXWDE6OmMdnRJrQZVW/XIzyTvzhPiwD/txhvNh2N3FQ==, tarball: file:../../../../../../private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz}
+    version: 0.9.0
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
@@ -5024,7 +5040,7 @@ snapshots:
 
   '@rtsao/scc@1.1.0': {}
 
-  '@sohantalukder/patchpilot-rpc@0.8.0':
+  '@sohantalukder/patchpilot-rpc@file:../../../../../../private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
