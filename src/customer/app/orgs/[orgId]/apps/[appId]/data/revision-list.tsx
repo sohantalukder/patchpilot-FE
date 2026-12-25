@@ -53,7 +53,7 @@ function RevisionRow({ orgId, appId, revision: r, open }: { orgId: string; appId
           <span className="font-mono text-[13px] text-muted-foreground">
             {schemaLabel(r.schema)} · {platformLabel(r.platform)}
           </span>
-          <Badge variant={draft ? "warning" : "info"}>{draft ? "Waiting for signature" : "Signed"}</Badge>
+          <Badge variant={draft ? "warning" : "success"}>{draft ? "Waiting for signature" : "Signed"}</Badge>
           {created ? (
             <span className="text-sm text-muted-foreground sm:ml-auto">
               <time dateTime={created.iso}>{created.text}</time>
