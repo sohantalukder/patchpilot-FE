@@ -11,6 +11,7 @@ const expected = [
   "/docs/signing",
   "/docs/rollouts",
   "/docs/ci",
+  "/docs/webhooks",
   "/docs/billing",
   "/docs/support",
 ];
