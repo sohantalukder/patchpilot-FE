@@ -2,20 +2,22 @@
 
 import { StaffRole } from "@patchpilot/api/admin";
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@patchpilot/ui/components/sidebar";
-import { LayoutDashboard, LifeBuoy, ReceiptText, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, LifeBuoy, ReceiptText, ShieldCheck, Siren } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { canReadFinance } from "./finance-rules";
+import { canReadHolds } from "./incident-rules";
 import { canUseSupport } from "./support-rules";
 
-/** Staff sidebar: the overview, support access for support staff, finance for billing staff and staff admins, staff roles for staff admins. */
+/** Staff sidebar: the overview, incidents for security and operations, support access for support staff, finance for billing staff and staff admins, staff roles for staff admins. */
 export function AdminNav({ roles }: { roles: StaffRole[] }) {
   const path = usePathname();
   const home = path === "/";
   const staff = path === "/staff";
   const finance = path === "/finance";
   const support = path.startsWith("/support");
+  const incidents = path === "/incidents";
   return (
     <SidebarGroup>
       <SidebarMenu>
@@ -27,6 +29,16 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
+        {canReadHolds(roles) ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={incidents} className="h-9">
+              <Link href="/incidents" aria-current={incidents ? "page" : undefined}>
+                <Siren />
+                <span>Incidents</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
         {canUseSupport(roles) ? (
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={support} className="h-9">
