@@ -30,6 +30,7 @@ describe("ConsoleShell", () => {
       </ConsoleShell>,
     );
     expect(screen.getByRole("navigation", { name: "Sections" })).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
     rerender(<ConsoleShell tone="staff" chrome={false}>x</ConsoleShell>);
     expect(screen.queryByRole("banner")).toBeNull();
     expect(screen.queryByText("Staff")).toBeNull();

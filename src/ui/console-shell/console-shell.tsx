@@ -58,7 +58,11 @@ export function ConsoleShell({ tone, chrome = true, sidebarHeader, sidebar, side
       </a>
       <Sidebar collapsible="offcanvas" className={cn(staff && "border-t-2 border-t-staff")}>
         <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-2 py-0">{sidebarHeader}</SidebarHeader>
-        <SidebarContent className="pt-2">{sidebar}</SidebarContent>
+        <SidebarContent className="pt-2">
+          <nav aria-label="Main" className="contents">
+            {sidebar}
+          </nav>
+        </SidebarContent>
         {sidebarFooter ? <SidebarFooter className="border-t border-sidebar-border p-2">{sidebarFooter}</SidebarFooter> : null}
       </Sidebar>
       <SidebarInset className={cn("min-w-0", staff && "border-t-2 border-t-staff")}>
