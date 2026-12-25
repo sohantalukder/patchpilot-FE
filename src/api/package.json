@@ -6,7 +6,8 @@
   "exports": {
     "./customer": "./customer/index.ts",
     "./admin": "./admin/index.ts",
-    "./errors": "./errors.ts"
+    "./errors": "./errors.ts",
+    "./transport": "./transport.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -1,6 +1,7 @@
 import { createClient } from "@connectrpc/connect";
 import { Session } from "@sohantalukder/patchpilot-rpc/admin/v1";
 import { Audit } from "@sohantalukder/patchpilot-rpc/admin/v1/audit";
+import { Debug } from "@sohantalukder/patchpilot-rpc/admin/v1/debug";
 import { Finance } from "@sohantalukder/patchpilot-rpc/admin/v1/finance";
 import { Incidents } from "@sohantalukder/patchpilot-rpc/admin/v1/incidents";
 import { Jobs } from "@sohantalukder/patchpilot-rpc/admin/v1/jobs";
@@ -16,6 +17,7 @@ export type { GetMeData as StaffMe } from "@sohantalukder/patchpilot-rpc/admin/v
 export type { Adjustment, BillingEvent, GetFinanceOverviewData, PlanVersion, SubscriptionState } from "@sohantalukder/patchpilot-rpc/admin/v1/finance";
 export type { StaffAuditEvent } from "@sohantalukder/patchpilot-rpc/admin/v1/audit";
 export type { FailedJob } from "@sohantalukder/patchpilot-rpc/admin/v1/jobs";
+export type { Crash, CrashGroup, GetRequestData, RequestSummary } from "@sohantalukder/patchpilot-rpc/admin/v1/debug";
 export type { DeploymentHold } from "@sohantalukder/patchpilot-rpc/admin/v1/incidents";
 export type { PlatformDay } from "@sohantalukder/patchpilot-rpc/admin/v1/operations";
 export type { GetSupportViewData, SupportGrant } from "@sohantalukder/patchpilot-rpc/admin/v1/support";
@@ -34,6 +36,7 @@ export function createAdminApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     incidents: dataClient(createClient(Incidents, transport)),
     audit: dataClient(createClient(Audit, transport)),
     jobs: dataClient(createClient(Jobs, transport)),
+    debug: dataClient(createClient(Debug, transport)),
   };
 }
 

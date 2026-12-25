@@ -12,6 +12,17 @@ export function createTransport(baseUrl: string, fetchImpl: FetchLike = globalTh
   return createConnectTransport({
     baseUrl,
     useBinaryFormat: false,
-    fetch: (input, init) => fetchImpl(input, { ...init, credentials: "same-origin" }),
+    fetch: async (input, init) => {
+      const res = await fetchImpl(input, { ...init, credentials: "same-origin" });
+      last = res.headers?.get("X-Request-Id") ?? last;
+      return res;
+    },
   });
+}
+
+let last = "";
+
+/** The request ID of the latest API answer, so a crash report can be joined to its request log (ADR-0022). */
+export function lastRequestId(): string {
+  return last;
 }

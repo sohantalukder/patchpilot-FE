@@ -34,3 +34,14 @@ describe("createTransport", () => {
     expect((err as ConnectError).code).toBe(Code.Unavailable);
   });
 });
+
+describe("lastRequestId", () => {
+  it("remembers the latest answer's request ID", async () => {
+    const { createTransport, lastRequestId } = await import("./transport");
+    const { createClient } = await import("@connectrpc/connect");
+    const { Status } = await import("@sohantalukder/patchpilot-rpc/common/v1");
+    const fetchImpl = async () => new Response(JSON.stringify({ data: {}, meta: {} }), { status: 200, headers: { "Content-Type": "application/json", "X-Request-Id": "abc123" } });
+    await createClient(Status, createTransport("/api", fetchImpl)).getStatus({});
+    expect(lastRequestId()).toBe("abc123");
+  });
+});
