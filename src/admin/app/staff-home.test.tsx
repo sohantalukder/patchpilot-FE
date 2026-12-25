@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SessionGate } from "./session-gate";
 import { StaffHome } from "./staff-home";
-import { calls, ok, renderWithClient, reply, resetApi, signedOut, unavailable } from "./test-utils";
+import { calls, ok, renderWithClient, reply, resetApi, signedOut, unavailable, choose, openSelect } from "./test-utils";
 
 vi.mock("./api", async () => ({ api: (await import("./test-utils")).testApi }));
 
@@ -71,15 +71,16 @@ describe("staff console", () => {
     expect(screen.queryAllByLabelText("Grant a role")).toHaveLength(1);
     const bobs = screen.getByRole("list", { name: "Roles of Bob" });
     expect(within(bobs).getByRole("button", { name: "Revoke" })).toBeTruthy();
-    const grant = screen.getByLabelText("Grant a role") as HTMLSelectElement;
-    expect([...grant.options].map((o) => o.text)).not.toContain("Support");
+    openSelect(screen.getByLabelText("Grant a role"));
+    expect(await screen.findByRole("option", { name: "Billing" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "Support" })).toBeNull();
   });
 
   it("grants a role and refreshes", async () => {
     asAdmin();
     reply("ListStaff", ok({ staff: [admin, bob] }), ok({ staff: [admin, { ...bob, roles: ["STAFF_ROLE_SUPPORT", "STAFF_ROLE_BILLING"] }] }));
     reply("GrantStaffRole", ok());
-    fireEvent.change(await screen.findByLabelText("Grant a role"), { target: { value: "2" } });
+    await choose(await screen.findByLabelText("Grant a role"), "Billing");
     fireEvent.click(screen.getByRole("button", { name: "Grant" }));
     expect(await within(screen.getByRole("list", { name: "Roles of Bob" })).findByText("Billing")).toBeTruthy();
   });

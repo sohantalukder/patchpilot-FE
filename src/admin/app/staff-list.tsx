@@ -1,5 +1,7 @@
 "use client";
 
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@patchpilot/ui/components/table";
+import { Section, panelClass, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
 
@@ -17,31 +19,39 @@ export function StaffList() {
   let body;
   if (staff.isPending) {
     body = (
-      <p role="status" className="text-muted-foreground">
-        Loading staff…
-      </p>
+      <Loading label="Loading staff…" shape="rows" />
     );
   } else if (staff.isError) {
     body = <LoadError what="the staff list" onRetry={() => void staff.refetch()} retrying={staff.isFetching} />;
   } else {
     body = (
-      <ul className="divide-y divide-border rounded-lg border border-border bg-card">
-        {staff.data.map((member) => (
-          <StaffRow key={member.identityId} member={member} isMe={member.identityId === me?.identityId} />
-        ))}
-      </ul>
+      <div className={`overflow-hidden ${panelClass}`}>
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/50 hover:bg-muted/50">
+              <TableHead className="h-10 px-4 text-xs font-medium text-muted-foreground">Staff member</TableHead>
+              <TableHead className="h-10 px-4 text-xs font-medium text-muted-foreground">Last sign-in</TableHead>
+              <TableHead className="h-10 px-4 text-xs font-medium text-muted-foreground">Roles</TableHead>
+              <TableHead className="h-10 px-4 text-xs font-medium text-muted-foreground">Grant a role</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {staff.data.map((member) => (
+              <StaffRow key={member.identityId} member={member} isMe={member.identityId === me?.identityId} />
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     );
   }
 
   return (
-    <section aria-labelledby="staff-heading">
-      <h2 id="staff-heading" className="font-heading text-lg font-semibold">
-        Staff
-      </h2>
-      <p className="mt-1 max-w-prose text-sm leading-6 text-muted-foreground">
-        People appear here after their first staff sign-in. Every change is audited, and changing roles needs a sign-in from the last 10 minutes.
-      </p>
-      <div className="mt-4">{body}</div>
-    </section>
+    <Section
+      id="staff"
+      title="Staff"
+      description="People appear here after their first staff sign-in. Every change is audited, and changing roles needs a sign-in from the last 10 minutes."
+    >
+      {body}
+    </Section>
   );
 }

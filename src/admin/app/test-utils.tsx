@@ -1,7 +1,28 @@
 import { createAdminApi } from "@patchpilot/api/admin";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
+
+// jsdom lacks the pointer-capture, scroll and resize APIs Radix Select and Checkbox call.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.scrollIntoView ??= () => {};
+
+/** Opens a shadcn Select from its trigger (Radix opens on keyboard in jsdom). */
+export function openSelect(trigger: HTMLElement) {
+  fireEvent.keyDown(trigger, { key: "Enter" });
+}
+
+/** Opens a shadcn Select and picks the option with this name. */
+export async function choose(trigger: HTMLElement, option: string) {
+  openSelect(trigger);
+  fireEvent.keyDown(await screen.findByRole("option", { name: option }), { key: "Enter" });
+}
 
 type Reply = { status: number; body: unknown };
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { QueryProvider } from "@patchpilot/ui/query-provider";
 
+import { AdminShell } from "./admin-shell";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -14,7 +15,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={fontVariables}>
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <AdminShell>{children}</AdminShell>
+        </QueryProvider>
       </body>
     </html>
   );

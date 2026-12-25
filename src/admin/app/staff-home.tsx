@@ -1,6 +1,8 @@
 "use client";
 
 import { StaffRole } from "@patchpilot/api/admin";
+import { Badge } from "@patchpilot/ui/components/badge";
+import { EmptyState, PageHeader } from "@patchpilot/ui/page";
 
 import { useMe } from "./session";
 import { StaffList } from "./staff-list";
@@ -12,20 +14,26 @@ export function StaffHome() {
   const roles = me?.roles ?? [];
   return (
     <div className="space-y-8">
-      <section aria-labelledby="my-roles-heading">
-        <h1 id="my-roles-heading" className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-          Staff console
-        </h1>
-        {roles.length > 0 ? (
-          <p className="mt-2 text-muted-foreground">
-            Your roles: <span className="font-medium text-foreground">{roles.map(staffRoleLabel).join(", ")}</span>
-          </p>
-        ) : (
-          <p className="mt-2 max-w-prose leading-7 text-muted-foreground">
-            You have no staff roles yet, so there&apos;s nothing you can do here. Ask a staff admin to grant you the role your work needs.
-          </p>
-        )}
-      </section>
+      <PageHeader
+        title="Overview"
+        description={
+          roles.length > 0 ? (
+            <span className="inline-flex flex-wrap items-center gap-1.5">
+              Your roles:
+              {roles.map((r) => (
+                <Badge key={r} variant="warning">
+                  {staffRoleLabel(r)}
+                </Badge>
+              ))}
+            </span>
+          ) : undefined
+        }
+      />
+      {roles.length === 0 ? (
+        <EmptyState title="Nothing to do here yet.">
+          You have no staff roles yet, so there&apos;s nothing you can do here. Ask a staff admin to grant you the role your work needs.
+        </EmptyState>
+      ) : null}
       {roles.includes(StaffRole.STAFF_ADMIN) ? <StaffList /> : null}
     </div>
   );
