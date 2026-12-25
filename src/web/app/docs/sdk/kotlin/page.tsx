@@ -1,0 +1,117 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { CodeBlock } from "../../code-block";
+import { DocPage } from "../../doc-page";
+import { DocSection } from "../../doc-section";
+import { Note } from "../../note";
+import { EmbeddedFile } from "../embedded-file";
+
+export const metadata: Metadata = {
+  title: "Kotlin SDK · PatchPilot docs",
+  description: "Read signed remote config, feature flags and resource files in an Android or JVM app with the PatchPilot Kotlin data SDK.",
+};
+
+const install = `// settings.gradle.kts: either the local Maven repository...
+dependencyResolutionManagement {
+    repositories { mavenLocal(); google(); mavenCentral() }
+}
+// ...or a composite build, which needs no publish step
+includeBuild("../patchpilot-BE/sdk/kotlin")
+
+// app/build.gradle.kts
+dependencies {
+    implementation("dev.patchpilot:patchpilot-data:0.1.0")
+}`;
+
+const use = `// Android: reads the embedded file from the app's assets
+val data = PatchPilotData.create(context)
+// JVM, or anywhere you pick the files yourself
+val data = PatchPilotData(embeddedBytes, "/private/dir/patchpilot-data", appVersion = "2.5.0")
+
+val title = data.string("home.title", "Welcome")
+val maxItems = data.int("maxItems", 20)          // Long
+val enabled = data.bool("checkout.enabled", false)
+val theme = data.json("theme")                   // JSON text, or null
+
+val checkout = data.flag("checkout.v2", mapOf("tier" to "gold"))  // FlagResult(variant, value), or null
+val logo = data.resource("img/logo.png")         // local file path, or null
+
+scope.launch { data.refresh() }                  // RefreshResult(status, revisionId, error); never throws
+scope.launch { data.changes.collect { snapshot -> render(snapshot.revisionId) } }`;
+
+export default function KotlinSdkPage() {
+  return (
+    <DocPage href="/docs/sdk/kotlin">
+      <DocSection id="status" title="Status">
+        <p>
+          <code>dev.patchpilot:patchpilot-data</code> 0.1.0 delivers <Link href="/docs/data">remote config, flags and resource files</Link>{" "}
+          to an Android app (minSdk 24) or a JVM program. It runs no downloaded code. The same library has iOS targets for{" "}
+          <Link href="/docs/sdk/kmp">Kotlin Multiplatform</Link>.
+        </p>
+        <Note title="Not published yet">
+          The library isn&apos;t on a public Maven repository, and the data protocol hasn&apos;t had its independent security review. Don&apos;t
+          ship it to production users before that review.
+        </Note>
+      </DocSection>
+
+      <DocSection id="install" title="Install">
+        <p>
+          Install it from a checkout of the PatchPilot source. For the local Maven repository, run <code>./gradlew publishToMavenLocal</code>{" "}
+          in <code>sdk/kotlin</code> once, and again after it changes. A composite build uses the checkout directly.
+        </p>
+        <CodeBlock code={install} label="Gradle (Kotlin DSL)" />
+      </DocSection>
+
+      <DocSection id="embedded-file" title="The embedded file">
+        <p>
+          Ship <code>PatchPilotData.embedded.json</code> in <code>src/main/assets/</code>. It tells the SDK where to ask, which app and
+          schema this build is, which root to trust and which values to use until signed data arrives.
+        </p>
+        <EmbeddedFile platform="android" />
+      </DocSection>
+
+      <DocSection id="api" title="Reading values">
+        <p>Create one instance when the app starts and keep it.</p>
+        <CodeBlock code={use} label="kotlin" />
+        <p>
+          <code>config&lt;T&gt;(key)</code> returns a value typed as <code>Boolean</code>, <code>Long</code>, <code>Double</code> or{" "}
+          <code>String</code>, or null when the key is absent or has another type.
+        </p>
+      </DocSection>
+
+      <DocSection id="values" title="Where values come from">
+        <p>
+          A getter returns the value from the active signed revision first, then the embedded default, then the default you pass in. A
+          signed value of a different type than the getter asks for is skipped, never cast. Flags exist only in signed revisions: with none
+          active, <code>flag()</code> returns null and your code picks its own default. Flag attributes stay on the device. For{" "}
+          <code>appVersion</code> conditions the SDK uses the package&apos;s <code>versionName</code>.
+        </p>
+      </DocSection>
+
+      <DocSection id="refresh" title="Refresh and changes">
+        <p>
+          <code>refresh()</code> is a suspend function that does its network and file work off the main thread. When to call it is your
+          choice: at start, on resume or on a timer. It verifies the signed step and revision, downloads and hashes each resource, and
+          switches in one atomic write. Any failure, from a network error to a bad signature, keeps the current values. Its status is{" "}
+          <code>data_available</code>, <code>withdrawn</code>, <code>no_update</code>, <code>temporarily_unavailable</code> or{" "}
+          <code>error</code>.
+        </p>
+        <p>
+          <code>changes</code> is a <code>StateFlow</code> of snapshots that emits after each switch or withdrawal. A withdrawal puts the app
+          back on the embedded defaults. State lives in <code>filesDir/patchpilot-data/&lt;appId&gt;</code>.
+        </p>
+      </DocSection>
+
+      <DocSection id="limits" title="Limits">
+        <ul>
+          <li>Data is signed, not secret. Never put secrets in config.</li>
+          <li>Each resource is held in memory while it downloads, at most 10 MiB.</li>
+          <li>SVG resources are files. Hand them to an image decoder, never to a web view.</li>
+          <li>Use one instance per directory. Two processes sharing a directory aren&apos;t coordinated.</li>
+          <li>An app version with a prerelease tag or a fourth part never matches <code>appVersion</code> conditions.</li>
+        </ul>
+      </DocSection>
+    </DocPage>
+  );
+}

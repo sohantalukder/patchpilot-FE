@@ -133,16 +133,35 @@ export const commands: Command[] = [
   {
     id: "deploy",
     usage:
-      "patchpilot deploy create --update <id> --channel <name> --max-percent <p>\npatchpilot deploy list\npatchpilot deploy step <deployment id> (--percent <p> | --withdraw) [--key <deployment key>]\npatchpilot deploy sign <deployment id> --key <deployment key>\npatchpilot deploy pause|resume <deployment id>",
+      "patchpilot deploy create --update <id> --channel <name> --max-percent <p>\npatchpilot deploy create --track data --revision <n> [--schema <name@major>] --channel <name> --max-percent <p>\npatchpilot deploy list\npatchpilot deploy step <deployment id> (--percent <p> | --withdraw) [--key <deployment key>]\npatchpilot deploy sign <deployment id> --key <deployment key>\npatchpilot deploy pause|resume <deployment id>",
     about:
       "create requests a deployment (protected channels wait for approval in the console). list shows deployments. step prepares the next signed step and, with --key, signs and publishes it. sign signs and publishes a prepared step. pause and resume stop and restart offering the update. Each takes --dir.",
     flags: [
       { name: "--update <id>", about: "create: the signed update to deploy." },
+      { name: "--track <code|data>", about: "create: code deploys an update, data deploys a data revision. Defaults to code." },
+      { name: "--revision <n>", about: "create with --track data: the signed revision number to deploy." },
+      { name: "--schema <name@major>", about: "create with --track data: the revision's schema, checked against the deployment." },
       { name: "--channel <name>", about: "create: the channel, for example production." },
       { name: "--max-percent <p>", about: "create: the largest rollout this deployment may reach." },
       { name: "--percent <p>", about: "step: the rollout of this step, 0.01 to 100 with at most two decimals." },
       { name: "--withdraw", about: "step: prepare a withdrawal instead of a rollout." },
       { name: "--key <file>", about: "step and sign: the deployment key to sign with. Required for sign." },
+      dir,
+    ],
+  },
+  {
+    id: "data",
+    usage:
+      "patchpilot data schema create --file <schema.json>\npatchpilot data schema list\npatchpilot data pull --schema <name@major> --platform <android|ios> [--out data.json]\npatchpilot data push [--file data.json]\npatchpilot data sign <revision number> --key <content key> [--file data.json]\npatchpilot data resource add <file> [--type <content type>]",
+    about:
+      "Remote config, feature flags and resource files. schema create adds a schema major and schema list shows them. pull writes the schema's latest values, flags and resources to a file. push drafts a revision from that file. sign checks the revision against the file, signs it locally with the content key and submits it. resource add uploads a JSON, text, PNG, JPEG, WebP or SVG file and waits for its check. Each takes --dir.",
+    flags: [
+      { name: "--file <file>", about: "schema create, required: the schema file. push and sign: the data file. Defaults to data.json in --dir." },
+      { name: "--schema <name@major>", about: "pull, required: the schema, for example main@2." },
+      { name: "--platform <android|ios>", about: "pull, required: the platform." },
+      { name: "--out <file>", about: "pull: where to write the data file. Defaults to data.json in --dir." },
+      { name: "--key <file>", about: "sign, required: the content key to sign with." },
+      { name: "--type <content type>", about: "resource add: the content type. Defaults to one read from the file extension." },
       dir,
     ],
   },

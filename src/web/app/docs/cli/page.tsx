@@ -9,7 +9,7 @@ import { commands } from "./commands";
 
 export const metadata: Metadata = {
   title: "CLI · PatchPilot docs",
-  description: "Every patchpilot CLI command and flag: login, init, doctor, release, embed, bundle, keys, root, sign, update and deploy.",
+  description: "Every patchpilot CLI command and flag: login, init, doctor, release, embed, bundle, keys, root, sign, update, deploy and data.",
 };
 
 export default function CliPage() {
@@ -91,8 +91,12 @@ export default function CliPage() {
             and runtime.
           </li>
           <li>
-            <code>deploy sign</code> refuses a step that names another deployment, app, update or channel, that does not match the step the
+            <code>deploy sign</code> refuses a step that names another deployment, app, update, data revision, schema or channel, that does not match the step the
             API describes, or whose rollout is above the deployment&apos;s approved maximum.
+          </li>
+          <li>
+            <code>data sign</code> refuses a revision whose values, flags or resource paths differ from your data file, or that is for another
+            app, platform or schema.
           </li>
           <li>The CLI refuses to sign with a key file that other users can read.</li>
         </ul>
