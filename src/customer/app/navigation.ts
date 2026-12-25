@@ -18,6 +18,7 @@ export function contextTabs(orgId: string | undefined, appId: string | undefined
       { href: base, label: "Overview", active: pathname === base },
       { href: routes.appDeployments(orgId, appId), label: "Deployments", active: under(routes.appDeployments(orgId, appId)) },
       { href: routes.appUpdates(orgId, appId), label: "Updates", active: under(routes.appUpdates(orgId, appId)) },
+      { href: routes.appData(orgId, appId), label: "Data", active: under(routes.appData(orgId, appId)) },
       { href: routes.appReleases(orgId, appId), label: "Releases", active: under(routes.appReleases(orgId, appId)) },
       { href: routes.appRuntimes(orgId, appId), label: "Runtimes", active: under(routes.appRuntimes(orgId, appId)) },
       { href: routes.appKeys(orgId, appId), label: "Signing keys", active: under(routes.appKeys(orgId, appId)) },

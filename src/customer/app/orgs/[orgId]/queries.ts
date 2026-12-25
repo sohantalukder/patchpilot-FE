@@ -15,6 +15,10 @@ export const orgKeys = {
   update: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId] as const,
   deployments: (orgId: string, appId: string) => ["org", orgId, "app", appId, "deployments"] as const,
   deployment: (orgId: string, appId: string, id: string) => ["org", orgId, "app", appId, "deployment", id] as const,
+  dataSchemas: (orgId: string, appId: string) => ["org", orgId, "app", appId, "data", "schemas"] as const,
+  dataRevisions: (orgId: string, appId: string) => ["org", orgId, "app", appId, "data", "revisions"] as const,
+  dataRevision: (orgId: string, appId: string, number: number) => ["org", orgId, "app", appId, "data", "revisions", number] as const,
+  dataResources: (orgId: string, appId: string) => ["org", orgId, "app", appId, "data", "resources"] as const,
   usage: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "usage", days] as const,
   updateHealth: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId, "health"] as const,
   billing: (orgId: string) => ["org", orgId, "billing"] as const,
@@ -106,4 +110,20 @@ export async function listPlans(orgId: string) {
 
 export async function getUsage(orgId: string) {
   return api.billing.getUsage({ organizationId: orgId });
+}
+
+export async function listDataSchemas(orgId: string, appId: string) {
+  return (await api.data.listSchemas({ organizationId: orgId, appId })).schemas;
+}
+
+export async function listDataRevisions(orgId: string, appId: string) {
+  return (await api.data.listRevisions({ organizationId: orgId, appId })).revisions;
+}
+
+export async function getDataRevision(orgId: string, appId: string, number: number) {
+  return api.data.getRevision({ organizationId: orgId, appId, number });
+}
+
+export async function listDataResources(orgId: string, appId: string) {
+  return (await api.data.listResources({ organizationId: orgId, appId })).resources;
 }

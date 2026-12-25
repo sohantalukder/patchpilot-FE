@@ -44,6 +44,14 @@ export const ok = (body: unknown = {}): Reply => ({ status: 200, body: { data: b
 export const signedOut: Reply = { status: 401, body: { code: "unauthenticated", message: "sign-in required" } };
 export const unavailable: Reply = { status: 503, body: { code: "unavailable", message: "dial tcp 10.0.0.5:5432: refused" } };
 
+/** A refusal carrying the API's problem detail (ADR-0018), encoded as the common.v1.Problem the API attaches. */
+export function refused(code: string, detail: string): Reply {
+  const text = new TextEncoder().encode(detail);
+  // Problem.detail is field 5 (length-delimited); short details fit a one-byte length.
+  const value = btoa(String.fromCharCode(0x2a, text.length, ...text)).replace(/=+$/, "");
+  return { status: code === "invalid_argument" ? 400 : 409, body: { code, message: detail, details: [{ type: "common.v1.Problem", value }] } };
+}
+
 export function resetApi() {
   replies.clear();
   calls.length = 0;
