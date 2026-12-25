@@ -16,7 +16,7 @@ export function CliCommand({ command }: { command: string }) {
   }
   return (
     <div className="flex w-full min-w-0 items-start gap-1 rounded-lg border bg-muted/60 py-1 pr-1 pl-3 text-left">
-      <pre className="min-w-0 flex-1 overflow-x-auto py-1.5 font-mono text-[13px] leading-5">{command}</pre>
+      <pre className="min-w-0 flex-1 py-1.5 font-mono text-[13px] leading-5 whitespace-pre-wrap [overflow-wrap:anywhere]">{command}</pre>
       <button
         type="button"
         onClick={() => void copy()}

@@ -21,7 +21,8 @@ export function StepTrack({ steps, maxBasisPoints }: Props) {
         <span />
         <span className="relative h-4 text-[11px] text-muted-foreground tabular-nums">
           {ticks.map((t) => (
-            <span key={t} className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={{ left: `${t}%` }}>
+            // The track is about 90px wide on a phone: only 0, 50 and 100 fit there without overlapping.
+            <span key={t} className={`absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full ${t % 50 ? "max-sm:hidden" : ""}`} style={{ left: `${t}%` }}>
               {t}%
             </span>
           ))}
