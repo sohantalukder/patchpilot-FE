@@ -126,3 +126,59 @@
     }
   }
 }
+
+/*
+ * Docs body text. Pages write plain HTML (p, ul, ol, table, h3, code, a) inside a DocSection; this gives it a readable
+ * measure, rhythm and the site's tokens in both themes.
+ */
+.doc-prose {
+  @apply leading-7 text-foreground/90;
+}
+.doc-prose > * + * {
+  @apply mt-4;
+}
+.doc-prose > :first-child {
+  @apply mt-4;
+}
+.doc-prose h3 {
+  @apply mt-10 text-lg font-semibold tracking-tight text-foreground;
+}
+.doc-prose ul {
+  @apply list-disc space-y-2 pl-6 marker:text-muted-foreground;
+}
+.doc-prose ol {
+  @apply list-decimal space-y-2 pl-6 marker:text-muted-foreground;
+}
+.doc-prose a:not([class]) {
+  @apply font-medium text-brand-text underline decoration-brand-text/40 underline-offset-4 hover:decoration-brand-text;
+}
+.doc-prose :not(pre) > code {
+  @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em] break-words text-foreground;
+}
+.doc-prose strong {
+  @apply font-semibold text-foreground;
+}
+.doc-prose .table-wrap {
+  @apply mt-6 overflow-x-auto rounded-xl border;
+}
+.doc-prose table {
+  @apply w-full border-collapse text-left text-sm;
+}
+.doc-prose th {
+  @apply border-b bg-muted/60 px-4 py-2.5 font-medium whitespace-nowrap text-foreground;
+}
+.doc-prose td {
+  @apply border-b px-4 py-2.5 align-top text-foreground/90;
+}
+.doc-prose tr:last-child td {
+  @apply border-b-0;
+}
+.doc-prose dl > div {
+  @apply border-b py-3 last:border-b-0;
+}
+.doc-prose dt {
+  @apply font-medium text-foreground;
+}
+.doc-prose dd {
+  @apply mt-1 text-foreground/90;
+}

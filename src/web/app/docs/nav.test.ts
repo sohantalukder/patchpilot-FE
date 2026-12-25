@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+
+import { docNeighbors, docPages } from "./nav";
+
+const expected = [
+  "/docs",
+  "/docs/quickstart",
+  "/docs/concepts",
+  "/docs/cli",
+  "/docs/react-native-sdk",
+  "/docs/signing",
+  "/docs/rollouts",
+  "/docs/billing",
+  "/docs/support",
+];
+
+describe("docs navigation", () => {
+  it("lists every page once, in reading order", () => {
+    expect(docPages.map((p) => p.href)).toEqual(expected);
+  });
+
+  it("links each page to the one before and after it", () => {
+    expected.forEach((href, i) => {
+      const { page, prev, next } = docNeighbors(href);
+      expect(page.href).toBe(href);
+      expect(prev?.href).toBe(expected[i - 1]);
+      expect(next?.href).toBe(expected[i + 1]);
+    });
+  });
+
+  it("has no previous page at the start and no next page at the end", () => {
+    expect(docNeighbors("/docs").prev).toBeUndefined();
+    expect(docNeighbors("/docs/support").next).toBeUndefined();
+  });
+
+  it("refuses an unknown page", () => {
+    expect(() => docNeighbors("/docs/nope")).toThrow();
+  });
+});

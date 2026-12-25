@@ -1,0 +1,42 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { docGroups, docNeighbors } from "./nav";
+
+/**
+ * A docs page: group eyebrow, the page title as its only h1, the summary, the body, then links to the previous and
+ * next page. Title and summary come from the nav, so the sidebar and the page always agree.
+ */
+export function DocPage({ href, children }: { href: string; children: ReactNode }) {
+  const { page, prev, next } = docNeighbors(href);
+  const group = docGroups.find((g) => g.pages.includes(page))?.title;
+  return (
+    <article className="max-w-3xl">
+      <p className="text-sm font-medium text-info">{group}</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{page.title}</h1>
+      <p className="mt-4 text-lg leading-8 text-pretty text-muted-foreground">{page.summary}</p>
+      <div className="mt-12">{children}</div>
+      <nav aria-label="Previous and next page" className="mt-16 grid gap-3 border-t pt-8 sm:grid-cols-2">
+        {prev ? (
+          <Link href={prev.href} className="group rounded-xl border p-4 transition-colors duration-150 hover:bg-muted">
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <ArrowLeft aria-hidden className="size-3" /> Previous<span className="sr-only">:</span>
+            </span>
+            <span className="mt-1 block font-medium">{prev.title}</span>
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link href={next.href} className="group rounded-xl border p-4 text-right transition-colors duration-150 hover:bg-muted">
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              Next<span className="sr-only">:</span> <ArrowRight aria-hidden className="size-3" />
+            </span>
+            <span className="mt-1 block font-medium">{next.title}</span>
+          </Link>
+        ) : null}
+      </nav>
+    </article>
+  );
+}
