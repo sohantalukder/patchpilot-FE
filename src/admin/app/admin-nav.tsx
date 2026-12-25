@@ -2,17 +2,18 @@
 
 import { StaffRole } from "@patchpilot/api/admin";
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@patchpilot/ui/components/sidebar";
-import { LayoutDashboard, LifeBuoy, ListRestart, ReceiptText, ScrollText, ShieldCheck, Siren } from "lucide-react";
+import { Bug, FileSearch, LayoutDashboard, LifeBuoy, ListRestart, ReceiptText, ScrollText, ShieldCheck, Siren } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { canReadStaffAudit } from "./audit-page";
+import { canReadDebug } from "./debug-rules";
 import { canReadFinance } from "./finance-rules";
 import { canReadHolds } from "./incident-rules";
 import { canReadJobs } from "./jobs-page";
 import { canUseSupport } from "./support-rules";
 
-/** Staff sidebar: the overview, incidents and failed jobs for security and operations, support access for support staff, finance for billing staff and staff admins, the audit log for staff admins and security, staff roles for staff admins. */
+/** Staff sidebar: the overview, incidents, failed jobs, logs and crashes for security and operations, support access for support staff, finance for billing staff and staff admins, the audit log for staff admins and security, staff roles for staff admins. */
 export function AdminNav({ roles }: { roles: StaffRole[] }) {
   const path = usePathname();
   const home = path === "/";
@@ -22,6 +23,8 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
   const incidents = path === "/incidents";
   const audit = path === "/audit";
   const jobs = path === "/jobs";
+  const logs = path.startsWith("/logs");
+  const crashes = path === "/crashes";
   return (
     <SidebarGroup>
       <SidebarMenu>
@@ -52,6 +55,26 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+        ) : null}
+        {canReadDebug(roles) ? (
+          <>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={logs} className="h-9">
+                <Link href="/logs" aria-current={logs ? "page" : undefined}>
+                  <FileSearch />
+                  <span>Logs</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={crashes} className="h-9">
+                <Link href="/crashes" aria-current={crashes ? "page" : undefined}>
+                  <Bug />
+                  <span>Crashes</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </>
         ) : null}
         {canUseSupport(roles) ? (
           <SidebarMenuItem>

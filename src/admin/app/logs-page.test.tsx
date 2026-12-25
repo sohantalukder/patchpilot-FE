@@ -1,0 +1,39 @@
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { LogsPage } from "./logs-page";
+import { SessionGate } from "./session-gate";
+import { bodies, calls, ok, renderWithClient, reply, resetApi } from "./test-utils";
+
+vi.mock("./api", async () => ({ api: (await import("./test-utils")).testApi }));
+
+beforeEach(resetApi);
+afterEach(cleanup);
+
+function render(roles: string[], initialRequestId = "") {
+  reply("GetMe", ok({ identityId: "s1", email: "o@patchpilot.test", displayName: "Olu", roles }));
+  reply("SearchRequests", ok({ requests: [{ id: "7", occurTime: "2026-12-25T10:00:00Z", service: "customer-api", requestId: "abc", method: "POST", path: "/customer.v1.ApiTokens/CreateApiToken", status: 500, durationMs: 12 }] }));
+  renderWithClient(
+    <SessionGate returnTo="/logs">
+      <LogsPage initialRequestId={initialRequestId} />
+    </SessionGate>,
+  );
+}
+
+describe("LogsPage", () => {
+  it("searches with the chosen filters and links each request", async () => {
+    render(["STAFF_ROLE_OPERATIONS"], "abc");
+    expect((await screen.findByRole("link", { name: /CreateApiToken/ })).getAttribute("href")).toBe("/logs/7");
+    expect(bodies.SearchRequests?.[0]).toMatchObject({ requestId: "abc" });
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "server" } });
+    fireEvent.change(screen.getByLabelText("Service"), { target: { value: "admin-api" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await vi.waitFor(() => expect(bodies.SearchRequests?.at(-1)).toMatchObject({ service: "admin-api", minStatus: 500, maxStatus: 599 }));
+  });
+
+  it("keeps billing staff out without searching", async () => {
+    render(["STAFF_ROLE_BILLING"]);
+    expect(await screen.findByText("Security and operations staff only.")).toBeTruthy();
+    expect(calls).not.toContain("SearchRequests");
+  });
+});
