@@ -2,16 +2,17 @@
 
 import { StaffRole } from "@patchpilot/api/admin";
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@patchpilot/ui/components/sidebar";
-import { LayoutDashboard, LifeBuoy, ReceiptText, ScrollText, ShieldCheck, Siren } from "lucide-react";
+import { LayoutDashboard, LifeBuoy, ListRestart, ReceiptText, ScrollText, ShieldCheck, Siren } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { canReadStaffAudit } from "./audit-page";
 import { canReadFinance } from "./finance-rules";
 import { canReadHolds } from "./incident-rules";
+import { canReadJobs } from "./jobs-page";
 import { canUseSupport } from "./support-rules";
 
-/** Staff sidebar: the overview, incidents for security and operations, support access for support staff, finance for billing staff and staff admins, the audit log for staff admins and security, staff roles for staff admins. */
+/** Staff sidebar: the overview, incidents and failed jobs for security and operations, support access for support staff, finance for billing staff and staff admins, the audit log for staff admins and security, staff roles for staff admins. */
 export function AdminNav({ roles }: { roles: StaffRole[] }) {
   const path = usePathname();
   const home = path === "/";
@@ -20,6 +21,7 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
   const support = path.startsWith("/support");
   const incidents = path === "/incidents";
   const audit = path === "/audit";
+  const jobs = path === "/jobs";
   return (
     <SidebarGroup>
       <SidebarMenu>
@@ -37,6 +39,16 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
               <Link href="/incidents" aria-current={incidents ? "page" : undefined}>
                 <Siren />
                 <span>Incidents</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
+        {canReadJobs(roles) ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={jobs} className="h-9">
+              <Link href="/jobs" aria-current={jobs ? "page" : undefined}>
+                <ListRestart />
+                <span>Jobs</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
