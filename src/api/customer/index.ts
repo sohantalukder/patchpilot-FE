@@ -6,6 +6,7 @@ import { ApiTokens } from "@sohantalukder/patchpilot-rpc/customer/v1/api_token";
 import { Apps } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
 import { Billing } from "@sohantalukder/patchpilot-rpc/customer/v1/billing";
 import { Deployments } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
+import { Exports } from "@sohantalukder/patchpilot-rpc/customer/v1/export";
 import { Organizations } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 import { Support } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 import { Tickets } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
@@ -15,7 +16,7 @@ import { createTransport, type FetchLike } from "../transport";
 
 export type { GetMeData as Me } from "@sohantalukder/patchpilot-rpc/customer/v1";
 export type { ApiToken } from "@sohantalukder/patchpilot-rpc/customer/v1/api_token";
-export { Platform, UpdateStatus, type App, type Channel, type Release, type Runtime, type Update, type UpdateFile } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
+export { Platform, UpdateStatus, type App, type Channel, type Release, type Runtime, type SigningKey, type SigningRoot, type Update, type UpdateFile } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
 export type { FunnelPoint, GetAppUsageData, GetUpdateHealthData, UsagePoint } from "@sohantalukder/patchpilot-rpc/customer/v1/analytics";
 export type { SupportGrant } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 export type { AttachmentUpload, Ticket, TicketAttachment, TicketMessage, TicketSummary } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
@@ -37,6 +38,7 @@ export function createCustomerApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     billing: dataClient(createClient(Billing, transport)),
     support: dataClient(createClient(Support, transport)),
     tickets: dataClient(createClient(Tickets, transport)),
+    exports: dataClient(createClient(Exports, transport)),
   };
 }
 
