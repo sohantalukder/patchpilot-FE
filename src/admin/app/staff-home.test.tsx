@@ -90,10 +90,10 @@ describe("staff console", () => {
   it("lets a staff admin manage others but never their own roles", async () => {
     asAdmin();
     const own = await screen.findByRole("list", { name: "Roles of Ada" });
-    expect(within(own).queryByRole("button", { name: "Revoke" })).toBeNull();
+    expect(within(own).queryByRole("button", { name: /Revoke/ })).toBeNull();
     expect(screen.queryAllByLabelText("Grant a role")).toHaveLength(1);
     const bobs = screen.getByRole("list", { name: "Roles of Bob" });
-    expect(within(bobs).getByRole("button", { name: "Revoke" })).toBeTruthy();
+    expect(within(bobs).getByRole("button", { name: "Revoke Support" })).toBeTruthy();
     openSelect(screen.getByLabelText("Grant a role"));
     expect(await screen.findByRole("option", { name: "Billing" })).toBeTruthy();
     expect(screen.queryByRole("option", { name: "Support" })).toBeNull();
@@ -112,8 +112,8 @@ describe("staff console", () => {
     asAdmin();
     reply("RevokeStaffRole", { status: 400, body: { code: "failed_precondition", message: "reauthentication required" } });
     const bobs = await screen.findByRole("list", { name: "Roles of Bob" });
-    fireEvent.click(within(bobs).getByRole("button", { name: "Revoke" }));
     fireEvent.click(within(bobs).getByRole("button", { name: "Revoke Support" }));
+    fireEvent.click(within(bobs).getByRole("button", { name: "Revoke" }));
     const again = await screen.findByRole("link", { name: "Sign in again" });
     expect(again.getAttribute("href")).toBe("/api/v1/auth/login?returnTo=%2Fstaff&reauth=true");
     expect(document.body.textContent).not.toContain("reauthentication required");

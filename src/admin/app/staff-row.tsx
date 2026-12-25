@@ -5,12 +5,11 @@ import type { StaffMember, StaffRole } from "@patchpilot/api/admin";
 import { rpcCode } from "@patchpilot/api/errors";
 import { SelectField } from "@patchpilot/ui/select-field";
 import { buttonClass } from "@patchpilot/ui/buttons";
-import { Badge } from "@patchpilot/ui/components/badge";
-import { ConfirmButton } from "@patchpilot/ui/confirm-button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { api } from "./api";
+import { RoleChip } from "./role-chip";
 import { useEndSessionOnUnauthenticated } from "./session";
 import { staffSignInHref } from "./sign-in";
 import { staffKey } from "./staff-query";
@@ -67,17 +66,12 @@ export function StaffRow({ member, isMe }: { member: StaffMember; isMe: boolean 
         <ul aria-label={`Roles of ${name}`} className="flex flex-wrap items-center gap-2">
           {member.roles.length === 0 ? <li className="text-sm text-muted-foreground">No roles</li> : null}
           {member.roles.map((role) => (
-            <li key={role} className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="neutral">{staffRoleLabel(role)}</Badge>
-              {isMe ? null : (
-                <ConfirmButton
-                  size="sm"
-                  label="Revoke"
-                  confirmLabel={`Revoke ${staffRoleLabel(role)}`}
-                  onConfirm={() => change.mutate({ kind: "revoke", role })}
-                  pending={change.isPending}
-                />
-              )}
+            <li key={role}>
+              <RoleChip
+                label={staffRoleLabel(role)}
+                onRevoke={isMe ? undefined : () => change.mutate({ kind: "revoke", role })}
+                pending={change.isPending}
+              />
             </li>
           ))}
         </ul>

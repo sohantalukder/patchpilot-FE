@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { buttonVariants } from "../components/button";
+import { buttonClass } from "./buttons";
 
 type Props = {
   /** First-step label, e.g. "Remove". */
@@ -11,16 +11,14 @@ type Props = {
   confirmLabel: string;
   onConfirm: () => void;
   pending?: boolean;
-  /** "sm" for inline use beside a badge or in a dense row. */
-  size?: "default" | "sm";
 };
 
 /** Two-step destructive action: the first press asks, the second acts, Cancel backs out. */
-export function ConfirmButton({ label, confirmLabel, onConfirm, pending = false, size = "default" }: Props) {
+export function ConfirmButton({ label, confirmLabel, onConfirm, pending = false }: Props) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
-      <button type="button" onClick={() => setAsking(true)} disabled={pending} className={buttonVariants({ variant: "outline", size })}>
+      <button type="button" onClick={() => setAsking(true)} disabled={pending} className={buttonClass.secondary}>
         {pending ? "Working…" : label}
       </button>
     );
@@ -33,11 +31,11 @@ export function ConfirmButton({ label, confirmLabel, onConfirm, pending = false,
           setAsking(false);
           onConfirm();
         }}
-        className={buttonVariants({ variant: "destructive-outline", size })}
+        className={buttonClass.danger}
       >
         {confirmLabel}
       </button>
-      <button type="button" onClick={() => setAsking(false)} className={buttonVariants({ variant: "outline", size })}>
+      <button type="button" onClick={() => setAsking(false)} className={buttonClass.secondary}>
         Cancel
       </button>
     </span>
