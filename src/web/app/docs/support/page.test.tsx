@@ -9,12 +9,13 @@ describe("Support docs page", () => {
   it("has its title as the only h1 and every section anchor", () => {
     render(<Page />);
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Support"]);
-    for (const id of ["issues", "discord", "report"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
+    for (const id of ["tickets", "discord", "report"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
   });
 
-  it("says plainly that GitHub issues and Discord are not open yet", () => {
+  it("points to tickets in the console and says plainly that Discord is not open yet", () => {
     render(<Page />);
-    expect(document.getElementById("issues")?.textContent).toContain("Coming soon");
+    expect(document.getElementById("tickets")?.textContent).toContain("New ticket");
+    expect(document.getElementById("issues")).toBeNull();
     expect(document.getElementById("discord")?.textContent).toContain("Coming soon");
   });
 });

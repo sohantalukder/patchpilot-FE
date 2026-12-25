@@ -7,7 +7,7 @@ import { DocSection } from "../doc-section";
 
 export const metadata: Metadata = {
   title: "Support · PatchPilot docs",
-  description: "How to get help with PatchPilot: GitHub issues and Discord, and what to include in a report.",
+  description: "How to get help with PatchPilot: support tickets in the console, Discord, and what to include in a report.",
 };
 
 export default function SupportPage() {
@@ -15,15 +15,25 @@ export default function SupportPage() {
     <DocPage href="/docs/support">
       <DocSection id="status" title="Where things stand">
         <p>
-          PatchPilot is in development and not open for sign-ups, so there is no public support channel yet. These docs are the help that
-          exists today. The two channels below are planned, and this page will link to them once they open.
+          PatchPilot is in development and not open for sign-ups. If you have an account, open a support ticket from the console. These
+          docs cover everything else.
         </p>
       </DocSection>
 
-      <DocSection id="issues" title="GitHub issues">
+      <DocSection id="tickets" title="Support tickets">
         <p>
-          <strong>Coming soon.</strong> A public GitHub repository for bug reports and feature requests has not been created yet. When it
-          is, this section will link to it.
+          In the console, choose <strong>Support</strong> in the sidebar, then <strong>New ticket</strong>. Describe the problem and attach
+          screenshots, logs or exports: PNG, JPEG, WebP, PDF, text and <code>.log</code> files, JSON or ZIP, up to 10 MiB each and five
+          per message. We check every file before anyone can download it, and download links last five minutes.
+        </p>
+        <p>
+          Every member can open tickets and sees their own; owners and admins see all of the organization&apos;s tickets. PatchPilot
+          support sees only what you put in a ticket. If they need to look at your apps or deployments, they ask for access from the
+          ticket, and an owner allows it for a few hours or declines, right in the thread.
+        </p>
+        <p>
+          Email notifications are not switched on yet, so check the Support page for replies. The sidebar shows how many replies you
+          haven&apos;t read.
         </p>
       </DocSection>
 
