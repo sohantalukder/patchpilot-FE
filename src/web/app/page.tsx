@@ -1,14 +1,35 @@
+import { FeatureRows } from "./feature-rows";
+import { Features } from "./features";
+import { Hero } from "./hero";
+import { HowItWorks } from "./how-it-works";
+import { Limits } from "./limits";
+import { Platforms } from "./platforms";
+import { SecurityModel } from "./security-model";
+import { SiteFooter } from "./site-footer";
+import { SiteHeader } from "./site-header";
+
 export default function HomePage() {
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center px-4 py-16 sm:px-6">
-      <p className="font-heading text-sm font-semibold uppercase tracking-wider text-muted-foreground">PatchPilot</p>
-      <h1 className="mt-3 font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-        Signed over-the-air updates for bare React Native apps.
-      </h1>
-      <p className="mt-6 max-w-prose text-lg leading-8 text-muted-foreground">
-        Updates are signed by you, rolled out in stages, and fall back to the version from the app store when something goes wrong.
-        PatchPilot is in development and not available yet.
-      </p>
-    </main>
+    <div id="top" className="min-h-dvh bg-background">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:text-foreground focus:shadow-md"
+      >
+        Skip to content
+      </a>
+      <SiteHeader />
+      <main id="main">
+        <Hero />
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <FeatureRows />
+          <Features />
+          <HowItWorks />
+          <SecurityModel />
+          <Platforms />
+          <Limits />
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

@@ -1,3 +1,128 @@
 @import "tailwindcss";
 @import "@patchpilot/ui/styles.css";
 @source "../../ui";
+
+/* The page's one motion moment: the diagram's arrows draw in once. Lines are solid by default; the dash
+ * only exists while the animation runs, so a skipped or reduced-motion render still shows every arrow. */
+.draw {
+  stroke-width: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes draw {
+    from {
+      stroke-dasharray: var(--len);
+      stroke-dashoffset: var(--len);
+    }
+    to {
+      stroke-dasharray: var(--len);
+      stroke-dashoffset: 0;
+    }
+  }
+  .draw {
+    animation: draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+/*
+ * Site motion. Every animated element renders its final state by default; the motion is only added under
+ * prefers-reduced-motion: no-preference, so reduced motion or an unsupported browser always shows full content.
+ */
+.meter-fill {
+  width: var(--w);
+}
+.ticker {
+  transform: translateY(var(--final));
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .fade-up {
+    animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  .shimmer {
+    background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.18) 50%, transparent 65%);
+    background-size: 200% 100%;
+    animation: shimmer 2.8s linear infinite;
+  }
+  .skeleton-shimmer {
+    background-image: linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--color-foreground) 8%, transparent) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes meter {
+    from {
+      width: 0;
+    }
+  }
+  .meter-fill {
+    animation: meter 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.6s backwards;
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+  .pop {
+    animation: pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Rollout percentage stepping 5 → 25 → 50 → 100, one 2.5rem row each. */
+  @keyframes tick {
+    0%, 20% { transform: translateY(0); }
+    25%, 45% { transform: translateY(-2.5rem); }
+    50%, 70% { transform: translateY(-5rem); }
+    75%, 95% { transform: translateY(-7.5rem); }
+    100% { transform: translateY(0); }
+  }
+  .ticker {
+    animation: tick 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 45%, transparent); }
+    100% { box-shadow: 0 0 0 10px transparent; }
+  }
+  .pulse-ring {
+    animation: pulse-ring 1.8s ease-out infinite;
+  }
+
+  @keyframes dash-flow {
+    to { stroke-dashoffset: -16; }
+  }
+  .dash-flow {
+    stroke-dasharray: 4 4;
+    animation: dash-flow 1s linear infinite;
+  }
+
+  @supports (animation-timeline: view()) {
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+    }
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
