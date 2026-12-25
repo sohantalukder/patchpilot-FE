@@ -1,1 +1,1 @@
-export { ConsoleShell } from "./console-shell";
+export { ConsoleShell, tabClass } from "./console-shell";

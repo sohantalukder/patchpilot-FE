@@ -1,5 +1,8 @@
 import { useId, type InputHTMLAttributes, type Ref } from "react";
 
+import { Input } from "../components/input";
+import { Label } from "../components/label";
+
 type Props = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;
@@ -14,19 +17,17 @@ export function TextField({ label, hint, error, ref, className = "", ...input }:
   const note = error ?? hint;
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
-      <input
+      <Label htmlFor={id}>{label}</Label>
+      <Input
         ref={ref}
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
-        className="mt-2 block min-h-11 w-full max-w-md rounded-md border border-border bg-background px-3 text-base aria-invalid:border-destructive"
+        className="mt-2 h-9 max-w-md"
         {...input}
       />
       {note ? (
-        <p id={`${id}-note`} className={`mt-2 text-sm ${error ? "text-destructive" : "text-muted-foreground"}`}>
+        <p id={`${id}-note`} className={`mt-1.5 text-sm ${error ? "text-destructive" : "text-muted-foreground"}`}>
           {note}
         </p>
       ) : null}

@@ -30,8 +30,8 @@ export function OneTimeSecret({ title, children, label, value, onDone }: Props) 
   }
 
   return (
-    <div className="rounded-lg border border-success bg-card p-6">
-      <p className="font-medium">{title}</p>
+    <div className="rounded-xl border border-success/30 bg-success-soft p-4 sm:p-5">
+      <p className="text-sm font-medium">{title}</p>
       <div className="mt-1 max-w-prose text-sm leading-6 text-muted-foreground">{children}</div>
       <label htmlFor={id} className="mt-4 block text-sm font-medium">
         {label}
@@ -41,7 +41,7 @@ export function OneTimeSecret({ title, children, label, value, onDone }: Props) 
         readOnly
         value={value}
         onFocus={(e) => e.currentTarget.select()}
-        className="mt-2 block min-h-11 w-full rounded-md border border-border bg-background px-3 font-mono text-sm"
+        className="mt-2 block h-9 w-full rounded-md border border-input bg-background px-3 font-mono text-sm shadow-xs"
       />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => void copy()} className={buttonClass.primary}>

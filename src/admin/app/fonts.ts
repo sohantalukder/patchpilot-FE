@@ -1,7 +1,7 @@
-import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 
-const heading = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap" });
-const body = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
-/** CSS variables read by the shared design tokens (--font-heading, --font-body). */
-export const fontVariables = `${heading.variable} ${body.variable}`;
+/** CSS variables read by the shared design tokens (--font-sans, --font-mono). */
+export const fontVariables = `${sans.variable} ${mono.variable}`;

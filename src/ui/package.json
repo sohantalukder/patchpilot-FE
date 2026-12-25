@@ -16,7 +16,14 @@
     "./text-field": "./controls/text-field.tsx",
     "./one-time-secret": "./controls/one-time-secret.tsx",
     "./sign-in-card": "./controls/sign-in-card.tsx",
-    "./origin-refused": "./controls/origin-refused.tsx"
+    "./origin-refused": "./controls/origin-refused.tsx",
+    "./components/*": "./components/*.tsx",
+    "./lib/*": "./lib/*.ts",
+    "./page": "./page/index.ts",
+    "./brand": "./brand/logo.tsx",
+    "./hooks/*": "./hooks/*.ts",
+    "./select-field": "./controls/select-field.tsx",
+    "./initial": "./controls/initial.tsx"
   },
   "scripts": {
     "lint": "eslint .",
@@ -41,5 +48,12 @@
     "react-dom": "19.3.1",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.96.0",
+    "radix-ui": "1.9.1",
+    "tailwind-merge": "3.7.3"
   }
 }
