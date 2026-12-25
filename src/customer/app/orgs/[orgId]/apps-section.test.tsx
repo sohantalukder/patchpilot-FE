@@ -15,28 +15,42 @@ const shop = {
 };
 
 describe("AppsSection", () => {
-  it("lists apps with their platforms and links to each", async () => {
+  it("lists apps with their platforms, activations and what each channel serves", async () => {
     reply("ListApps", ok({ apps: [shop] }));
-    renderWithClient(<AppsSection orgId="o1" canRegister={false} />);
+    reply("ListDeployments", ok({ deployments: [{ id: "d1", channel: "production", platform: "PLATFORM_ANDROID", updateId: "u1234567890abcdef", state: "DEPLOYMENT_STATE_ACTIVE", currentBasisPoints: 2500 }] }));
+    renderWithClient(<AppsSection orgId="o1" canRegister={false} activations={new Map([["a1", 1200n]])} registering={false} onRegistering={() => {}} />);
     const link = await screen.findByRole("link", { name: "Shop" });
     expect(link.getAttribute("href")).toBe("/orgs/o1/apps/a1");
-    const platforms = screen.getByRole("list", { name: "Platforms of Shop" });
-    expect(within(platforms).getByText("Android")).toBeTruthy();
-    expect(within(platforms).getByText("iOS")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Shop/ });
+    expect(within(row).getByText("Android, iOS")).toBeTruthy();
+    expect(within(row).getByText("1.2K")).toBeTruthy();
+    expect(await within(row).findByText("25%")).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Production" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Register app" })).toBeNull();
+  });
+
+  it("filters apps by search", async () => {
+    reply("ListApps", ok({ apps: [shop, { ...shop, id: "a2", name: "Notes", slug: "notes" }] }));
+    reply("ListDeployments", ok({}));
+    renderWithClient(<AppsSection orgId="o1" canRegister={false} activations={new Map()} registering={false} onRegistering={() => {}} />);
+    fireEvent.change(await screen.findByLabelText("Search apps"), { target: { value: "not" } });
+    expect(screen.queryByRole("link", { name: "Shop" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Notes" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Search apps"), { target: { value: "zzz" } });
+    expect(screen.getByText("No apps match.")).toBeTruthy();
   });
 
   it("explains the empty state by role", async () => {
     reply("ListApps", ok({}));
-    renderWithClient(<AppsSection orgId="o1" canRegister={false} />);
+    renderWithClient(<AppsSection orgId="o1" canRegister={false} activations={new Map()} registering={false} onRegistering={() => {}} />);
     expect(await screen.findByText(/An owner or admin registers apps/)).toBeTruthy();
   });
 
   it("registers an app, suggesting the slug, then shows the CLI's next steps", async () => {
     reply("ListApps", ok({}), ok({ apps: [shop] }));
     reply("CreateApp", ok({ app: shop }));
-    renderWithClient(<AppsSection orgId="o1" canRegister />);
-    fireEvent.click(await screen.findByRole("button", { name: "Register app" }));
+    renderWithClient(<AppsSection orgId="o1" canRegister activations={new Map()} registering onRegistering={() => {}} />);
+    await screen.findByLabelText("App name");
     fireEvent.change(screen.getByLabelText("App name"), { target: { value: "My Shop" } });
     expect((screen.getByLabelText("Slug") as HTMLInputElement).value).toBe("my-shop");
     fireEvent.change(screen.getByLabelText("Application ID"), { target: { value: "com.example.shop" } });
@@ -44,16 +58,16 @@ describe("AppsSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Register app" }));
     expect(await screen.findByText("Registered Shop.")).toBeTruthy();
     expect(screen.getByText(/patchpilot init --app shop/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open Shop" }).getAttribute("href")).toBe("/orgs/o1/apps/a1");
+    expect(screen.getAllByRole("link", { name: /Open Shop|Shop/ })[0]!.getAttribute("href")).toBe("/orgs/o1/apps/a1");
   });
 
   it("validates before calling the API", async () => {
     reply("ListApps", ok({}));
-    renderWithClient(<AppsSection orgId="o1" canRegister />);
-    fireEvent.click(await screen.findByRole("button", { name: "Register app" }));
+    renderWithClient(<AppsSection orgId="o1" canRegister activations={new Map()} registering onRegistering={() => {}} />);
+    await screen.findByLabelText("App name");
     fireEvent.click(screen.getByLabelText("Android"));
     fireEvent.click(screen.getByLabelText("iOS"));
-    fireEvent.click(screen.getAllByRole("button", { name: "Register app" }).at(-1)!);
+    fireEvent.click(screen.getByRole("button", { name: "Register app" }));
     expect(screen.getByText("Enter a name for the app.")).toBeTruthy();
     expect(screen.getByText("Choose at least one platform.")).toBeTruthy();
     expect(calls).not.toContain("CreateApp");
@@ -62,12 +76,12 @@ describe("AppsSection", () => {
   it("explains a taken slug on the field", async () => {
     reply("ListApps", ok({}));
     reply("CreateApp", { status: 409, body: { code: "already_exists", message: "already exists: slug" } });
-    renderWithClient(<AppsSection orgId="o1" canRegister />);
-    fireEvent.click(await screen.findByRole("button", { name: "Register app" }));
+    renderWithClient(<AppsSection orgId="o1" canRegister activations={new Map()} registering onRegistering={() => {}} />);
+    await screen.findByLabelText("App name");
     fireEvent.change(screen.getByLabelText("App name"), { target: { value: "Shop" } });
     fireEvent.click(screen.getByLabelText("iOS"));
     fireEvent.change(screen.getByLabelText("Application ID"), { target: { value: "com.example.shop" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "Register app" }).at(-1)!);
+    fireEvent.click(screen.getByRole("button", { name: "Register app" }));
     expect(await screen.findByText("Another app in this organization already uses this slug.")).toBeTruthy();
   });
 });

@@ -75,6 +75,7 @@ export function DeployForm({ orgId, appId, updateId }: { orgId: string; appId: s
           {actionErrorMessage(create.error, {
             invalid_argument: "That deployment isn't allowed: check the rollout, and that this update reads the data the current one may have written.",
             permission_denied: "Your role can't request deployments.",
+            aborted: "This month's activations passed your plan's limit and the 7-day grace ended. New updates wait for next month or a bigger plan; rolling back to an update that was live on this channel still works.",
           })}
         </p>
       ) : null}

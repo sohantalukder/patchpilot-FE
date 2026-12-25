@@ -11,3 +11,8 @@ export function UpdateStatusBadge({ status }: { status: UpdateStatus }) {
 export function shortId(id: string): string {
   return id.length > 12 ? `${id.slice(0, 12)}…` : id;
 }
+
+/** How people name an update: its number within the app and platform. IDs stay behind "Copy ID". */
+export function updateLabel(number: number): string {
+  return number > 0 ? `Update #${number}` : "Update";
+}

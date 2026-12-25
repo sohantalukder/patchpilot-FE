@@ -1,7 +1,7 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ok, renderWithClient, reply, resetApi } from "../../../../test-utils";
+import { calls, ok, renderWithClient, reply, resetApi } from "../../../../test-utils";
 import { AppDetail } from "./app-detail";
 import { ReleaseHistory } from "./release-history";
 import { RuntimeList } from "./runtime-list";
@@ -19,31 +19,89 @@ const app = {
 };
 
 describe("AppDetail overview", () => {
-  it("shows platforms, protected channels and what is live", async () => {
+  it("shows numbers, what is live with a way to manage it, and releases with their latest update", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 10);
     reply("GetApp", ok({ app }));
-    reply("ListUpdates", ok({ updates: [{ id: "u1234567890abcdef", platform: "PLATFORM_ANDROID", status: "UPDATE_STATUS_SIGNED" }] }));
+    reply("ListUpdates", ok({ updates: [{ id: "u1234567890abcdef", number: 3, platform: "PLATFORM_ANDROID", runtimeId: "rt1", status: "UPDATE_STATUS_SIGNED" }] }));
+    reply("ListReleases", ok({ releases: [{ id: "r1", platform: "PLATFORM_ANDROID", version: "1.4.0", build: "42", runtimeId: "rt1" }] }));
     reply("ListDeployments", ok({
       deployments: [{ id: "d1", updateId: "u1234567890abcdef", channel: "production", platform: "PLATFORM_ANDROID", state: "DEPLOYMENT_STATE_ACTIVE", currentBasisPoints: 1000, maxBasisPoints: 5000 }],
     }));
+    reply("GetAppUsage", ok({ points: [
+      { day: weekAgo, platform: "PLATFORM_ANDROID", updateId: "", installations: 40 },
+      { day: today, platform: "PLATFORM_ANDROID", updateId: "u1234567890abcdef", installations: 20 },
+      { day: today, platform: "PLATFORM_IOS", updateId: "", installations: 30 },
+    ] }));
+    reply("GetUsage", ok({ byApp: [{ appId: "a1", activations: "1200" }] }));
     renderWithClient(<AppDetail orgId="o1" appId="a1" />);
-    expect(await screen.findByRole("heading", { name: "Shop" })).toBeTruthy();
-    expect(screen.getByText("com.example.shop")).toBeTruthy();
-    expect(screen.getByText("Protected")).toBeTruthy();
-    const live = await screen.findByRole("region", { name: "Live rollouts" });
-    expect(await within(live).findByRole("link", { name: /on production/ })).toBeTruthy();
-    expect(within(live).getByText("Active")).toBeTruthy();
-    const recent = screen.getByRole("region", { name: "Recent updates" });
-    expect(within(recent).getByRole("link", { name: "Update u1234567890abcdef" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/updates/u1234567890abcdef");
+    expect(await screen.findByRole("heading", { level: 1, name: "Shop" })).toBeTruthy();
+    expect(await screen.findByText("50", { selector: "span.text-2xl" })).toBeTruthy();
+    expect(screen.getByText(/↑ 25%/)).toBeTruthy();
+    expect(screen.getByText("40%", { selector: "span.text-2xl" })).toBeTruthy(); // coverage: 20 of 50 on the live update
+    expect(await screen.findByText("1.2K")).toBeTruthy();
+    const channels = screen.getByRole("list", { name: "Channels" });
+    expect(within(channels).getByRole("link", { name: "Manage production Android" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/deployments/d1");
+    expect(within(channels).getByText("10% of devices")).toBeTruthy();
+    expect(within(channels).getByRole("button", { name: "Pause production Android" })).toBeTruthy();
+    expect(within(channels).getByLabelText("Protected")).toBeTruthy();
+    expect(within(channels).getByText(/Store build only/)).toBeTruthy(); // staging has nothing live
+    const releases = screen.getByRole("region", { name: "Releases" });
+    expect((await within(releases).findByRole("link", { name: "Update #3" })).getAttribute("href")).toBe("/orgs/o1/apps/a1/updates/u1234567890abcdef");
   });
 
-  it("guides a new app to the CLI", async () => {
+  it("lets an owner turn a channel's approval off, and hides the switch from others", async () => {
+    for (const [role, sees] of [["ROLE_OWNER", true], ["ROLE_ADMIN", false]] as const) {
+      resetApi();
+      reply("ListOrganizations", ok({ organizations: [{ id: "o1", name: "Acme", myRole: role }] }));
+      reply("GetApp", ok({ app }));
+      reply("ListUpdates", ok({}));
+      reply("ListReleases", ok({}));
+      reply("GetAppUsage", ok({}));
+      reply("GetUsage", ok({}));
+      reply("ListDeployments", ok({}));
+      reply("SetChannelApproval", ok({ app }));
+      renderWithClient(<AppDetail orgId="o1" appId="a1" />);
+      await screen.findByRole("list", { name: "Channels" });
+      if (!sees) {
+        await screen.findAllByText(/Store build only/);
+        expect(screen.queryByRole("switch")).toBeNull();
+        continue;
+      }
+      const toggle = await screen.findByRole("switch", { name: "Require approval for production" });
+      expect(toggle.getAttribute("aria-checked")).toBe("true");
+      fireEvent.click(toggle);
+      await vi.waitFor(() => expect(calls).toContain("SetChannelApproval"));
+      cleanup();
+    }
+  });
+
+  it("pauses a live channel from the overview", async () => {
     reply("GetApp", ok({ app }));
     reply("ListUpdates", ok({}));
-    reply("ListDeployments", ok({}));
+    reply("ListReleases", ok({}));
+    reply("GetAppUsage", ok({}));
+    reply("GetUsage", ok({}));
+    reply("ListDeployments", ok({ deployments: [{ id: "d1", updateId: "u1", channel: "staging", platform: "PLATFORM_ANDROID", state: "DEPLOYMENT_STATE_ACTIVE", currentBasisPoints: 10000 }] }));
+    reply("PauseDeployment", ok({}));
     renderWithClient(<AppDetail orgId="o1" appId="a1" />);
-    expect(await screen.findByText("No updates yet.")).toBeTruthy();
-    expect(screen.getByText(/patchpilot init --app shop/)).toBeTruthy();
-    expect(await screen.findByText("Nothing is rolling out.")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Pause staging Android" }));
+    await vi.waitFor(() => expect(calls).toContain("PauseDeployment"));
+  });
+
+  it("says why there are no numbers and nothing live", async () => {
+    reply("GetApp", ok({ app }));
+    reply("ListUpdates", ok({}));
+    reply("ListReleases", ok({}));
+    reply("ListDeployments", ok({}));
+    reply("GetAppUsage", ok({}));
+    reply("GetUsage", ok({}));
+    renderWithClient(<AppDetail orgId="o1" appId="a1" />);
+    expect(await screen.findByText("No device reports yet.")).toBeTruthy();
+    expect(screen.getByText(/--telemetry/)).toBeTruthy();
+    expect((await screen.findAllByText(/Store build only/)).length).toBe(2);
+    expect(await screen.findByText("No store releases yet.")).toBeTruthy();
+    expect(screen.getByText("No deployments yet.")).toBeTruthy();
   });
 
   it("says not found for another organization's app", async () => {

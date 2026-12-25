@@ -1,37 +1,36 @@
 "use client";
 
-import { ConsoleShell, tabClass } from "@patchpilot/ui/console-shell";
+import { ConsoleShell } from "@patchpilot/ui/console-shell";
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { AccountBar } from "./account-bar";
-import { CustomerSidebar, CustomerSidebarHeader, CustomerTitle, useCustomerTabs } from "./customer-nav";
+import { HelpMenu } from "./help-menu";
+import { LocationTitle } from "./location-title";
+import { OrgAccountMenu } from "./org-account-menu";
 import { meQuery } from "./session";
-import { StatusPanel } from "./status-panel";
+import { SidebarNav, SidebarTop } from "./sidebar-nav";
 
-/** The customer console frame. It appears once the API confirms the session; until then the page owns the screen. */
+/**
+ * The customer console frame: search and approvals on top of the sidebar, Home and an apps tree with each app's
+ * pages nested under it, the workspace pages, then help and the organization-and-account menu at the foot.
+ */
 export function CustomerShell({ children }: { children: ReactNode }) {
   const me = useQuery(meQuery);
-  const tabs = useCustomerTabs();
   return (
     <ConsoleShell
       tone="customer"
       chrome={me.isSuccess}
-      sidebarHeader={<CustomerSidebarHeader />}
-      sidebar={<CustomerSidebar />}
-      sidebarFooter={<StatusPanel compact />}
-      title={<CustomerTitle />}
-      end={me.isSuccess ? <AccountBar me={me.data} /> : null}
-      tabs={
-        tabs
-          ? tabs.map((t) => (
-              <Link key={t.href} href={t.href} aria-current={t.active ? "page" : undefined} className={tabClass(t.active)}>
-                {t.label}
-              </Link>
-            ))
-          : undefined
+      sidebarHeader={<SidebarTop />}
+      sidebar={<SidebarNav />}
+      sidebarFooter={
+        me.isSuccess ? (
+          <div className="space-y-1">
+            <HelpMenu />
+            <OrgAccountMenu me={me.data} />
+          </div>
+        ) : null
       }
+      title={<LocationTitle />}
     >
       {children}
     </ConsoleShell>

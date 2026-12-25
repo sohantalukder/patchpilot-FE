@@ -14,7 +14,7 @@ import { DataTable, Td, Th, Tr } from "./data-table";
 import { percentLabel } from "./deployment-rules";
 import { DeploymentStateBadge } from "./deployment-state";
 import { RolloutMeter } from "./rollout-meter";
-import { shortId } from "./update-status";
+import { updateLabel } from "./update-status";
 
 /** Deployments, newest first, with their rollout and state. */
 export function DeploymentList({ orgId, appId }: { orgId: string; appId: string }) {
@@ -52,9 +52,9 @@ export function DeploymentList({ orgId, appId }: { orgId: string; appId: string 
           const when = formatTimestamp(d.createTime);
           return (
             <Tr key={d.id}>
-              <Td className="font-mono text-[13px]">
-                <Link href={routes.deployment(orgId, appId, d.id)} className="font-medium text-info underline-offset-4 hover:underline" aria-label={`Deployment ${d.id}`}>
-                  {shortId(d.id)}
+              <Td>
+                <Link href={routes.deployment(orgId, appId, d.id)} className="font-medium underline-offset-4 hover:underline">
+                  {updateLabel(d.updateNumber)}
                 </Link>
               </Td>
               <Td>

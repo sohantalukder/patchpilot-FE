@@ -13,9 +13,10 @@ import { routes } from "../../../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../../../session";
 import { platformLabel } from "../../../../app-rules";
 import { getApp, getUpdate, orgKeys } from "../../../../queries";
+import { CopyId } from "../../copy-id";
 import { CliCommand } from "../../cli-command";
 import { DataTable, Td, Th, Tr } from "../../data-table";
-import { shortId, UpdateStatusBadge } from "../../update-status";
+import { shortId, updateLabel, UpdateStatusBadge } from "../../update-status";
 import { DeployForm } from "./deploy-form";
 import { UpdateHealth } from "./update-health";
 
@@ -59,7 +60,7 @@ export function UpdateDetail({ orgId, appId, updateId }: { orgId: string; appId:
         title={
           <span className="flex flex-wrap items-center gap-3">
             <span>
-              Update <span className="font-mono">{shortId(u.id)}</span>
+              {updateLabel(u.number)}
             </span>
             <UpdateStatusBadge status={u.status} />
           </span>
@@ -137,10 +138,10 @@ export function UpdateDetail({ orgId, appId, updateId }: { orgId: string; appId:
         <DetailList
           title="Details"
           items={[
-            { label: "Update", value: <span className="font-mono text-[13px] break-all">{u.id}</span> },
+            { label: "Update ID", value: <CopyId id={u.id} what="update" /> },
             ...(app.data ? [{ label: "App", value: app.data.name }] : []),
             { label: "Platform", value: platformLabel(u.platform) },
-            { label: "Runtime", value: <span className="font-mono text-[13px] break-all">{u.runtimeId}</span> },
+            { label: "Runtime ID", value: <CopyId id={u.runtimeId} what="runtime" /> },
             { label: "Format", value: u.format },
             { label: "Size", value: `${formatBytes(total)} in ${files.length} ${files.length === 1 ? "file" : "files"}` },
             {

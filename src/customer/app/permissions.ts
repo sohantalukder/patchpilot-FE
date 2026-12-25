@@ -13,6 +13,16 @@ export function canManage(role: Role): boolean {
   return role === Role.OWNER || role === Role.ADMIN;
 }
 
+/** Owners, admins and billing members see the plan, usage and invoices. */
+export function canReadBilling(role: Role): boolean {
+  return role === Role.OWNER || role === Role.ADMIN || role === Role.BILLING;
+}
+
+/** Owners and billing members buy, change and manage the subscription. */
+export function canManageBilling(role: Role): boolean {
+  return role === Role.OWNER || role === Role.BILLING;
+}
+
 /** Roles the caller may give or take: owners any, admins any but owner, others none. */
 export function assignableRoles(myRole: Role): Role[] {
   if (myRole === Role.OWNER) return ordered;

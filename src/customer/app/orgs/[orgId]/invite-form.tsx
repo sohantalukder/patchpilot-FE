@@ -101,7 +101,7 @@ export function InviteForm({ orgId, myRole }: { orgId: string; myRole: Role }) {
       </button>
       {failed ? (
         <p role="alert" className="mt-3 text-sm text-destructive">
-          {actionErrorMessage(invite.error, { already_exists: "That person is already a member." })}
+          {actionErrorMessage(invite.error, { already_exists: "That person is already a member.", aborted: "All of your plan's seats are taken. Approvers don't take a seat; for anyone else, choose a bigger plan under Billing." })}
         </p>
       ) : null}
     </form>

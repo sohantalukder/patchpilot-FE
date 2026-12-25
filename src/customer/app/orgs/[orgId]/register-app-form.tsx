@@ -181,7 +181,7 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
       </div>
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
-          {actionErrorMessage(register.error, { invalid_argument: "The API rejected these details. Check the name, slug and store IDs." })}
+          {actionErrorMessage(register.error, { invalid_argument: "The API rejected these details. Check the name, slug and store IDs.", aborted: "Your plan's app limit is reached. Choose a bigger plan under Billing to add more." })}
         </p>
       ) : null}
     </form>

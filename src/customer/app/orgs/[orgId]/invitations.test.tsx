@@ -28,6 +28,16 @@ describe("Invitations", () => {
     expect(calls).not.toContain("CreateInvitation");
   });
 
+  it("says the plan's seats are full instead of a generic failure", async () => {
+    reply("ListInvitations", ok({ invitations: [] }));
+    reply("CreateInvitation", { status: 409, body: { code: "aborted", message: "quota exceeded: internal detail" } });
+    renderWithClient(<Invitations orgId="o1" myRole={Role.OWNER} />);
+    fireEvent.change(await screen.findByLabelText("Email address"), { target: { value: "cy@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create invitation" }));
+    expect(await screen.findByText(/All of your plan's seats are taken/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain("internal detail");
+  });
+
   it("offers no owner role and defaults to viewer", async () => {
     reply("ListInvitations", ok({ invitations: [] }));
     renderWithClient(<Invitations orgId="o1" myRole={Role.OWNER} />);

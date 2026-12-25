@@ -15,7 +15,8 @@ import { getApp, getDeployment, listDeployments, orgKeys } from "../../../../que
 import { DataTable, Td, Th, Tr } from "../../data-table";
 import { percentLabel } from "../../deployment-rules";
 import { DeploymentStateBadge } from "../../deployment-state";
-import { shortId } from "../../update-status";
+import { CopyId } from "../../copy-id";
+import { updateLabel } from "../../update-status";
 import { ApprovalPanel } from "./approval-panel";
 import { GuardrailPanel } from "./guardrail-panel";
 import { RolloutPanel } from "./rollout-panel";
@@ -58,9 +59,9 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
   const approvalExpires = formatTimestamp(d.approvalExpireTime);
   const pending = steps.find((s) => !s.published);
   const chain = all.data ? supersession(all.data, d) : {};
-  const link = (id: string) => (
-    <Link href={routes.deployment(orgId, appId, id)} className="font-mono text-[13px] text-info underline-offset-4 hover:underline">
-      {shortId(id)}
+  const link = (other: { id: string; updateNumber: number }) => (
+    <Link href={routes.deployment(orgId, appId, other.id)} className="underline-offset-4 hover:underline">
+      {updateLabel(other.updateNumber)}
     </Link>
   );
   const canRoll = d.state === DeploymentState.APPROVED || d.state === DeploymentState.ACTIVE || d.state === DeploymentState.PAUSED;
@@ -78,7 +79,7 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
         title={
           <span className="flex flex-wrap items-center gap-3">
             <span>
-              Deployment <span className="font-mono">{shortId(d.id)}</span>
+              {d.channel} · {platformLabel(d.platform)} · {updateLabel(d.updateNumber)}
             </span>
             <DeploymentStateBadge state={d.state} />
           </span>
@@ -141,22 +142,22 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
           <DetailList
             title="Details"
             items={[
-              { label: "Deployment", value: <span className="font-mono text-[13px] break-all">{d.id}</span> },
+              { label: "Deployment ID", value: <CopyId id={d.id} what="deployment" /> },
               ...(app.data ? [{ label: "App", value: app.data.name }] : []),
               { label: "Channel", value: `${d.channel} · ${platformLabel(d.platform)}` },
               {
                 label: "Update",
                 value: (
-                  <Link href={routes.update(orgId, appId, d.updateId)} className="font-mono text-[13px] text-info underline-offset-4 hover:underline">
-                    {shortId(d.updateId)}
+                  <Link href={routes.update(orgId, appId, d.updateId)} className="underline-offset-4 hover:underline">
+                    {updateLabel(d.updateNumber)}
                   </Link>
                 ),
               },
               { label: "Rollout", value: `${percentLabel(d.currentBasisPoints)} of ${percentLabel(d.maxBasisPoints)}` },
               { label: "Generation", value: d.latestGeneration === 0n ? "None published" : String(d.latestGeneration) },
               { label: "Approval", value: approval },
-              ...(chain.supersedes ? [{ label: "Supersedes", value: link(chain.supersedes.id) }] : []),
-              ...(chain.supersededBy ? [{ label: "Superseded by", value: link(chain.supersededBy.id) }] : []),
+              ...(chain.supersedes ? [{ label: "Supersedes", value: link(chain.supersedes) }] : []),
+              ...(chain.supersededBy ? [{ label: "Superseded by", value: link(chain.supersededBy) }] : []),
               {
                 label: "Requested",
                 value: (

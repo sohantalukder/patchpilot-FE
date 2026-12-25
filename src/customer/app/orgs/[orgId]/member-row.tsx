@@ -67,7 +67,7 @@ export function MemberRow({ orgId, member, myRole, isMe }: Props) {
         ) : null}
         {failure ? (
           <p role="alert" className="mt-1 text-sm text-destructive">
-            {actionErrorMessage(failure, { failed_precondition: keepOwner })}
+            {actionErrorMessage(failure, { failed_precondition: keepOwner, aborted: "All of your plan's seats are taken. Approvers don't take a seat; for anyone else, choose a bigger plan under Billing." })}
           </p>
         ) : null}
       </div>

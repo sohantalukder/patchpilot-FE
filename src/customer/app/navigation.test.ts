@@ -1,0 +1,35 @@
+import { Role, type App, type Organization } from "@patchpilot/api/customer";
+import { describe, expect, it } from "vitest";
+
+import { canApprove, contextTabs, destinations, matching } from "./navigation";
+
+const org = { id: "o1", name: "Acme", myRole: Role.OWNER } as Organization;
+const app = { id: "a1", name: "Field Notes" } as App;
+
+describe("navigation", () => {
+  it("gives an organization's pages to roles that can use them", () => {
+    expect(contextTabs("o1", undefined, "/orgs/o1/billing", Role.OWNER).map((t) => `${t.label}${t.active ? "*" : ""}`)).toEqual([
+      "Overview", "Members", "Billing*", "API tokens", "Settings",
+    ]);
+    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Overview", "Members"]);
+    expect(contextTabs(undefined, undefined, "/", Role.OWNER)).toEqual([]);
+  });
+
+  it("keeps an app section active on its detail pages", () => {
+    const tabs = contextTabs("o1", "a1", "/orgs/o1/apps/a1/deployments/d1", Role.OWNER);
+    expect(tabs.find((t) => t.active)?.label).toBe("Deployments");
+    expect(tabs.find((t) => t.label === "Overview")?.active).toBe(false);
+  });
+
+  it("knows who approves", () => {
+    expect([Role.OWNER, Role.ADMIN, Role.APPROVER].every(canApprove)).toBe(true);
+    expect(canApprove(Role.DEVELOPER) || canApprove(undefined)).toBe(false);
+  });
+
+  it("lists and filters palette destinations", () => {
+    const all = destinations([org, { id: "o2", name: "Globex" } as Organization], org, [app]);
+    expect(all.filter((d) => d.group === "Organizations").map((d) => d.label)).toEqual(["Acme", "Globex"]);
+    expect(matching(all, "field dep").map((d) => d.href)).toEqual(["/orgs/o1/apps/a1/deployments"]);
+    expect(matching(all, "acme billing")[0]?.href).toBe("/orgs/o1/billing");
+  });
+});

@@ -1,34 +1,69 @@
 "use client";
 
+import { Badge } from "@patchpilot/ui/components/badge";
+import { buttonClass } from "@patchpilot/ui/buttons";
 import { PageHeader } from "@patchpilot/ui/page";
 import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 
-import { canManage } from "../../permissions";
+import { canManage, canManageBilling, canReadBilling } from "../../permissions";
 import { roleLabel } from "../../role-label";
 import { AppsSection } from "./apps-section";
+import { HoldBanner } from "./hold-banner";
 import { OrgPage } from "./org-page";
-import { listMembers, orgKeys } from "./queries";
+import { getUsage, listApps, listMembers, orgKeys } from "./queries";
+import { QuotaStrip } from "./quota-strip";
 
-/** The organization's home: its name and the caller's role, its apps, and app registration for owners and admins. */
+/**
+ * The organization's home: plan and team at a glance, a hold banner or a quota line when the month's activations
+ * call for one, and a table of every app with what production and staging serve now.
+ */
 export function OrganizationDetail({ orgId }: { orgId: string }) {
   const members = useQuery({ queryKey: orgKeys.members(orgId), queryFn: () => listMembers(orgId) });
+  const apps = useQuery({ queryKey: orgKeys.apps(orgId), queryFn: () => listApps(orgId) });
+  const usage = useQuery({ queryKey: orgKeys.usageSummary(orgId), queryFn: () => getUsage(orgId) });
+  const search = useSearchParams();
+  const [registering, setRegistering] = useState(search?.get("register") === "1");
+  const activations = new Map((usage.data?.byApp ?? []).map((a) => [a.appId, a.activations]));
   return (
     <OrgPage orgId={orgId}>
-      {(org) => (
-        <div className="space-y-8">
-          <PageHeader
-            title={org.name}
-            description={
-              <>
-                <span className="text-muted-foreground">Your role: </span>
-                <span className="font-medium text-foreground">{roleLabel(org.myRole)}</span>
-                {members.data ? ` · ${members.data.length} ${members.data.length === 1 ? "member" : "members"}` : null}
-              </>
-            }
-          />
-          <AppsSection orgId={orgId} canRegister={canManage(org.myRole)} />
-        </div>
-      )}
+      {(org) => {
+        const facts = [
+          roleLabel(org.myRole),
+          apps.data ? `${apps.data.length} ${apps.data.length === 1 ? "app" : "apps"}` : null,
+          members.data ? `${members.data.length} ${members.data.length === 1 ? "member" : "members"}` : null,
+        ].filter(Boolean);
+        return (
+          <div className="space-y-8">
+            <HoldBanner orgId={orgId} overSince={usage.data?.overLimitTime} restrictAt={usage.data?.restrictTime} canBuy={canManageBilling(org.myRole)} />
+            <PageHeader
+              title={
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  {org.name}
+                  {usage.data?.plan ? (
+                    <Badge variant="neutral" className="text-xs">
+                      {usage.data.plan.name}
+                    </Badge>
+                  ) : null}
+                </span>
+              }
+              description={facts.join(" · ")}
+              actions={
+                canManage(org.myRole) ? (
+                  <button type="button" onClick={() => setRegistering(true)} disabled={registering} className={buttonClass.primary}>
+                    <Plus aria-hidden />
+                    Register app
+                  </button>
+                ) : null
+              }
+            />
+            {usage.data ? <QuotaStrip orgId={orgId} usage={usage.data} canReadBilling={canReadBilling(org.myRole)} /> : null}
+            <AppsSection orgId={orgId} canRegister={canManage(org.myRole)} activations={activations} registering={registering} onRegistering={setRegistering} />
+          </div>
+        );
+      }}
     </OrgPage>
   );
 }

@@ -13,7 +13,7 @@ import { platformLabel, updateCreateCommand } from "../../app-rules";
 import { getApp, listUpdates, orgKeys } from "../../queries";
 import { CliCommand } from "./cli-command";
 import { DataTable, Td, Th, Tr } from "./data-table";
-import { shortId, UpdateStatusBadge } from "./update-status";
+import { updateLabel, UpdateStatusBadge } from "./update-status";
 
 /** Updates, newest first. The CLI uploads, drafts and signs them; this view only reads. */
 export function UpdateList({ orgId, appId }: { orgId: string; appId: string }) {
@@ -54,9 +54,9 @@ export function UpdateList({ orgId, appId }: { orgId: string; appId: string }) {
           const when = formatTimestamp(u.createTime);
           return (
             <Tr key={u.id}>
-              <Td className="font-mono text-[13px]">
-                <Link href={routes.update(orgId, appId, u.id)} className="font-medium text-info underline-offset-4 hover:underline" aria-label={`Update ${u.id}`}>
-                  {shortId(u.id)}
+              <Td>
+                <Link href={routes.update(orgId, appId, u.id)} className="font-medium underline-offset-4 hover:underline">
+                  {updateLabel(u.number)}
                 </Link>
               </Td>
               <Td>{platformLabel(u.platform)}</Td>

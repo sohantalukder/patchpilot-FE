@@ -1,7 +1,7 @@
 import { Role } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
-import { assignableRoles, canManage, invitableRoles } from "./permissions";
+import { assignableRoles, canManage, canManageBilling, canReadBilling, invitableRoles } from "./permissions";
 
 describe("permissions", () => {
   it("lets only owners and admins manage", () => {
@@ -9,6 +9,13 @@ describe("permissions", () => {
     expect(canManage(Role.ADMIN)).toBe(true);
     expect(canManage(Role.DEVELOPER)).toBe(false);
     expect(canManage(Role.UNSPECIFIED)).toBe(false);
+  });
+
+  it("matches the API's billing roles", () => {
+    expect([Role.OWNER, Role.ADMIN, Role.BILLING].every(canReadBilling)).toBe(true);
+    expect(canReadBilling(Role.DEVELOPER) || canReadBilling(Role.APPROVER)).toBe(false);
+    expect(canManageBilling(Role.OWNER) && canManageBilling(Role.BILLING)).toBe(true);
+    expect(canManageBilling(Role.ADMIN)).toBe(false);
   });
 
   it("only owners assign the owner role", () => {
