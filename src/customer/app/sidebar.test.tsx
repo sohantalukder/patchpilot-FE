@@ -58,11 +58,21 @@ describe("customer sidebar", () => {
     expect(screen.getByRole("button", { name: /Search/ })).toBeTruthy();
   });
 
-  it("lists Docs, GitHub issues and Discord under Help, each in a new tab, with the API status", async () => {
-    show({}, "/", <HelpMenu />);
+  it("lists Docs and Discord under Help in a new tab, and support tickets inside an organization", async () => {
+    show({ orgId: "o1" }, "/orgs/o1", <HelpMenu />);
     fireEvent.click(screen.getByRole("button", { name: /Help/ }));
     const list = await screen.findByRole("list", { name: "Help" });
-    for (const name of [/Docs/, /GitHub issues/, /Discord/]) expect(within(list).getByRole("link", { name }).getAttribute("target")).toBe("_blank");
+    for (const name of [/Docs/, /Discord/]) expect(within(list).getByRole("link", { name }).getAttribute("target")).toBe("_blank");
+    expect(within(list).getByRole("link", { name: "Support tickets" }).getAttribute("href")).toBe("/orgs/o1/support");
+    expect(within(list).queryByRole("link", { name: /GitHub issues/ })).toBeNull();
+  });
+
+  it("shows Support to every member with the count of unread staff replies", async () => {
+    reply("ListTickets", ok({ tickets: [{ number: 1, unread: 2 }, { number: 2, unread: 1 }] }));
+    show({ orgId: "o2" }, "/orgs/o2", <SidebarNav />);
+    expect((await screen.findByRole("link", { name: "Support" })).getAttribute("href")).toBe("/orgs/o2/support");
+    expect(await screen.findByText("unread replies", { exact: false })).toBeTruthy();
+    expect(screen.getByText("3")).toBeTruthy();
   });
 
   it("shows the organization and the person at the foot, with switching and sign-out in one menu", async () => {

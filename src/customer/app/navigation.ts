@@ -30,6 +30,8 @@ export function contextTabs(orgId: string | undefined, appId: string | undefined
     ...tab(routes.tokens(orgId), "API tokens", !!role && canManage(role)),
     ...tab(routes.activity(orgId), "Activity", !!role && canManage(role)),
     ...tab(routes.settings(orgId), "Settings", !!role && canManage(role)),
+    // Every member can ask for help; tickets open below the list, so the tab stays active there.
+    { href: routes.support(orgId), label: "Support", active: under(routes.support(orgId)) },
   ];
 }
 

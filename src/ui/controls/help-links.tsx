@@ -1,18 +1,17 @@
-import { ArrowUpRight, BookOpen, CircleDot, MessagesSquare } from "lucide-react";
+import { ArrowUpRight, BookOpen, MessagesSquare } from "lucide-react";
 
 const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3002").replace(/\/$/, "");
 
 /**
- * Where help lives, set at build time. Docs are on the public site; until the GitHub issues and Discord addresses
- * are configured, their links open the public docs' support page, which says how to reach us.
+ * Where help lives, set at build time. Docs are on the public site; until the Discord address is configured, its link
+ * opens the public docs' support page. Customers ask for help with a ticket from the console's Support page.
  */
 export const helpLinks = [
   { label: "Docs", short: "Docs", href: process.env.NEXT_PUBLIC_DOCS_URL ?? `${site}/docs`, icon: BookOpen },
-  { label: "GitHub issues", short: "Issues", href: process.env.NEXT_PUBLIC_ISSUES_URL ?? `${site}/docs/support#issues`, icon: CircleDot },
   { label: "Discord", short: "Discord", href: process.env.NEXT_PUBLIC_DISCORD_URL ?? `${site}/docs/support#discord`, icon: MessagesSquare },
 ];
 
-/** Docs, issue tracker and community, listed at the foot of every console's sidebar; each opens a new tab. */
+/** Docs and community, listed at the foot of every console's sidebar; each opens a new tab. */
 export function HelpLinks() {
   return (
     <nav aria-label="Help">

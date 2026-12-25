@@ -7,6 +7,7 @@ import {
   SidebarGroupAction,
   SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSkeleton,
@@ -16,7 +17,7 @@ import {
 } from "@patchpilot/ui/components/sidebar";
 import { Initial } from "@patchpilot/ui/initial";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Building2, ChevronRight, CreditCard, History, House, KeyRound, Plus, Settings, Users } from "lucide-react";
+import { Building2, ChevronRight, CreditCard, History, House, KeyRound, LifeBuoy, Plus, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useState, type ComponentType } from "react";
@@ -27,9 +28,10 @@ import { contextTabs } from "./navigation";
 import { listOrganizations, organizationsKey } from "./organization-list-query";
 import { liveChannels } from "./orgs/[orgId]/overview-rules";
 import { listApps, listDeployments, orgKeys } from "./orgs/[orgId]/queries";
+import { useUnreadReplies } from "./orgs/[orgId]/support/unread";
 import { routes } from "./routes";
 
-const icons: Record<string, ComponentType<{ className?: string }>> = { Members: Users, Billing: CreditCard, "API tokens": KeyRound, Activity: History, Settings };
+const icons: Record<string, ComponentType<{ className?: string }>> = { Members: Users, Billing: CreditCard, "API tokens": KeyRound, Activity: History, Settings, Support: LifeBuoy };
 
 /** Top of the sidebar: search and, for approvers, the approvals inbox. Outside an organization, the brand. */
 export function SidebarTop() {
@@ -59,6 +61,7 @@ export function SidebarNav() {
   const pathname = usePathname();
   const orgs = useQuery({ queryKey: organizationsKey, queryFn: listOrganizations });
   const apps = useQuery({ queryKey: orgKeys.apps(orgId ?? ""), queryFn: () => listApps(orgId!), enabled: !!orgId });
+  const unread = useUnreadReplies(orgId);
   const lists = useQueries({
     queries: (apps.data ?? []).map((a) => ({ queryKey: orgKeys.deployments(orgId!, a.id), queryFn: () => listDeployments(orgId!, a.id) })),
   });
@@ -130,6 +133,12 @@ export function SidebarNav() {
                       <span>{t.label}</span>
                     </Link>
                   </SidebarMenuButton>
+                  {t.label === "Support" && unread ? (
+                    <SidebarMenuBadge className="bg-brand text-brand-foreground">
+                      {unread}
+                      <span className="sr-only"> unread {unread === 1 ? "reply" : "replies"}</span>
+                    </SidebarMenuBadge>
+                  ) : null}
                 </SidebarMenuItem>
               );
             })}

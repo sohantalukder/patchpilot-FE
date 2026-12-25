@@ -2,21 +2,34 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from "@patchpilot/ui/components/popover";
 import { helpLinks } from "@patchpilot/ui/help-links";
-import { ArrowUpRight, CircleHelp } from "lucide-react";
+import { ArrowUpRight, CircleHelp, LifeBuoy } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+
+import { routes } from "./routes";
 
 import { StatusPanel } from "./status-panel";
 
-/** Help in the top bar: Docs, GitHub issues and Discord as a list, then the Customer API's live status. */
+/** Help in the sidebar: Docs, a support ticket (inside an organization) and Discord, then the Customer API's live status. */
 export function HelpMenu() {
+  const { orgId } = useParams<{ orgId?: string }>();
   return (
     <Popover>
       <PopoverTrigger className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-foreground hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent">
         <CircleHelp aria-hidden className="size-4 text-sidebar-muted" />
         Help
-        <span className="ml-auto text-[11px] text-sidebar-muted">Docs · Issues · Discord</span>
+        <span className="ml-auto text-[11px] text-sidebar-muted">{orgId ? "Docs · Support · Discord" : "Docs · Discord"}</span>
       </PopoverTrigger>
       <PopoverContent side="top" align="start" className="w-72 p-1.5">
         <ul aria-label="Help" className="space-y-0.5">
+          {orgId ? (
+            <li>
+              <Link href={routes.support(orgId)} className="flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm hover:bg-accent">
+                <LifeBuoy aria-hidden className="size-4 text-muted-foreground" />
+                Support tickets
+              </Link>
+            </li>
+          ) : null}
           {helpLinks.map((l) => (
             <li key={l.label}>
               <a href={l.href} target="_blank" rel="noopener noreferrer" className="flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm hover:bg-accent">

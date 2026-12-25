@@ -59,10 +59,14 @@ export function SupportAccess({ orgId, isOwner }: { orgId: string; isOwner: bool
   );
 }
 
-function GrantRow({ orgId, grant: g, isOwner }: { orgId: string; grant: SupportGrant; isOwner: boolean }) {
+/** One request or grant with the owner's Allow and Decline, or Revoke while active; onDone also runs after each. */
+export function GrantRow({ orgId, grant: g, isOwner, onDone }: { orgId: string; grant: SupportGrant; isOwner: boolean; onDone?: () => void }) {
   const client = useQueryClient();
   const [hours, setHours] = useState(4);
-  const done = () => void client.invalidateQueries({ queryKey: orgKeys.supportGrants(orgId) });
+  const done = () => {
+    void client.invalidateQueries({ queryKey: orgKeys.supportGrants(orgId) });
+    onDone?.();
+  };
   const ids = { organizationId: orgId, grantId: g.id };
   const approve = useMutation({ mutationFn: () => api.support.approveGrant({ ...ids, hours }), onSuccess: done });
   const decline = useMutation({ mutationFn: () => api.support.declineGrant(ids), onSuccess: done });

@@ -6,9 +6,10 @@ import { HelpLinks } from "./help-links";
 afterEach(cleanup);
 
 describe("HelpLinks", () => {
-  it("always shows docs, issues and community, opening in a new tab", () => {
+  it("always shows docs and community, opening in a new tab, and no issue tracker", () => {
     render(<HelpLinks />);
-    for (const name of [/Docs/, /GitHub issues/, /Discord/]) {
+    expect(screen.queryByRole("link", { name: /GitHub issues/ })).toBeNull();
+    for (const name of [/Docs/, /Discord/]) {
       const link = screen.getByRole("link", { name });
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toContain("noopener");

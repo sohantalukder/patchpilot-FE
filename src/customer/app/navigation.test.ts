@@ -9,9 +9,10 @@ const app = { id: "a1", name: "Field Notes" } as App;
 describe("navigation", () => {
   it("gives an organization's pages to roles that can use them", () => {
     expect(contextTabs("o1", undefined, "/orgs/o1/billing", Role.OWNER).map((t) => `${t.label}${t.active ? "*" : ""}`)).toEqual([
-      "Overview", "Members", "Billing*", "API tokens", "Activity", "Settings",
+      "Overview", "Members", "Billing*", "API tokens", "Activity", "Settings", "Support",
     ]);
-    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Overview", "Members"]);
+    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Overview", "Members", "Support"]);
+    expect(contextTabs("o1", undefined, "/orgs/o1/support/12", Role.DEVELOPER).find((t) => t.active)?.label).toBe("Support");
     expect(contextTabs(undefined, undefined, "/", Role.OWNER)).toEqual([]);
   });
 
