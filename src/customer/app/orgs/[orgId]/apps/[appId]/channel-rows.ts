@@ -1,5 +1,7 @@
 import { DeploymentState, type App, type Deployment, type Platform } from "@patchpilot/api/customer";
 
+import { isDataDeployment } from "./update-status";
+
 export type ChannelRow = {
   channel: string;
   protected: boolean;
@@ -17,7 +19,7 @@ export function channelRows(app: App, deployments: Deployment[]): ChannelRow[] {
   const channels = [...app.channels].sort((a, b) => Number(b.name === "production") - Number(a.name === "production") || a.name.localeCompare(b.name));
   return channels.flatMap((c) =>
     app.platforms.map((p) => {
-      const here = deployments.filter((d) => d.channel === c.name && d.platform === p.platform);
+      const here = deployments.filter((d) => !isDataDeployment(d) && d.channel === c.name && d.platform === p.platform);
       return {
         channel: c.name,
         protected: c.protected,

@@ -33,7 +33,7 @@ export function ApprovalPanel({ orgId, appId, deployment: d, approvalRequest, pa
       ) : (
         <>
           <p className="max-w-prose text-sm leading-6">
-            Approving lets this update roll out on this channel up to the largest rollout below. You may be asked to sign in again first.
+            Approving lets this deployment roll out on this channel up to the largest rollout below. You may be asked to sign in again first.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={() => decide.mutate(true)} disabled={decide.isPending} className={buttonClass.primary}>

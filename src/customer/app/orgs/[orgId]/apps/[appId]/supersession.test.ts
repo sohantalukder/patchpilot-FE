@@ -1,5 +1,5 @@
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
-import { DeploymentState, Platform, type Deployment } from "@patchpilot/api/customer";
+import { DeploymentState, DeploymentTrack, Platform, type Deployment } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
 import { supersession } from "./supersession";
@@ -22,6 +22,12 @@ describe("supersession", () => {
   it("links a superseded deployment to its replacement, skipping rejected and other channels", () => {
     expect(supersession(all, old).supersededBy?.id).toBe("d4");
     expect(supersession(all, old).supersedes).toBeUndefined();
+  });
+
+  it("never chains a data deployment to an update on the same channel", () => {
+    const data = { ...dep("d5", 5, DeploymentState.ACTIVE), track: DeploymentTrack.DATA, schema: { name: "app-config", major: 1 } } as Deployment;
+    expect(supersession([...all, data], data).supersedes).toBeUndefined();
+    expect(supersession([...all, data], live).supersededBy).toBeUndefined();
   });
 
   it("gives a rejected deployment no chain", () => {

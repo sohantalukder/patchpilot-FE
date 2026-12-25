@@ -11,7 +11,7 @@ const time = (d: Deployment) => (d.createTime ? timestampDate(d.createTime).getT
  * Derived from the app's deployment list: the API has no explicit link.
  */
 export function supersession(all: Deployment[], d: Deployment): { supersedes?: Deployment; supersededBy?: Deployment } {
-  const line = all.filter((o) => o.id !== d.id && o.channel === d.channel && o.platform === d.platform && wentLive.has(o.state));
+  const line = all.filter((o) => o.id !== d.id && o.track === d.track && o.schema?.name === d.schema?.name && o.schema?.major === d.schema?.major && o.channel === d.channel && o.platform === d.platform && wentLive.has(o.state));
   const before = line.filter((o) => time(o) < time(d)).sort((a, b) => time(b) - time(a));
   const after = line.filter((o) => time(o) > time(d)).sort((a, b) => time(a) - time(b));
   return {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@patchpilot/ui/components/badge";
 import { EmptyState, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +15,8 @@ import { DataTable, Td, Th, Tr } from "./data-table";
 import { percentLabel } from "./deployment-rules";
 import { DeploymentStateBadge } from "./deployment-state";
 import { RolloutMeter } from "./rollout-meter";
-import { updateLabel } from "./update-status";
+import { schemaLabel } from "./data/schema-rules";
+import { deploymentLabel, isDataDeployment } from "./update-status";
 
 /** Deployments, newest first, with their rollout and state. */
 export function DeploymentList({ orgId, appId }: { orgId: string; appId: string }) {
@@ -31,7 +33,7 @@ export function DeploymentList({ orgId, appId }: { orgId: string; appId: string 
   } else if (deployments.data.length === 0) {
     body = (
       <EmptyState title="No deployments yet.">
-        Open a signed update on the Updates tab and choose Deploy, or use the CLI. Each rollout step is then signed with your deployment key.
+        Open a signed update on the Updates tab and choose Deploy, or deploy a signed data revision with the CLI. Each rollout step is then signed with your deployment key.
       </EmptyState>
     );
   } else {
@@ -54,8 +56,14 @@ export function DeploymentList({ orgId, appId }: { orgId: string; appId: string 
             <Tr key={d.id}>
               <Td>
                 <Link href={routes.deployment(orgId, appId, d.id)} className="font-medium underline-offset-4 hover:underline">
-                  {updateLabel(d.updateNumber)}
+                  {deploymentLabel(d)}
                 </Link>
+                {isDataDeployment(d) ? (
+                  <span className="ml-2 inline-flex items-center gap-1.5">
+                    <Badge variant="neutral">Data</Badge>
+                    <span className="font-mono text-[13px] text-muted-foreground">{schemaLabel(d.schema)}</span>
+                  </span>
+                ) : null}
               </Td>
               <Td>
                 <span className="font-mono text-[13px]">{d.channel}</span> <span className="text-muted-foreground">· {platformLabel(d.platform)}</span>

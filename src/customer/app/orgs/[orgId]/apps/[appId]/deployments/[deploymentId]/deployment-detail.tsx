@@ -2,6 +2,7 @@
 
 import { DeploymentState } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
+import { Badge } from "@patchpilot/ui/components/badge";
 import { DetailList, EmptyState, PageHeader, Section, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +17,8 @@ import { DataTable, Td, Th, Tr } from "../../data-table";
 import { percentLabel } from "../../deployment-rules";
 import { DeploymentStateBadge } from "../../deployment-state";
 import { CopyId } from "../../copy-id";
-import { updateLabel } from "../../update-status";
+import { schemaLabel } from "../../data/schema-rules";
+import { deploymentLabel, isDataDeployment } from "../../update-status";
 import { ApprovalPanel } from "./approval-panel";
 import { GuardrailPanel } from "./guardrail-panel";
 import { IncidentHold } from "./incident-hold";
@@ -60,9 +62,10 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
   const approvalExpires = formatTimestamp(d.approvalExpireTime);
   const pending = steps.find((s) => !s.published);
   const chain = all.data ? supersession(all.data, d) : {};
-  const link = (other: { id: string; updateNumber: number }) => (
+  const data = isDataDeployment(d);
+  const link = (other: typeof d) => (
     <Link href={routes.deployment(orgId, appId, other.id)} className="underline-offset-4 hover:underline">
-      {updateLabel(other.updateNumber)}
+      {deploymentLabel(other)}
     </Link>
   );
   const canRoll = d.state === DeploymentState.APPROVED || d.state === DeploymentState.ACTIVE || d.state === DeploymentState.PAUSED;
@@ -80,9 +83,10 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
         title={
           <span className="flex flex-wrap items-center gap-3">
             <span>
-              {d.channel} · {platformLabel(d.platform)} · {updateLabel(d.updateNumber)}
+              {d.channel} · {platformLabel(d.platform)} · {deploymentLabel(d)}
             </span>
             <DeploymentStateBadge state={d.state} />
+            {data ? <Badge variant="neutral">Data</Badge> : null}
           </span>
         }
         description="Prepare each rollout step here, then sign it with your deployment key in the CLI. Nothing reaches devices unsigned."
@@ -98,7 +102,7 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
             </div>
           </Section>
 
-          {canRoll ? (
+          {canRoll && !data ? (
             <Section id="guardrail" title="Guardrail" description="Pauses new offers when too many installations roll the update back. It never rolls back for you.">
               <GuardrailPanel orgId={orgId} appId={appId} deployment={d} />
             </Section>
@@ -147,14 +151,28 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
               { label: "Deployment ID", value: <CopyId id={d.id} what="deployment" /> },
               ...(app.data ? [{ label: "App", value: app.data.name }] : []),
               { label: "Channel", value: `${d.channel} · ${platformLabel(d.platform)}` },
-              {
-                label: "Update",
-                value: (
-                  <Link href={routes.update(orgId, appId, d.updateId)} className="underline-offset-4 hover:underline">
-                    {updateLabel(d.updateNumber)}
-                  </Link>
-                ),
-              },
+              ...(data
+                ? [
+                    {
+                      label: "Revision",
+                      value: (
+                        <Link href={`${routes.appData(orgId, appId)}?tab=revisions`} className="underline-offset-4 hover:underline">
+                          {deploymentLabel(d)}
+                        </Link>
+                      ),
+                    },
+                    { label: "Schema", value: <span className="font-mono text-[13px]">{schemaLabel(d.schema)}</span> },
+                  ]
+                : [
+                    {
+                      label: "Update",
+                      value: (
+                        <Link href={routes.update(orgId, appId, d.updateId)} className="underline-offset-4 hover:underline">
+                          {deploymentLabel(d)}
+                        </Link>
+                      ),
+                    },
+                  ]),
               { label: "Rollout", value: `${percentLabel(d.currentBasisPoints)} of ${percentLabel(d.maxBasisPoints)}` },
               { label: "Generation", value: d.latestGeneration === 0n ? "None published" : String(d.latestGeneration) },
               { label: "Approval", value: approval },

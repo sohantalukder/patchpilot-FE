@@ -74,6 +74,17 @@ describe("DeploymentDetail", () => {
     await vi.waitFor(() => expect(bodies.PauseDeployment?.[0]).toMatchObject({ deploymentId: id }));
   });
 
+  it("names a data deployment by revision and schema, links to the Data page and has no guardrail", async () => {
+    const data = { ...base, updateId: "", runtimeId: "", approvalRequired: false, track: "DEPLOYMENT_TRACK_DATA", revisionNumber: 3, schema: { name: "app-config", major: 1 } };
+    reply("GetDeployment", ok({ deployment: { ...data, state: "DEPLOYMENT_STATE_ACTIVE" } }));
+    render();
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toContain("production · Android · Revision #3");
+    expect(screen.getByText("Data")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Revision #3" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/data?tab=revisions");
+    expect(screen.getByText("app-config@1")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Guardrail" })).toBeNull();
+  });
+
   it("shows PatchPilot's hold and offers withdraw but not resume", async () => {
     const hold = { staffName: "Sia from PatchPilot", reason: "Crash reports spiking after this update", holdTime: "2026-12-25T11:00:00Z" };
     reply("GetDeployment", ok({ deployment: { ...base, state: "DEPLOYMENT_STATE_PAUSED", hold } }));
