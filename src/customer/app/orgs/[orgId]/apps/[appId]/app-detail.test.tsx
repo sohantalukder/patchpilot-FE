@@ -71,6 +71,13 @@ describe("AppDetail overview", () => {
       const toggle = await screen.findByRole("switch", { name: "Require approval for production" });
       expect(toggle.getAttribute("aria-checked")).toBe("true");
       fireEvent.click(toggle);
+      expect(await screen.findByRole("dialog", { name: "Turn off approval for production?" })).toBeTruthy();
+      expect(calls).not.toContain("SetChannelApproval");
+      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(calls).not.toContain("SetChannelApproval");
+      fireEvent.click(toggle);
+      fireEvent.click(await screen.findByRole("button", { name: "Turn off approval" }));
       await vi.waitFor(() => expect(calls).toContain("SetChannelApproval"));
       cleanup();
     }
