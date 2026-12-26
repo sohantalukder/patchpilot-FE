@@ -48,6 +48,14 @@
   --brand-text: #c2410c;
   --brand-soft: #fff1ea;
 
+  /* Chart series, in fixed order (validated: dataviz palette, light surface #ffffff). Muted is the comparison line and "Other". */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-muted: #a1a1aa;
+
   --sidebar: #fafafa;
   --sidebar-foreground: #3f3f46;
   --sidebar-muted: #71717a;
@@ -98,6 +106,14 @@
     --brand-text: #ff9a66;
     --brand-soft: #2b1409;
 
+    /* Same hues stepped for the dark surface #111113 (validated). */
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-4: #c98500;
+    --chart-5: #d55181;
+    --chart-muted: #71717a;
+
     --sidebar: #0c0c0e;
     --sidebar-foreground: #d4d4d8;
     --sidebar-muted: #8b8b94;
@@ -146,6 +162,12 @@
   --color-neutral: var(--neutral);
   --color-neutral-soft: var(--neutral-soft);
   --color-staff: var(--staff);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-muted: var(--chart-muted);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-text: var(--brand-text);
