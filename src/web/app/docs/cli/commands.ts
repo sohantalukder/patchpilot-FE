@@ -166,6 +166,29 @@ export const commands: Command[] = [
     ],
   },
   {
+    id: "store",
+    usage:
+      "patchpilot store upload --platform android --file app.aab --track <internal|alpha|beta|custom> [--status completed|draft] [--version 1.2.0] [--notes notes.txt]\npatchpilot store upload --platform ios --file app.ipa --version 1.2.0 --build 45 [--testflight-group <name>]\npatchpilot store promote --platform android --to production --version-code <n> [--rollout <percent>] [--priority 0-5] [--notes notes.txt]\npatchpilot store submit --platform ios --version 1.2.0 --build 45 [--phased]\npatchpilot store rollout --platform android [--track production] (--percent <n> | --pause | --resume | --complete)\npatchpilot store rollout --platform ios --version 1.2.0 (--pause | --resume | --complete)\npatchpilot store status [--platform android|ios]",
+    about:
+      "Store builds on Google Play and App Store Connect, with your own store key. The .aab or .ipa and the key go straight to Google or Apple; PatchPilot only records what changed. Uploads go to Play testing tracks or TestFlight; production goes through promote or submit. A production step asks PatchPilot first: when it needs a second member's approval, the command prints the request ID, its digest and expiry and exits with code 3. After someone approves it in the console, run the same command with --request <id>. The token needs store:read, and store:write to report changes. Saving a key in PatchPilot happens in the console, so store connect and store disconnect only say where. Each takes --dir.",
+    flags: [
+      { name: "--platform <android|ios>", about: "Required. The store: android is Google Play, ios is App Store Connect." },
+      { name: "--key <file>", about: "The Play service account JSON or the App Store Connect .p8. Defaults to PATCHPILOT_PLAY_KEY_FILE or PATCHPILOT_ASC_KEY_FILE. Read only to call the store; never saved, printed or sent to PatchPilot." },
+      { name: "--key-id <id>, --issuer-id <id>", about: "iOS: the App Store Connect key ID and issuer ID. Default to PATCHPILOT_ASC_KEY_ID and PATCHPILOT_ASC_ISSUER_ID." },
+      { name: "--file <file>", about: "upload, required: the .aab or .ipa." },
+      { name: "--track <track>", about: "upload, Android, required: a testing track. rollout: the track, production by default." },
+      { name: "--version <name>, --build <n>", about: "iOS upload and submit, required: the version and build number. Android upload: the version name to record." },
+      { name: "--testflight-group <name>", about: "iOS upload: add the processed build to this TestFlight group." },
+      { name: "--to <track>, --version-code <n>", about: "promote, required: the target track and the version code to put on it." },
+      { name: "--rollout <percent>", about: "promote: the share of users, above 0 up to 100 (the default, everyone)." },
+      { name: "--priority <0-5>", about: "promote: Play's in-app update priority. Play only takes it while the release is new." },
+      { name: "--phased", about: "submit: start Apple's 7-day phased release once the version is approved." },
+      { name: "--percent <n> | --pause | --resume | --complete", about: "rollout: the new share (Android; 100 completes), or pause, resume or complete the rollout or phased release." },
+      { name: "--request <id>", about: "promote, submit, rollout: run a production request a second member approved." },
+      { name: "--dir <path>", about: "The project root, where patchpilot.json is. Defaults to the current folder." },
+    ],
+  },
+  {
     id: "version",
     usage: "patchpilot version",
     about: "Prints the CLI version, the fingerprint schema and the supported React Native line.",
