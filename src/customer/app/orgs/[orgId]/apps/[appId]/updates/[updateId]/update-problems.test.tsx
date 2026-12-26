@@ -9,7 +9,9 @@ vi.mock("../../../../../../api", async () => ({ api: (await import("../../../../
 beforeEach(resetApi);
 afterEach(cleanup);
 
-const device = (id: string, problem: string, tries = 0) => ({
+const device = (id: string, problem: string, tries = 0, osVersion = "", sdkVersion = "") => ({
+  osVersion,
+  sdkVersion,
   installationId: id,
   platform: "PLATFORM_ANDROID",
   runtimeId: "r1",
@@ -24,7 +26,7 @@ const runtimes = [{ id: "r1", platform: "PLATFORM_ANDROID", frameworkVersion: "0
 function show(role = "ROLE_OWNER") {
   reply("ListOrganizations", ok({ organizations: [{ id: "o1", name: "Acme", myRole: role }] }));
   reply("GetUpdateProblems", ok({ counts: [{ problem: "download.network", installations: 3 }, { problem: "rollback.unhealthy", installations: 1 }], windowDays: 30 }));
-  reply("ListProblemDevices", ok({ devices: [device("a91f00000000000000c2e7", "download.network", 3), device("install-bbbb", "rollback.unhealthy")], runtimes }));
+  reply("ListProblemDevices", ok({ devices: [device("a91f00000000000000c2e7", "download.network", 3, "14", "0.2.0"), device("install-bbbb", "rollback.unhealthy")], runtimes }));
   renderWithClient(<UpdateProblems orgId="o1" appId="a1" updateId="u1" />);
 }
 
@@ -36,6 +38,8 @@ describe("UpdateProblems", () => {
     expect(screen.getByRole("button", { name: /Download failed/ }).textContent).toContain("3");
     expect(await screen.findByText("a91f…c2e7")).toBeTruthy();
     expect(screen.getByText("3 failed downloads")).toBeTruthy();
+    expect(screen.getByText("Android 14 · production")).toBeTruthy();
+    expect(screen.getByText("SDK 0.2.0")).toBeTruthy();
     expect(screen.getAllByText("4.2.0 · RN 0.79.2").length).toBe(2);
     fireEvent.click(screen.getByRole("button", { name: /Rolled back/ }));
     expect(screen.queryByText(/device was offline/)).toBeNull();

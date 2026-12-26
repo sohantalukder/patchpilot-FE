@@ -22,9 +22,9 @@ describe("problem rules", () => {
   });
 
   it("writes CSV with full IDs and defuses spreadsheet formulas", () => {
-    const d = [{ installationId: "install-cccc", platform: Platform.ANDROID, runtimeId: "r1", channel: "=cmd", problem: "download.network", tries: 2, firstSeen: { seconds: 0n }, lastSeen: { seconds: 60n } }] as unknown as ProblemDevice[];
+    const d = [{ installationId: "install-cccc", platform: Platform.ANDROID, runtimeId: "r1", channel: "=cmd", problem: "download.network", tries: 2, osVersion: "14", sdkVersion: "0.2.0", firstSeen: { seconds: 0n }, lastSeen: { seconds: 60n } }] as unknown as ProblemDevice[];
     const csv = problemsCsv(d, []);
-    expect(csv.split("\n")[1]).toBe("install-cccc,Android,Unknown build,'=cmd,No network,2,1970-01-01T00:00:00.000Z,1970-01-01T00:01:00.000Z");
+    expect(csv.split("\n")[1]).toBe("install-cccc,Android,14,0.2.0,Unknown build,'=cmd,No network,2,1970-01-01T00:00:00.000Z,1970-01-01T00:01:00.000Z");
   });
 
   it("tells a device's events in words", () => {

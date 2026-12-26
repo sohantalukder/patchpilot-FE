@@ -15,7 +15,7 @@ import { formatDateTime } from "../../../../../../dates";
 import { getUpdateProblems, listProblemDevices, orgKeys } from "../../../../queries";
 import { usePagedList } from "../../../../use-paged-list";
 import { DeviceTimeline } from "./device-timeline";
-import { families, familyTotals, platformName, problemLabel, problems, problemsCsv, runtimeLabel, shortId } from "./problem-rules";
+import { deviceLabel, families, familyTotals, problemLabel, problems, problemsCsv, runtimeLabel, shortId } from "./problem-rules";
 
 /** Most rows one CSV export pages through. shortcut: a browser-built file, move to a server export if fleets outgrow it. */
 const CSV_MAX = 5000;
@@ -169,10 +169,13 @@ export function UpdateProblems({ orgId, appId, updateId }: { orgId: string; appI
                           {shortId(d.installationId)}
                         </button>
                         <span className="block text-xs text-muted-foreground">
-                          {platformName(d.platform)} · {d.channel}
+                          {deviceLabel(d.platform, d.osVersion)} · {d.channel}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 text-muted-foreground">{build}</td>
+                      <td className="px-4 py-2.5 text-muted-foreground">
+                        {build}
+                        {d.sdkVersion ? <span className="block text-xs">SDK {d.sdkVersion}</span> : null}
+                      </td>
                       <td className="px-4 py-2.5">
                         {problemLabel(d.problem)}
                         {d.tries > 1 ? <span className="block text-xs text-muted-foreground">{d.tries} failed downloads</span> : null}

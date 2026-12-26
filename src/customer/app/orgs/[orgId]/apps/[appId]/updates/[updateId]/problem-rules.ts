@@ -55,6 +55,9 @@ export function runtimeLabel(runtimes: RuntimeInfo[], id: string): string {
 
 export const platformName = (p: Platform) => (p === Platform.IOS ? "iOS" : "Android");
 
+/** Platform with its OS version when the SDK reported one: "Android 14", "iOS 18.2". */
+export const deviceLabel = (p: Platform, osVersion: string) => (osVersion ? `${platformName(p)} ${osVersion}` : platformName(p));
+
 /** One CSV field, quoted when it needs to be; a leading =, +, - or @ is defused so a spreadsheet never runs it. */
 function field(v: string): string {
   const safe = /^[=+\-@]/.test(v) ? `'${v}` : v;
@@ -64,9 +67,9 @@ function field(v: string): string {
 /** The affected installations as CSV, full IDs included, for a spreadsheet or support. */
 export function problemsCsv(devices: ProblemDevice[], runtimes: RuntimeInfo[]): string {
   const iso = (t?: { seconds: bigint }) => (t ? new Date(Number(t.seconds) * 1000).toISOString() : "");
-  const rows = [["installation_id", "platform", "build", "channel", "problem", "failed_downloads", "first_seen", "last_seen"]];
+  const rows = [["installation_id", "platform", "os_version", "sdk_version", "build", "channel", "problem", "failed_downloads", "first_seen", "last_seen"]];
   for (const d of devices) {
-    rows.push([d.installationId, platformName(d.platform), runtimeLabel(runtimes, d.runtimeId), d.channel, problemLabel(d.problem), String(d.tries), iso(d.firstSeen), iso(d.lastSeen)]);
+    rows.push([d.installationId, platformName(d.platform), d.osVersion, d.sdkVersion, runtimeLabel(runtimes, d.runtimeId), d.channel, problemLabel(d.problem), String(d.tries), iso(d.firstSeen), iso(d.lastSeen)]);
   }
   return rows.map((r) => r.map(field).join(",")).join("\n") + "\n";
 }

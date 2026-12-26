@@ -10,7 +10,7 @@ import { actionErrorMessage } from "../../../../../../action-error";
 import { formatDateTime } from "../../../../../../dates";
 import { deleteInstallationData, getInstallationTimeline, orgKeys } from "../../../../queries";
 import { CopyId } from "../../copy-id";
-import { eventLabel, platformName, runtimeLabel } from "./problem-rules";
+import { deviceLabel, eventLabel, runtimeLabel } from "./problem-rules";
 
 /**
  * One installation's history in a dialog: every event in the plan's window (at most 90 days), newest first, with its
@@ -74,7 +74,8 @@ export function DeviceTimeline({ orgId, appId, updateId, installationId, canDele
                         <span className="min-w-0 flex-1">
                           <span className={bad ? "font-medium" : undefined}>{eventLabel(e)}</span>
                           <span className="block text-xs text-muted-foreground">
-                            {platformName(e.platform)} · {runtimeLabel(q.data.runtimes, e.runtimeId)} · {e.channel}
+                            {deviceLabel(e.platform, e.osVersion)} · {runtimeLabel(q.data.runtimes, e.runtimeId)} · {e.channel}
+                            {e.sdkVersion ? ` · SDK ${e.sdkVersion}` : ""}
                           </span>
                         </span>
                         {at ? (
