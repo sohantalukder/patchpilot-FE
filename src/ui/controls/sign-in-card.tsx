@@ -27,10 +27,12 @@ type Props = {
   badge?: ReactNode;
   /** Under the card, e.g. the live API status. */
   below?: ReactNode;
+  /** A second way in under the button, e.g. creating an account. */
+  secondary?: { href: string; label: string; lead: string };
 };
 
 /** Shown when the API reports no valid session: logo, one line, one sign-in action. */
-export function SignInCard({ href, title = "Sign in to PatchPilot", children, badge, below }: Props) {
+export function SignInCard({ href, title = "Sign in to PatchPilot", children, badge, below, secondary }: Props) {
   return (
     <AuthScreen>
       <section aria-labelledby="sign-in-heading" className="rounded-xl border bg-card p-6 shadow-sm sm:p-8">
@@ -44,6 +46,14 @@ export function SignInCard({ href, title = "Sign in to PatchPilot", children, ba
           Sign in
           <ArrowRight aria-hidden />
         </a>
+        {secondary ? (
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            {secondary.lead}{" "}
+            <a href={secondary.href} className="font-medium text-foreground underline underline-offset-4 hover:text-brand">
+              {secondary.label}
+            </a>
+          </p>
+        ) : null}
       </section>
       {below ? <div className="mt-4 rounded-xl border bg-card/80 px-4 py-3 shadow-xs backdrop-blur-sm">{below}</div> : null}
     </AuthScreen>

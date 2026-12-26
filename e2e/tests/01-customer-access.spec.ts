@@ -64,7 +64,7 @@ test("any member reads the app's signing keys, without key material or a way to 
 test("an owner exports the organization once, and a second export within 5 minutes is refused", async ({ browser }) => {
   const f = fixtures();
   // Exports need a sign-in within 10 minutes.
-  const { page: owner } = await freshCustomer(browser, customers.owner, `/orgs/${f.gate.id}/settings`);
+  const { page: owner } = await freshCustomer(browser, customers.owner, `/orgs/${f.gate.id}/settings/export`);
   const [download] = await Promise.all([owner.waitForEvent("download"), owner.getByRole("button", { name: "Download export" }).click()]);
   expect(download.suggestedFilename()).toMatch(/^patchpilot-export-.*\.zip$/);
   const zip = await download.createReadStream().then(async (s) => Buffer.concat(await s.toArray()));

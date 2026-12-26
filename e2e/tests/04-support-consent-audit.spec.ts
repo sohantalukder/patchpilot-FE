@@ -85,7 +85,7 @@ test.describe.serial("support, consent and audit", () => {
 
   test("the owner revokes, and support loses the organization on reload", async () => {
     const owner = await as(support.context().browser()!, "owner");
-    await owner.goto(`${org}/settings`);
+    await owner.goto(`${org}/settings/support-access`);
     const access = owner.locator("#support-access");
     await access.getByRole("button", { name: "Revoke" }).click();
     await access.getByRole("button", { name: "End access now" }).click();
@@ -101,7 +101,7 @@ test.describe.serial("support, consent and audit", () => {
     await security.goto(`${urls.staff}/incidents`);
     await security.getByLabel("Organization ID").fill(f.gate.id);
     await security.getByLabel("Deployment ID").fill(f.deploymentId);
-    await security.getByLabel("Reason").fill(holdReason);
+    await security.getByLabel("Reason", { exact: true }).fill(holdReason);
     await security.getByRole("button", { name: "Hold deployment" }).click();
     await security.getByRole("button", { name: "Hold it paused now" }).click();
     await expect(security.getByText("Held. It's paused for new installations and listed below.")).toBeVisible();

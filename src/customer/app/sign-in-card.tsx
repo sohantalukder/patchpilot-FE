@@ -17,10 +17,15 @@ export function accountChangeHref(returnTo: string, account: "profile" | "email"
   return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}&account=${account}`;
 }
 
+/** Opens the sign-in provider's registration form (OIDC prompt=create); the new account then signs in. */
+export function signUpHref(returnTo: string) {
+  return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}&signup=true`;
+}
+
 /** Shown when the API reports no valid customer session; the live API status sits under the card. */
 export function SignInCard({ returnTo }: { returnTo: string }) {
   return (
-    <Card href={signInHref(returnTo)} below={<StatusPanel />}>
+    <Card href={signInHref(returnTo)} below={<StatusPanel />} secondary={{ lead: "New to PatchPilot?", label: "Create an account", href: signUpHref(returnTo) }}>
       Manage your organizations, apps and releases.
     </Card>
   );

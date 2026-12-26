@@ -7,8 +7,8 @@ import { fixtures } from "../lib/fixtures";
 test("an owner adds a webhook: a private address is refused, a public one shows its secret once", async ({ browser }) => {
   const f = fixtures();
   const owner = await as(browser, "owner");
-  await owner.goto(`${urls.customer}/orgs/${f.gate.id}/settings`);
-  const hooks = owner.locator("#webhooks");
+  await owner.goto(`${urls.customer}/orgs/${f.gate.id}/settings/webhooks`);
+  const hooks = owner.locator("main");
   const url = hooks.getByLabel("Endpoint URL");
 
   await url.fill("https://10.0.0.8/patchpilot");

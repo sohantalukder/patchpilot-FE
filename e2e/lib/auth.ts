@@ -31,10 +31,34 @@ async function fillKeycloak(page: Page, who: Person) {
 
 /** Signs a customer in through the console's OIDC flow and waits for the console to know them. */
 export async function signInCustomer(page: Page, who: Person, returnTo = "/") {
+  const since = Date.now() - 2000;
   await startLogin(page, urls.customer, returnTo);
   await fillKeycloak(page, who);
   await backAt(page, urls.customer, who);
+  if (new URL(page.url()).pathname === "/sign-in/verify") await enterEmailCode(page, who, since);
   await expectSignedIn(page, urls.customer, "customer.v1.Session/GetMe");
+}
+
+/** Mailpit, the local mail catcher (patchpilot-BE infra/docker/compose.yaml). */
+const mailpit = process.env.E2E_MAILPIT_URL ?? "http://127.0.0.1:58025";
+
+/** The newest sign-in code mailed to `who` since `since` (ms). */
+export async function emailCode(page: Page, who: Person, since: number): Promise<string> {
+  for (let i = 0; i < 40; i++) {
+    const res = await page.request.get(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${who.email} subject:"sign-in code"`)}`);
+    const list = (await res.json()) as { messages: { Subject: string; Created: string }[] };
+    const m = list.messages.find((x) => Date.parse(x.Created) >= since);
+    const code = m?.Subject.match(/\d{6}/)?.[0];
+    if (code) return code;
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`no sign-in code mailed to ${who.email}`);
+}
+
+/** Finishes a sign-in on the code page with the code from the email. */
+async function enterEmailCode(page: Page, who: Person, since: number) {
+  await page.getByLabel("Sign-in code").fill(await emailCode(page, who, since));
+  await page.waitForURL((u) => u.origin === urls.customer && u.pathname !== "/sign-in/verify");
 }
 
 /** Signs staff in with password and one-time code. Codes are single use, so it never submits one about to roll over. */

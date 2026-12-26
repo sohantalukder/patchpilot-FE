@@ -58,11 +58,15 @@ async function signedIn(browser: Browser, name: string, who: Person, side: keyof
 /** Makes each e2e staff person hold exactly their roles; the staff API audits every grant and revoke. */
 async function grantStaffRoles(browser: Browser) {
   const admin = await signedIn(browser, "staff-admin", staffAdmin, "staff");
-  const { staff: members } = await rpcData(admin, "admin.v1.Staff/ListStaff", {});
   const changes: [string, string, string][] = [];
   for (const [key, want] of Object.entries(staffRoles)) {
     const who = staff[key as keyof typeof staff];
-    const m = members.find((s: { email: string }) => s.email === who.email);
+    // A re-imported local IdP gives the same person a new subject, so several identities can share the email:
+    // the one that signed in last is the one this run uses.
+    const { staff: found } = await rpcData(admin, "admin.v1.Staff/ListStaff", { search: who.email, pageSize: 200 });
+    const m = (found as { email: string; lastLoginTime?: string; identityId: string; roles?: string[] }[])
+      .filter((s) => s.email === who.email)
+      .sort((a, b) => Date.parse(b.lastLoginTime ?? "0") - Date.parse(a.lastLoginTime ?? "0"))[0];
     if (!m) throw new Error(`${who.email} is not a staff identity after sign-in`);
     const have: string[] = m.roles ?? [];
     for (const role of want.filter((r) => !have.includes(r))) changes.push(["admin.v1.Staff/GrantStaffRole", m.identityId, role]);
