@@ -27,6 +27,9 @@ describe("securityHeaders", () => {
     expect(prod).toContain("script-src 'self' 'unsafe-inline' https://cdn.paddle.com");
     expect(prod).toContain("frame-src 'self' https://buy.paddle.com");
     expect(prod).not.toContain("unsafe-eval");
+    expect(prod).toContain("default-src 'self'");
+    expect(prod).toContain("connect-src 'self' https://*.paddle.com");
+    expect(header(securityHeaders({ indexable: true, production: true }), "Content-Security-Policy")).toContain("connect-src 'self';");
   });
 
   it("sends HSTS for subdomains too and a referrer policy", () => {

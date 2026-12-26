@@ -46,7 +46,20 @@ export function securityHeaders({ indexable, production, paymentOrigins = [], sc
   const csp = ["frame-ancestors 'none'", "base-uri 'none'", "form-action 'self'", "object-src 'none'"];
   // Production only: the dev server needs eval for fast refresh.
   // shortcut: 'unsafe-inline' stays because Next's inline bootstrap scripts need a per-request nonce (proxy.ts, dynamic rendering); this still blocks eval and scripts from any other origin.
-  if (production) csp.push(["script-src 'self' 'unsafe-inline'", ...scriptOrigins].join(" "), ["frame-src 'self'", ...paymentOrigins].join(" "));
+  if (production) {
+    // Everything else from the app's own origin. Styles stay inline-capable (Next and Radix set style attributes);
+    // images allow data: and blob: (QR codes, generated downloads). A payment provider's library may call its own API.
+    const providerApis = scriptOrigins.length ? ["https://*.paddle.com"] : [];
+    csp.push(
+      "default-src 'self'",
+      ["script-src 'self' 'unsafe-inline'", ...scriptOrigins].join(" "),
+      ["connect-src 'self'", ...providerApis].join(" "),
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self' data:",
+      ["frame-src 'self'", ...paymentOrigins].join(" "),
+    );
+  }
   const headers = [
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
