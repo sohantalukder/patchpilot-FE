@@ -25,6 +25,8 @@ export const orgKeys = {
   usage: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "usage", days] as const,
   insights: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "insights", days] as const,
   updateHealth: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId, "health"] as const,
+  updateProblems: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId, "problems"] as const,
+  installation: (orgId: string, appId: string, installationId: string) => ["org", orgId, "app", appId, "installation", installationId] as const,
   billing: (orgId: string) => ["org", orgId, "billing"] as const,
   usageSummary: (orgId: string) => ["org", orgId, "usage-summary"] as const,
   plans: (orgId: string) => ["org", orgId, "plans"] as const,
@@ -100,6 +102,22 @@ export async function getAppUsage(orgId: string, appId: string, days: number) {
 
 export async function getAppInsights(orgId: string, appId: string, days: number) {
   return api.analytics.getAppInsights({ organizationId: orgId, appId, days });
+}
+
+export async function getUpdateProblems(orgId: string, appId: string, updateId: string) {
+  return api.analytics.getUpdateProblems({ organizationId: orgId, appId, updateId });
+}
+
+export async function listProblemDevices(orgId: string, appId: string, updateId: string, problem: string, prefix: string, pageSize: number, pageToken: string) {
+  return api.analytics.listProblemDevices({ organizationId: orgId, appId, updateId, problem, installationPrefix: prefix, pageSize, pageToken });
+}
+
+export async function getInstallationTimeline(orgId: string, appId: string, installationId: string) {
+  return api.analytics.getInstallationTimeline({ organizationId: orgId, appId, installationId });
+}
+
+export async function deleteInstallationData(orgId: string, appId: string, installationId: string) {
+  return api.analytics.deleteInstallationData({ organizationId: orgId, appId, installationId });
 }
 
 export async function getUpdateHealth(orgId: string, appId: string, updateId: string) {

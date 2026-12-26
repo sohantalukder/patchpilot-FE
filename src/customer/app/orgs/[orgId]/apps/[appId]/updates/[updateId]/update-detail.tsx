@@ -19,6 +19,7 @@ import { DataTable, Td, Th, Tr } from "../../data-table";
 import { shortId, updateLabel, UpdateStatusBadge } from "../../update-status";
 import { DeployForm } from "./deploy-form";
 import { UpdateHealth } from "./update-health";
+import { UpdateProblems } from "./update-problems";
 
 /** One update: title and status, then its content, signature and deployment beside a details card. */
 export function UpdateDetail({ orgId, appId, updateId }: { orgId: string; appId: string; updateId: string }) {
@@ -76,6 +77,7 @@ export function UpdateDetail({ orgId, appId, updateId }: { orgId: string; appId:
             </Section>
           ) : null}
           {signed ? <UpdateHealth orgId={orgId} appId={appId} updateId={u.id} /> : null}
+          {signed ? <UpdateProblems orgId={orgId} appId={appId} updateId={u.id} /> : null}
           <Section id="content" title="Content" description="Every file in the update and whether the API verified it against the manifest.">
           <dl className="mb-3 flex flex-wrap gap-x-2 text-sm">
             <dt className="text-muted-foreground">Manifest SHA-256:</dt>
