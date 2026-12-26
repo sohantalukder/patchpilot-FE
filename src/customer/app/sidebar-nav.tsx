@@ -24,6 +24,7 @@ import { useState, type ComponentType } from "react";
 
 import { ApprovalsInbox } from "./approvals-inbox";
 import { CommandPalette } from "./command-palette";
+import { hasCodeUpdates } from "./framework";
 import { contextTabs } from "./navigation";
 import { listOrganizations, organizationsKey } from "./organization-list-query";
 import { liveChannels } from "./orgs/[orgId]/overview-rules";
@@ -158,7 +159,7 @@ function AppBranch({ orgId, app, open, pathname, live }: { orgId: string; app: A
     if (open) setExpanded(true);
   }
   const shown = expanded;
-  const pages = contextTabs(orgId, app.id, pathname, undefined);
+  const pages = contextTabs(orgId, app.id, pathname, undefined, hasCodeUpdates(app));
   return (
     <SidebarMenuItem>
       <SidebarMenuButton onClick={() => setExpanded((e) => !e)} aria-expanded={shown} className="h-8">

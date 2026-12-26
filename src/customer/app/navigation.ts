@@ -1,5 +1,6 @@
 import { Role, type App, type Organization } from "@patchpilot/api/customer";
 
+import { hasCodeUpdates } from "./framework";
 import { canManage, canReadBilling } from "./permissions";
 import { routes } from "./routes";
 
@@ -7,21 +8,23 @@ export type Tab = { href: string; label: string; active: boolean };
 
 /**
  * The tabs under the top bar for where you are: an app's pages inside an app, the organization's pages inside an
- * organization (each only for roles that can use it), none on the organizations list.
+ * organization (each only for roles that can use it), none on the organizations list. Updates, Releases and Runtimes
+ * are React Native only, so `codeUpdates` false leaves them out.
  */
-export function contextTabs(orgId: string | undefined, appId: string | undefined, pathname: string, role: Role | undefined): Tab[] {
+export function contextTabs(orgId: string | undefined, appId: string | undefined, pathname: string, role: Role | undefined, codeUpdates = true): Tab[] {
   if (!orgId) return [];
   const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   if (appId) {
     const base = routes.app(orgId, appId);
+    const page = (href: string, label: string, show = true): Tab[] => (show ? [{ href, label, active: under(href) }] : []);
     return [
       { href: base, label: "Overview", active: pathname === base },
-      { href: routes.appDeployments(orgId, appId), label: "Deployments", active: under(routes.appDeployments(orgId, appId)) },
-      { href: routes.appUpdates(orgId, appId), label: "Updates", active: under(routes.appUpdates(orgId, appId)) },
-      { href: routes.appData(orgId, appId), label: "Data", active: under(routes.appData(orgId, appId)) },
-      { href: routes.appReleases(orgId, appId), label: "Releases", active: under(routes.appReleases(orgId, appId)) },
-      { href: routes.appRuntimes(orgId, appId), label: "Runtimes", active: under(routes.appRuntimes(orgId, appId)) },
-      { href: routes.appKeys(orgId, appId), label: "Signing keys", active: under(routes.appKeys(orgId, appId)) },
+      ...page(routes.appDeployments(orgId, appId), "Deployments"),
+      ...page(routes.appUpdates(orgId, appId), "Updates", codeUpdates),
+      ...page(routes.appData(orgId, appId), "Data"),
+      ...page(routes.appReleases(orgId, appId), "Releases", codeUpdates),
+      ...page(routes.appRuntimes(orgId, appId), "Runtimes", codeUpdates),
+      ...page(routes.appKeys(orgId, appId), "Signing keys"),
     ];
   }
   const tab = (href: string, label: string, show = true): Tab[] => (show ? [{ href, label, active: pathname === href }] : []);
@@ -51,8 +54,12 @@ export function destinations(orgs: Organization[], current: Organization | undef
   for (const a of apps) {
     out.push({ href: routes.app(current.id, a.id), label: a.name, group: "Apps" });
     out.push({ href: routes.appDeployments(current.id, a.id), label: `${a.name} · Deployments`, group: "Apps" });
-    out.push({ href: routes.appUpdates(current.id, a.id), label: `${a.name} · Updates`, group: "Apps" });
-    out.push({ href: routes.appReleases(current.id, a.id), label: `${a.name} · Releases`, group: "Apps" });
+    if (hasCodeUpdates(a)) {
+      out.push({ href: routes.appUpdates(current.id, a.id), label: `${a.name} · Updates`, group: "Apps" });
+      out.push({ href: routes.appReleases(current.id, a.id), label: `${a.name} · Releases`, group: "Apps" });
+    } else {
+      out.push({ href: routes.appData(current.id, a.id), label: `${a.name} · Data`, group: "Apps" });
+    }
   }
   for (const t of contextTabs(current.id, undefined, "", current.myRole).slice(1)) {
     out.push({ href: t.href, label: `${current.name} · ${t.label}`, group: "Pages" });

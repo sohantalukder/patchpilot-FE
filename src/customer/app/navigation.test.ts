@@ -1,4 +1,4 @@
-import { Role, type App, type Organization } from "@patchpilot/api/customer";
+import { Framework, Role, type App, type Organization } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
 import { canApprove, contextTabs, destinations, matching } from "./navigation";
@@ -22,6 +22,13 @@ describe("navigation", () => {
     expect(tabs.find((t) => t.label === "Overview")?.active).toBe(false);
     expect(tabs.map((t) => t.label)).toEqual(["Overview", "Deployments", "Updates", "Data", "Releases", "Runtimes", "Signing keys"]);
     expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1/data", Role.VIEWER).find((t) => t.active)?.href).toBe("/orgs/o1/apps/a1/data");
+  });
+
+  it("leaves code pages out for apps that aren't React Native", () => {
+    expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.OWNER, false).map((t) => t.label)).toEqual(["Overview", "Deployments", "Data", "Signing keys"]);
+    const flutter = { id: "a2", name: "Shop", framework: Framework.FLUTTER } as App;
+    const labels = destinations([org], org, [flutter]).filter((d) => d.group === "Apps").map((d) => d.label);
+    expect(labels).toEqual(["Shop", "Shop · Deployments", "Shop · Data"]);
   });
 
   it("knows who approves", () => {

@@ -46,6 +46,14 @@ describe("customer sidebar", () => {
     expect(field.getAttribute("aria-expanded")).toBe("false"); // the open app folds too
   });
 
+  it("leaves Updates, Releases and Runtimes out of an app that isn't React Native", async () => {
+    reply("ListApps", ok({ apps: [{ id: "a2", name: "Shop", slug: "shop", framework: "FRAMEWORK_FLUTTER" }] }));
+    show({ orgId: "o1", appId: "a2" }, "/orgs/o1/apps/a2", <SidebarNav />);
+    expect((await screen.findByRole("button", { name: /Shop/ })).getAttribute("aria-expanded")).toBe("true");
+    for (const name of ["Overview", "Deployments", "Data", "Signing keys"]) expect(screen.getByRole("link", { name })).toBeTruthy();
+    for (const name of ["Updates", "Releases", "Runtimes"]) expect(screen.queryByRole("link", { name })).toBeNull();
+  });
+
   it("lights the live dot for code updates only, not for a live data deployment", async () => {
     const live = (id: string, track: string) => ({ id, channel: "production", platform: "PLATFORM_ANDROID", state: "DEPLOYMENT_STATE_ACTIVE", track, currentBasisPoints: 10000 });
     reply(
