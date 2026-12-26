@@ -10,6 +10,7 @@ import Link from "next/link";
 import { actionErrorMessage } from "../../../../action-error";
 import { api } from "../../../../api";
 import { routes } from "../../../../routes";
+import { hasCodeUpdates } from "../../../../framework";
 import { platformLabel } from "../../app-rules";
 import { getUpdateHealth, orgKeys } from "../../queries";
 import { ApprovalSwitch } from "./approval-switch";
@@ -27,7 +28,7 @@ export function ChannelList({ orgId, app, deployments, isOwner }: { orgId: strin
         const channel = app.channels.find((c) => c.name === r.channel);
         const first = rows.findIndex((x) => x.channel === r.channel) === i;
         return (
-          <ChannelLine key={`${r.channel}-${r.platform}`} orgId={orgId} appId={app.id} row={r}
+          <ChannelLine key={`${r.channel}-${r.platform}`} orgId={orgId} appId={app.id} row={r} code={hasCodeUpdates(app)}
             control={isOwner && first && channel ? <ApprovalSwitch orgId={orgId} appId={app.id} channel={channel} /> : null} />
         );
       })}
@@ -35,7 +36,7 @@ export function ChannelList({ orgId, app, deployments, isOwner }: { orgId: strin
   );
 }
 
-function ChannelLine({ orgId, appId, row: r, control }: { orgId: string; appId: string; row: ChannelRow; control: React.ReactNode }) {
+function ChannelLine({ orgId, appId, row: r, code, control }: { orgId: string; appId: string; row: ChannelRow; code: boolean; control: React.ReactNode }) {
   const client = useQueryClient();
   const d = r.live;
   const health = useQuery({
@@ -81,11 +82,18 @@ function ChannelLine({ orgId, appId, row: r, control }: { orgId: string; appId: 
               <div className={`h-full rounded-full ${paused ? "bg-warning" : "bg-brand"}`} style={{ width: `${d.currentBasisPoints / 100}%` }} />
             </div>
           </>
-        ) : (
+        ) : code ? (
           <p className="text-sm text-muted-foreground">
             Store build only.{" "}
             <Link href={routes.appUpdates(orgId, appId)} className="font-medium text-foreground underline-offset-4 hover:underline">
               Deploy an update
+            </Link>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Config, flags and resources ship from{" "}
+            <Link href={routes.appData(orgId, appId)} className="font-medium text-foreground underline-offset-4 hover:underline">
+              Data
             </Link>
           </p>
         )}

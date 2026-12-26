@@ -10,7 +10,9 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { hasCodeUpdates } from "../../../../framework";
 import { listOrganizations, organizationsKey } from "../../../../organization-list-query";
+import { canManage } from "../../../../permissions";
 import { routes } from "../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../session";
 import { platformLabel } from "../../app-rules";
@@ -18,13 +20,15 @@ import { getApp, listDeployments, orgKeys } from "../../queries";
 import { ActivityList } from "./activity-list";
 import { ChannelList } from "./channel-list";
 import { FleetStrip } from "./fleet-strip";
+import { FrameworkSetting } from "./framework-setting";
 import { ReleasesTable } from "./releases-table";
 
 const viewAll = "inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground";
 
 /**
  * The app's overview, channel first: what each channel serves on each platform with its health and controls, then
- * the fleet's numbers, store releases and recent deployments.
+ * the fleet's numbers, store releases and recent deployments. Apps that aren't React Native have no code updates, so
+ * they skip the fleet and releases and lead to Data.
  */
 export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
   const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
@@ -55,6 +59,8 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
   }
 
   const a = app.data;
+  const code = hasCodeUpdates(a);
+  const myRole = orgs.data?.find((o) => o.id === orgId)?.myRole;
 
   return (
     <div className="space-y-8">
@@ -72,8 +78,8 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
             </span>
           </p>
         </div>
-        <Link href={routes.appUpdates(orgId, appId)} className={buttonClass.primary}>
-          Deploy an update
+        <Link href={code ? routes.appUpdates(orgId, appId) : routes.appData(orgId, appId)} className={buttonClass.primary}>
+          {code ? "Deploy an update" : "Open Data"}
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
@@ -84,27 +90,31 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
         ) : deployments.isPending ? (
           <Loading label="Loading channels…" shape="rows" />
         ) : (
-          <ChannelList orgId={orgId} app={a} deployments={deployments.data} isOwner={orgs.data?.find((o) => o.id === orgId)?.myRole === Role.OWNER} />
+          <ChannelList orgId={orgId} app={a} deployments={deployments.data} isOwner={myRole === Role.OWNER} />
         )}
       </Section>
 
-      <Section id="fleet" title="Fleet" description="Installations reporting telemetry, counted once a day; a reinstall counts as new.">
-        <FleetStrip orgId={orgId} appId={appId} deployments={deployments.data ?? []} />
-      </Section>
-
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Section
-          id="releases"
-          title="Releases"
-          description="Store builds, each with the latest update for its runtime."
-          action={
-            <Link href={routes.appReleases(orgId, appId)} className={viewAll}>
-              All releases <ArrowRight aria-hidden className="size-3.5" />
-            </Link>
-          }
-        >
-          <ReleasesTable orgId={orgId} appId={appId} limit={5} />
+      {code ? (
+        <Section id="fleet" title="Fleet" description="Installations reporting telemetry, counted once a day; a reinstall counts as new.">
+          <FleetStrip orgId={orgId} appId={appId} deployments={deployments.data ?? []} />
         </Section>
+      ) : null}
+
+      <div className={code ? "grid gap-8 lg:grid-cols-2" : undefined}>
+        {code ? (
+          <Section
+            id="releases"
+            title="Releases"
+            description="Store builds, each with the latest update for its runtime."
+            action={
+              <Link href={routes.appReleases(orgId, appId)} className={viewAll}>
+                All releases <ArrowRight aria-hidden className="size-3.5" />
+              </Link>
+            }
+          >
+            <ReleasesTable orgId={orgId} appId={appId} limit={5} />
+          </Section>
+        ) : null}
         <Section
           id="activity"
           title="Recent activity"
@@ -118,6 +128,10 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
           <ActivityList orgId={orgId} appId={appId} deployments={deployments.data ?? []} />
         </Section>
       </div>
+
+      <Section id="framework" title="Framework" description="Code updates, releases and runtimes are for React Native apps. Every framework can use Data.">
+        <FrameworkSetting key={a.framework} orgId={orgId} app={a} canEdit={!!myRole && canManage(myRole)} />
+      </Section>
     </div>
   );
 }
