@@ -17,3 +17,19 @@ export function formatDateTime(ts: Timestamp | undefined) {
   const date = timestampDate(ts);
   return { iso: date.toISOString(), text: dateTimeFormat.format(date) };
 }
+
+const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+const units: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["day", 86_400_000],
+  ["hour", 3_600_000],
+  ["minute", 60_000],
+];
+
+/** A protobuf timestamp relative to now, e.g. "3 hours ago" or "in 6 days", with its ISO form; undefined when unset. */
+export function formatRelative(ts: Timestamp | undefined, now = Date.now()) {
+  if (!ts) return undefined;
+  const date = timestampDate(ts);
+  const diff = date.getTime() - now;
+  const [unit, ms] = units.find(([, ms]) => Math.abs(diff) >= ms) ?? ["minute", 60_000];
+  return { iso: date.toISOString(), text: relative.format(Math.round(diff / ms), unit), full: dateTimeFormat.format(date) };
+}
