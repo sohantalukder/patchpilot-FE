@@ -35,7 +35,7 @@ test("store page", async ({ browser }) => {
   const f = fixtures();
   const owner = await as(browser, "owner");
   await owner.goto(urls.customer);
-  const ids = { organizationId: f.gate.id };
+  const ids = { organizationId: f.other.id };
   const app = (
     await rpcData(owner, "customer.v1.Apps/CreateApp", {
       ...ids,
@@ -47,7 +47,7 @@ test("store page", async ({ browser }) => {
       ],
     })
   ).app;
-  const store = `${urls.customer}/orgs/${f.gate.id}/apps/${app.id}/store`;
+  const store = `${urls.customer}/orgs/${f.other.id}/apps/${app.id}/store`;
   await owner.goto(store);
   await expect(owner.getByText("No store releases yet.")).toBeVisible();
   await shoot(owner, "customer-store-empty");
@@ -87,7 +87,7 @@ test("store page", async ({ browser }) => {
   await shoot(owner, "customer-store-promote");
   await owner.keyboard.press("Escape");
 
-  await owner.goto(`${urls.customer}/orgs/${f.gate.id}/apps/${app.id}`);
+  await owner.goto(`${urls.customer}/orgs/${f.other.id}/apps/${app.id}`);
   await expect(owner.getByRole("heading", { name: "In the stores" })).toBeVisible();
   await shoot(owner, "customer-store-overview");
 });

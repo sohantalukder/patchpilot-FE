@@ -9,6 +9,7 @@ import { fixtures } from "../lib/fixtures";
 
 // Store releases (ADR-0031): every app gets a Store page. With nothing recorded it shows the CLI commands per
 // platform; an owner saves a Play key that is never shown again, only its hint, and sees the production approval rule.
+// The app goes in the owner's second organization: the gate one already holds the Free plan's two apps.
 
 /** A throwaway service account key in Play's JSON shape, with a fresh RSA key no store has ever seen. */
 function fakePlayKey(email: string) {
@@ -24,7 +25,7 @@ test("an owner opens the Store tab, gets the CLI steps and saves a Play key that
   const name = `Store ${f.stamp}`;
   const app = (
     await rpcData(owner, "customer.v1.Apps/CreateApp", {
-      organizationId: f.gate.id,
+      organizationId: f.other.id,
       name,
       slug: `store-${f.stamp}`,
       framework: "FRAMEWORK_FLUTTER",
@@ -35,7 +36,7 @@ test("an owner opens the Store tab, gets the CLI steps and saves a Play key that
     })
   ).app;
 
-  await owner.goto(`${urls.customer}/orgs/${f.gate.id}/apps/${app.id}`);
+  await owner.goto(`${urls.customer}/orgs/${f.other.id}/apps/${app.id}`);
   const tree = owner.locator('[data-sidebar="menu-item"]').filter({ has: owner.getByRole("button", { name }) });
   await tree.getByRole("link", { name: "Store", exact: true }).click();
   await expect(owner).toHaveURL(/\/apps\/[^/]+\/store$/);
