@@ -11,7 +11,7 @@ From `patchpilot-BE`: `make dev`, `make migrate`, then `make run-customer`, `mak
 ```sh
 pnpm e2e:install   # once: npm install in e2e/ (Playwright 1.66.1, matching the cached browsers)
 pnpm e2e           # Chromium gate run, plus the sign-in flows in WebKit
-pnpm e2e:shots     # light-theme screenshots of every P9 page and the P10 Data pages at 1440 and 390 px into e2e/.state/shots
+pnpm e2e:shots     # light-theme screenshots of every P9 page, the P10 Data pages and the Store page at 1440 and 390 px into e2e/.state/shots
 ```
 
 Playwright flags go straight after the script name, for example `pnpm e2e --project=chromium -g consent`. `SHOTS_DIR` changes where screenshots go.
@@ -39,4 +39,5 @@ Every run leaves new organizations, a ticket, a webhook endpoint and audit rows 
 | `06-webhooks` | A private address is refused; a public endpoint shows its `ppwh_` secret once and never again. |
 | `07-data` | An owner creates a schema (a default outside its limits is caught first), edits flag rules with a split that must add up to 100% and checks the on-page preview, uploads a JSON resource until it is Ready, and drafts a revision that waits for the CLI's signature; the real CLI then signs it and deploys it, and Deployments labels it Data with its revision and schema; a QA member sees the Data page read-only and the API refuses their write. |
 | `08-framework` | An owner registers a Flutter app, gets the Data steps and the Flutter SDK guide, and its branch of the apps tree has Overview, Deployments, Data and Signing keys but no Updates, Releases or Runtimes; the Releases URL explains that code updates are React Native only and links to Data. |
+| `09-store` | An owner opens a Flutter app's Store tab from the apps tree and gets the CLI-only state: both store connections, the store commands for Android and iOS and the production approval switch. Saving a throwaway Play service account key shows its email and status (the worker checks it against Google) and never the key, before or after a reload. |
 | `sign-in` | Customer and staff (password and one-time code) sign-in from each console's own button, in Chromium and WebKit. |
