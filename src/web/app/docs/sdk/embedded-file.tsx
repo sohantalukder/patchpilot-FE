@@ -9,6 +9,7 @@ const fields = [
   { f: "schema", m: "The schema name and major this build understands. Only revisions of exactly that schema reach it." },
   { f: "defaults", m: "Typed values used until a signed revision arrives: bool, int, double, string or json, up to 500 of them." },
   { f: "root", m: "Your app's current signed root envelope. patchpilot root pull --out root.json downloads it." },
+  { f: "appStoreId", m: "Optional, iOS only: the app's numeric App Store ID, which the store update prompt opens." },
 ];
 
 /** The PatchPilotData.embedded.json example and its fields, shared by the data SDK pages. */
@@ -51,8 +52,9 @@ export function EmbeddedFile({ platform }: { platform: "android" | "ios" }) {
         </table>
       </div>
       <p>
-        No CLI command writes this file yet, so write it by hand. The SDK refuses a file whose root isn&apos;t signed by its own root keys or
-        names another app.
+        <code>patchpilot data embed</code> writes this file; run it before each store build. Add{" "}
+        <code>--app-store-id</code> to an iOS build to set <code>appStoreId</code>. The SDK refuses a file whose root isn&apos;t signed by its
+        own root keys or names another app.
       </p>
     </>
   );

@@ -37,6 +37,22 @@ class HomeModel(private val data: PatchPilotData) {
     suspend fun refresh() = data.refresh()
 }`;
 
+const storeInstall = `commonMain.dependencies {
+    implementation("io.github.sohantalukder:patchpilot-data:0.1.0")
+    implementation("io.github.sohantalukder:patchpilot-store:0.1.0")
+}`;
+
+const store = `// commonMain: check() is common
+suspend fun newerBuild(store: StoreUpdates) = store.check()   // StoreUpdate(latestVersion, priority, stalenessDays), or null
+
+// androidMain: Play In-App Updates
+val store = StoreUpdates(context, data)
+if (store.check() != null) store.startFlexible(launcher)   // or startImmediate, or openStore(activity) for the Play listing
+
+// iosMain: the App Store page named by appStoreId
+val store = StoreUpdates(data)
+if (store.check() != null) store.openStore(from = viewController)`;
+
 export default function KmpSdkPage() {
   return (
     <DocPage href="/docs/sdk/kmp">
@@ -98,6 +114,33 @@ export default function KmpSdkPage() {
           <code>filesDir/patchpilot-data/&lt;appId&gt;</code> on Android and in{" "}
           <code>Application Support/patchpilot-data/&lt;appId&gt;</code> on iOS, which is excluded from backup.
         </p>
+      </DocSection>
+
+      <DocSection id="update-prompts" title="Update prompts">
+        <p>
+          <code>io.github.sohantalukder:patchpilot-store</code> 0.1.0, from the same <code>sdk/kotlin</code> build, tells the app when a
+          newer store build is out. Its targets are Android, <code>iosArm64</code> and <code>iosSimulatorArm64</code>, with no JVM target, so a shared module that also targets the JVM can&apos;t put it in{" "}
+          <code>commonMain</code>.
+        </p>
+        <CodeBlock code={storeInstall} label="build.gradle.kts" />
+        <p>
+          <code>StoreUpdates.check()</code> is common code. Creating the instance and showing the prompt are platform code, because Android
+          and iOS work differently.
+        </p>
+        <CodeBlock code={store} label="kotlin" />
+        <ul>
+          <li>
+            Android uses Play In-App Updates (<code>com.google.android.play:app-update:2.1.0</code>). <code>check()</code> returns an
+            update only when Play also offers one to this device; priority and staleness come from Play. The flows, <code>installState</code>{" "}
+            and <code>completeUpdate()</code> are described on the <Link href="/docs/sdk/kotlin#update-prompts">Kotlin SDK</Link> page.
+          </li>
+          <li>
+            iOS has no in-app update flow. <code>openStore(from)</code> opens <code>SKStoreProductViewController</code> for the{" "}
+            <code>appStoreId</code> in the embedded file (<code>patchpilot data embed --app-store-id</code>) and returns false without it.
+            Priority and staleness are null on iOS.
+          </li>
+        </ul>
+        <p>Nothing here blocks the app or forces an update; the app decides whether and when to ask.</p>
       </DocSection>
 
       <DocSection id="limits" title="Limits">

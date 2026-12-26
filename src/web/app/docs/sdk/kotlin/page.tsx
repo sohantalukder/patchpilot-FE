@@ -40,6 +40,16 @@ val logo = data.resource("img/logo.png")         // local file path, or null
 scope.launch { data.refresh() }                  // RefreshResult(status, revisionId, error); never throws
 scope.launch { data.changes.collect { snapshot -> render(snapshot.revisionId) } }`;
 
+const storeInstall = `// app/build.gradle.kts, next to patchpilot-data
+implementation("io.github.sohantalukder:patchpilot-store:0.1.0")`;
+
+const store = `val store = StoreUpdates(context, data)
+val update = store.check()   // StoreUpdate(latestVersion, priority, stalenessDays), or null
+if (update != null && update.priority!! >= 3) {
+    store.startFlexible(launcher)   // or startImmediate(launcher); overloads take an Activity instead
+}
+store.installState.collect { if (it.installStatus() == InstallStatus.DOWNLOADED) store.completeUpdate() }`;
+
 export default function KotlinSdkPage() {
   return (
     <DocPage href="/docs/sdk/kotlin">
@@ -100,6 +110,28 @@ export default function KotlinSdkPage() {
         <p>
           <code>changes</code> is a <code>StateFlow</code> of snapshots that emits after each switch or withdrawal. A withdrawal puts the app
           back on the embedded defaults. State lives in <code>filesDir/patchpilot-data/&lt;appId&gt;</code>.
+        </p>
+      </DocSection>
+
+      <DocSection id="update-prompts" title="Update prompts">
+        <p>
+          <code>io.github.sohantalukder:patchpilot-store</code> 0.1.0 tells the app when a newer store build is out. It is a second artifact
+          from the same <code>sdk/kotlin</code> build and the same <code>publishToMavenLocal</code> step, so <code>patchpilot-data</code>{" "}
+          never pulls in Play libraries. It brings Play In-App Updates (<code>com.google.android.play:app-update:2.1.0</code>).
+        </p>
+        <CodeBlock code={storeInstall} label="Gradle (Kotlin DSL)" />
+        <CodeBlock code={store} label="kotlin" />
+        <p>
+          <code>check()</code> asks the delivery API&apos;s <code>POST /v1/store/check</code>, which compares the running{" "}
+          <code>versionName</code> with the newest production release PatchPilot knows. It returns an update only when PatchPilot knows a
+          newer release and Play also offers one to this device, so a staged rollout may not have reached it yet. Priority and staleness come
+          from Play. <code>openStore(activity)</code> opens the Play listing instead of an in-app flow. The Play flows only run end to end in
+          an app installed from Play, for example through internal app sharing.
+        </p>
+        <p>
+          Nothing here blocks the app or forces an update; the app decides whether and when to ask. To build your own prompt,{" "}
+          <code>data.storeStatus()</code> returns the delivery API&apos;s raw answer: <code>status</code> (<code>update_available</code>,{" "}
+          <code>up_to_date</code> or <code>unknown</code>), <code>latestVersion</code> and <code>priority</code>.
         </p>
       </DocSection>
 

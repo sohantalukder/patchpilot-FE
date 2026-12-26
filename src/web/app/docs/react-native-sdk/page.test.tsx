@@ -9,6 +9,6 @@ describe("React Native SDK docs page", () => {
   it("has its title as the only h1 and every section anchor", () => {
     render(<Page />);
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["React Native SDK"]);
-    for (const id of ["install", "native-setup", "javascript-api", "health-window", "fallback", "telemetry"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
+    for (const id of ["install", "native-setup", "javascript-api", "health-window", "fallback", "telemetry", "update-prompts"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
   });
 });

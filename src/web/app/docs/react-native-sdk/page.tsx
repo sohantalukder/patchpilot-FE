@@ -34,6 +34,16 @@ const statusFields = [
   { f: "telemetry", m: "Whether this installation sends events." },
 ];
 
+const store = `import { checkStoreUpdate, completeStoreUpdate, openStore, startStoreUpdate } from "@sohantalukder/patchpilot-react-native";
+
+const update = await checkStoreUpdate(); // { latestVersion, priority, stalenessDays } or null; rejects if the check fails
+if (update) {
+  // Android: Play In-App Updates. Resolves false on iOS.
+  if (await startStoreUpdate("flexible")) { /* once Play has downloaded it: */ await completeStoreUpdate(); }
+  // iOS: the App Store page for your app's numeric App Store ID. On Android this opens the Play listing.
+  await openStore("1234567890");
+}`;
+
 export default function ReactNativeSdkPage() {
   return (
     <DocPage href="/docs/react-native-sdk">
@@ -276,6 +286,25 @@ const result = await checkForUpdate(); // { status, updateId, error }`}
           activations your plan includes (see <Link href="/docs/billing#healthy-activation">Plans and billing</Link>). If your app asks
           users for consent, call <code>setTelemetryEnabled(false)</code> until they agree. An owner or admin can delete one
           installation&apos;s stored events from the console API.
+        </p>
+      </DocSection>
+
+      <DocSection id="update-prompts" title="Update prompts">
+        <p>
+          These tell the app when a newer store build is out, as opposed to an over-the-air update. They ask the delivery API&apos;s{" "}
+          <code>POST /v1/store/check</code> with the build&apos;s version name.
+        </p>
+        <CodeBlock code={store} label="TypeScript" />
+        <p>
+          On Android, <code>checkStoreUpdate()</code> returns an update only when Play also offers one to this device, and the SDK depends on{" "}
+          <code>com.google.android.play:app-update:2.1.0</code>. The SDK doesn&apos;t report Play&apos;s download progress, so call{" "}
+          <code>completeStoreUpdate()</code> when it suits the app, for example on the next resume. Pass your own App Store ID to{" "}
+          <code>openStore()</code>: the server&apos;s answer never names a store page. Nothing here blocks the app or forces an update; the
+          app decides whether and when to ask.
+        </p>
+        <p>
+          Config, flags and resource files are a separate package; see the{" "}
+          <Link href="/docs/sdk/react-native-data">React Native data SDK</Link>.
         </p>
       </DocSection>
 

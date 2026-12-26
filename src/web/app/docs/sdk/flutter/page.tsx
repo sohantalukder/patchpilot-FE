@@ -35,6 +35,15 @@ final logo = await data.resource('img/logo.png'); // File, or null
 final result = await data.refresh(); // RefreshResult(status, revisionId, error)
 data.changes.listen((revisionId) => reload()); // null means back to the defaults`;
 
+const store = `final store = PatchPilotStore.instance;
+final update = await store.check(); // StoreUpdate(latestVersion, priority, stalenessDays), or null
+if (update != null) {
+  // Android: Play In-App Updates. iOS: both return false; use openStore().
+  if (await store.startFlexible()) { /* later, once Play has downloaded it: */ await store.completeUpdate(); }
+  // or: await store.startImmediate();
+  // or: await store.openStore(); // Play listing, or the App Store page named by appStoreId in the embedded file
+}`;
+
 export default function FlutterSdkPage() {
   return (
     <DocPage href="/docs/sdk/flutter">
@@ -64,9 +73,9 @@ export default function FlutterSdkPage() {
         <CodeBlock code={pubspec} label="pubspec.yaml" />
         <p>
           On Android the plugin needs the Kotlin SDK in your local Maven repository. Publish it once, and again after it changes. The plugin
-          adds <code>mavenLocal()</code> for the <code>dev.patchpilot</code> group only. If your <code>settings.gradle.kts</code> sets{" "}
+          adds <code>mavenLocal()</code> for the <code>io.github.sohantalukder</code> group only. If your <code>settings.gradle.kts</code> sets{" "}
           <code>RepositoriesMode.FAIL_ON_PROJECT_REPOS</code>, add{" "}
-          <code>mavenLocal {"{ content { includeGroup(\"dev.patchpilot\") } }"}</code> to <code>dependencyResolutionManagement</code>{" "}
+          <code>mavenLocal {"{ content { includeGroup(\"io.github.sohantalukder\") } }"}</code> to <code>dependencyResolutionManagement</code>{" "}
           yourself.
         </p>
         <CodeBlock code={maven} />
@@ -124,6 +133,22 @@ export default function FlutterSdkPage() {
         <p>
           Each read of <code>changes</code> opens a new stream that starts with the current revision ID. Use{" "}
           <code>asBroadcastStream()</code> to share one.
+        </p>
+      </DocSection>
+
+      <DocSection id="update-prompts" title="Update prompts">
+        <p>
+          The same plugin tells the app when a newer store build is out. <code>PatchPilotStore</code> is in{" "}
+          <code>package:patchpilot_data</code>; on Android it needs <code>patchpilot-store</code>, which the same{" "}
+          <code>publishToMavenLocal</code> step publishes.
+        </p>
+        <CodeBlock code={store} label="dart" />
+        <p>
+          <code>check()</code> asks the delivery API&apos;s <code>POST /v1/store/check</code>. On Android it returns an update only when
+          Play also offers one to this device; priority and staleness come from Play. The plugin doesn&apos;t report Play&apos;s download
+          progress, so call <code>completeUpdate()</code> at a moment that suits the app, for example on the next resume. On iOS,{" "}
+          <code>openStore()</code> needs <code>appStoreId</code> in the embedded file (<code>patchpilot data embed --app-store-id</code>).
+          Nothing here blocks the app or forces an update; the app decides whether and when to ask.
         </p>
       </DocSection>
 

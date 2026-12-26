@@ -42,6 +42,14 @@ const swiftUI = `struct Home: View {
     }
 }`;
 
+const store = `import PatchPilotStore
+
+let store = PatchPilotStore()            // uses PatchPilotData.shared; configure() it first
+if let update = try await store.check() {
+    // show your own banner for update.latestVersion, then:
+    store.openStore(from: viewController)   // SKStoreProductViewController, falls back to the App Store app
+}`;
+
 export default function SwiftSdkPage() {
   return (
     <DocPage href="/docs/sdk/swift">
@@ -103,6 +111,23 @@ export default function SwiftSdkPage() {
           <code>changes</code> yields the active revision ID each time the values switch; nil means back to the embedded defaults, which is
           what a withdrawal does. State lives in Application Support under <code>PatchPilotData/&lt;appId&gt;/</code>, excluded from
           backups.
+        </p>
+      </DocSection>
+
+      <DocSection id="update-prompts" title="Update prompts">
+        <p>
+          The <code>PatchPilotStore</code> library in the same package tells the app when a newer App Store build is out. Add it to your
+          app target next to <code>PatchPilotData</code>. Apple has no API for the latest version, so <code>check()</code> asks the
+          delivery API&apos;s <code>POST /v1/store/check</code>, which compares <code>CFBundleShortVersionString</code> with the newest
+          release PatchPilot knows.
+        </p>
+        <CodeBlock code={store} label="swift" />
+        <p>
+          <code>openStore(from:)</code> opens the page named by <code>appStoreId</code> in the embedded file, never one from the server, and
+          returns false without it. Set it with <code>patchpilot data embed --app-store-id</code>. iOS has no in-app update flow, so this is
+          the whole prompt. Nothing here blocks the app or forces an update; when to ask is the app&apos;s call (App Store guideline 3.2.2).
+          For your own prompt, <code>PatchPilotData.shared.storeStatus()</code> returns the raw answer: <code>status</code>,{" "}
+          <code>latestVersion</code> and <code>priority</code>.
         </p>
       </DocSection>
 
