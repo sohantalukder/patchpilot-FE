@@ -6,7 +6,7 @@ import { signInHref, twoFactorSetupHref } from "./sign-in-card";
 /**
  * What to do when the API asks for a recent sign-in before a risky action.
  * When the server requires two-factor for these actions and this person has
- * none, signing in again would not help: offer to turn it on instead (that
+ * none and the server sends no sign-in codes, signing in again would not help: offer to turn it on instead (that
  * sign-in also counts as the fresh one).
  */
 export function StepUpNotice({ returnTo, then, lead = "Confirm it's you first:", className = "text-sm text-warning" }: {
@@ -15,9 +15,11 @@ export function StepUpNotice({ returnTo, then, lead = "Confirm it's you first:",
   lead?: string;
   className?: string;
 }) {
-  const twoFactor = useMe()?.twoFactor;
+  const me = useMe();
+  const twoFactor = me?.twoFactor;
   const link = "font-medium underline underline-offset-4";
-  if (twoFactor?.requiredForStepUp && !twoFactor.enabled) {
+  // With sign-in codes on the server, signing in again with the emailed code counts as two-factor.
+  if (twoFactor?.requiredForStepUp && !twoFactor.enabled && !me?.signInCode?.available) {
     return (
       <p role="alert" className={className}>
         This needs two-factor authentication.{" "}
