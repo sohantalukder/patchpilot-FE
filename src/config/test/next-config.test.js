@@ -19,6 +19,22 @@ describe("securityHeaders", () => {
     expect(header(h, "X-Robots-Tag")).toBe("noindex, nofollow");
   });
 
+  it("restricts scripts and frames in production only", () => {
+    const dev = header(securityHeaders({ indexable: true, production: false }), "Content-Security-Policy");
+    expect(dev).not.toContain("script-src");
+    expect(dev).toContain("base-uri 'none'");
+    const prod = header(securityHeaders({ indexable: false, production: true, paymentOrigins: ["https://buy.paddle.com"], scriptOrigins: ["https://cdn.paddle.com"] }), "Content-Security-Policy");
+    expect(prod).toContain("script-src 'self' 'unsafe-inline' https://cdn.paddle.com");
+    expect(prod).toContain("frame-src 'self' https://buy.paddle.com");
+    expect(prod).not.toContain("unsafe-eval");
+  });
+
+  it("sends HSTS for subdomains too and a referrer policy", () => {
+    const h = securityHeaders({ indexable: false, production: true });
+    expect(header(h, "Strict-Transport-Security")).toBe("max-age=63072000; includeSubDomains");
+    expect(header(h, "Referrer-Policy")).toBe("strict-origin-when-cross-origin");
+  });
+
   it("allows payments only for the origins an app names", () => {
     expect(header(securityHeaders({ indexable: false, production: true }), "Permissions-Policy")).toContain("payment=()");
     const paddle = securityHeaders({ indexable: false, production: true, paymentOrigins: ["https://buy.paddle.com"] });

@@ -43,3 +43,8 @@ jobs:
 
       - name: Lint, typecheck, test, build
         run: pnpm run ci
+
+      # Known vulnerabilities in every locked dependency (osv.dev), the same scanner
+      # and version as the backend's `make security`. A finding fails the build.
+      - name: Dependency vulnerability scan
+        run: docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612 scan source --lockfile /src/pnpm-lock.yaml

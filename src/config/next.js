@@ -37,19 +37,22 @@ export function apiOrigin(env, name) {
 
 /**
  * Response headers for every route.
- * @param {{ indexable: boolean, production: boolean, paymentOrigins?: string[] }} options
- *   paymentOrigins may use the Payment Request API (wallets in a payment provider's checkout frame); none by default.
+ * @param {{ indexable: boolean, production: boolean, paymentOrigins?: string[], scriptOrigins?: string[] }} options
+ *   paymentOrigins may use the Payment Request API (wallets in a payment provider's checkout frame) and be framed; none by default.
+ *   scriptOrigins may serve scripts besides the app itself (a payment provider's library); none by default.
  */
-export function securityHeaders({ indexable, production, paymentOrigins = [] }) {
+export function securityHeaders({ indexable, production, paymentOrigins = [], scriptOrigins = [] }) {
   const payment = paymentOrigins.length ? `payment=(${paymentOrigins.map((o) => `"${o}"`).join(" ")})` : "payment=()";
+  const csp = ["frame-ancestors 'none'", "base-uri 'none'", "form-action 'self'", "object-src 'none'"];
+  // Production only: the dev server needs eval for fast refresh.
+  // shortcut: 'unsafe-inline' stays because Next's inline bootstrap scripts need a per-request nonce (proxy.ts, dynamic rendering); this still blocks eval and scripts from any other origin.
+  if (production) csp.push(["script-src 'self' 'unsafe-inline'", ...scriptOrigins].join(" "), ["frame-src 'self'", ...paymentOrigins].join(" "));
   const headers = [
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Permissions-Policy", value: `camera=(), microphone=(), geolocation=(), ${payment}` },
-    // shortcut: CSP restricts framing, base and forms but not scripts; a
-    // nonce-based script-src needs middleware and lands with P9 hardening.
-    { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+    { key: "Content-Security-Policy", value: csp.join("; ") },
   ];
   if (production) headers.push({ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" });
   if (!indexable) headers.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
@@ -58,15 +61,15 @@ export function securityHeaders({ indexable, production, paymentOrigins = [] }) 
 
 /**
  * Builds a Next.js config for one app.
- * @param {{ apiOriginVar?: string, indexable: boolean, localOrigin?: string, paymentOrigins?: string[], env?: Record<string, string | undefined> }} options
+ * @param {{ apiOriginVar?: string, indexable: boolean, localOrigin?: string, paymentOrigins?: string[], scriptOrigins?: string[], env?: Record<string, string | undefined> }} options
  *   apiOriginVar names the env variable with this app's Go API origin; omit it for apps without an API.
  *   localOrigin is the app's address in local development (e.g. http://127.0.0.1:3000). Outside production,
  *   requests to localhost redirect there: the API accepts only that Origin, and the IdP returns only there.
  * @returns {import("next").NextConfig}
  */
-export function createNextConfig({ apiOriginVar, indexable, localOrigin, paymentOrigins, env = process.env }) {
+export function createNextConfig({ apiOriginVar, indexable, localOrigin, paymentOrigins, scriptOrigins, env = process.env }) {
   const origin = apiOriginVar ? apiOrigin(env, apiOriginVar) : undefined;
-  const headers = securityHeaders({ indexable, production: env.NODE_ENV === "production", paymentOrigins });
+  const headers = securityHeaders({ indexable, production: env.NODE_ENV === "production", paymentOrigins, scriptOrigins });
   return {
     reactStrictMode: true,
     poweredByHeader: false,

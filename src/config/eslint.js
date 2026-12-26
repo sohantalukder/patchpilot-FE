@@ -25,6 +25,11 @@ export function nextApp({ role }) {
     ...nextTs,
     {
       rules: {
+        // No string-to-code paths and no raw HTML (ASVS V1.3.2, V3.2.2).
+        "no-eval": "error",
+        "no-implied-eval": "error",
+        "no-new-func": "error",
+        "react/no-danger": "error",
         "no-restricted-imports": [
           "error",
           {
