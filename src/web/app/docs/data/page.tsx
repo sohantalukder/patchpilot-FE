@@ -87,7 +87,8 @@ export default function DataPage() {
         <p>
           Data is typed config values, feature flags and non-executable files that an app reads at run time. It works with the{" "}
           <Link href="/docs/sdk/kotlin">Kotlin</Link>, <Link href="/docs/sdk/swift">Swift</Link>,{" "}
-          <Link href="/docs/sdk/kmp">Kotlin Multiplatform</Link> and <Link href="/docs/sdk/flutter">Flutter</Link> SDKs. It follows the same
+          <Link href="/docs/sdk/kmp">Kotlin Multiplatform</Link> and <Link href="/docs/sdk/flutter">Flutter</Link> SDKs, and in React Native apps
+          with the <Link href="/docs/sdk/react-native-data">React Native data SDK</Link>. It follows the same
           rules as an update: you sign every revision with your content key and every rollout step with your deployment key, and the SDK
           checks both against your app&apos;s root before it uses a single value.
         </p>

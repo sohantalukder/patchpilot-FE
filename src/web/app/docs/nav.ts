@@ -20,6 +20,11 @@ export const docGroups: { title: string; pages: DocLink[] }[] = [
       { href: "/docs/sdk/swift", title: "Swift SDK", summary: "Signed config, flags and resources in a native iOS app." },
       { href: "/docs/sdk/kmp", title: "Kotlin Multiplatform SDK", summary: "The Kotlin data SDK from shared code, on Android and iOS." },
       { href: "/docs/sdk/flutter", title: "Flutter SDK", summary: "Signed config, flags and resources in a Flutter app, through the native SDKs." },
+      {
+        href: "/docs/sdk/react-native-data",
+        title: "React Native data SDK",
+        summary: "Signed config, flags and resources in a bare React Native app, through the native SDKs.",
+      },
     ],
   },
   {

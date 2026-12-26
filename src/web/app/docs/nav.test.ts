@@ -12,6 +12,7 @@ const expected = [
   "/docs/sdk/swift",
   "/docs/sdk/kmp",
   "/docs/sdk/flutter",
+  "/docs/sdk/react-native-data",
   "/docs/signing",
   "/docs/rollouts",
   "/docs/data",
