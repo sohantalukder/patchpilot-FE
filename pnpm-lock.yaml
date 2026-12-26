@@ -268,8 +268,8 @@ importers:
         specifier: 2.4.2
         version: 2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
       '@sohantalukder/patchpilot-rpc':
-        specifier: 0.9.0
-        version: 0.9.0
+        specifier: 0.10.0
+        version: 0.10.0
     devDependencies:
       '@patchpilot/config':
         specifier: workspace:*
@@ -1789,8 +1789,8 @@ packages:
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
 
-  '@sohantalukder/patchpilot-rpc@0.9.0':
-    resolution: {integrity: sha512-Wm15fmsxH9zbtaApWLbmyd9VPXjChrXnT5Aym8h5wrp6XF1YEKD46azZiVwQMGCeRPoEVvfraZSwoLXggWkuIA==, tarball: https://npm.pkg.github.com/download/@sohantalukder/patchpilot-rpc/0.9.0/5e65ff182ecfdb5aa6070dbae65c5484d21cacca}
+  '@sohantalukder/patchpilot-rpc@0.10.0':
+    resolution: {integrity: sha512-S3xP/eXVZEvdB5u9nTyhJKj5DCNhItBFOwcRaAdtL9kfJQ2ZEyQkmoALzhrTvWz7ylrAp8k7piq0G3fylkwbCA==, tarball: https://npm.pkg.github.com/download/@sohantalukder/patchpilot-rpc/0.10.0/0460c93a195ef61d5b9d22dbae2e5e678d569500}
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
@@ -5039,7 +5039,7 @@ snapshots:
 
   '@rtsao/scc@1.1.0': {}
 
-  '@sohantalukder/patchpilot-rpc@0.9.0':
+  '@sohantalukder/patchpilot-rpc@0.10.0':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
