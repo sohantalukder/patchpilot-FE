@@ -28,6 +28,7 @@ export const docGroups: { title: string; pages: DocLink[] }[] = [
       { href: "/docs/signing", title: "Signing and keys", summary: "The keys you hold, how they chain from a root, and how to rotate them." },
       { href: "/docs/rollouts", title: "Rollouts and health", summary: "Channels, approvals, signed steps, guardrails and the release health numbers." },
       { href: "/docs/data", title: "Remote config and flags", summary: "Schemas, signed revisions, feature flags and resource files, and how to roll them out." },
+      { href: "/docs/store-releases", title: "Store releases", summary: "Upload, promote and roll out store builds on Google Play and App Store Connect, with production approvals." },
       { href: "/docs/ci", title: "GitHub Actions", summary: "Ship updates from CI with least-scope tokens and your keys in protected environments." },
       { href: "/docs/webhooks", title: "Webhooks", summary: "Signed alerts to your own HTTPS endpoint for deployments, guardrails and quota." },
     ],
