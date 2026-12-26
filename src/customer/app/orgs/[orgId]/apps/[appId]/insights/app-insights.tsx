@@ -1,7 +1,7 @@
 "use client";
 
 import { Platform } from "@patchpilot/api/customer";
-import { BarList, dayLabel, LineChart, type LineSeries } from "@patchpilot/ui/charts";
+import { BarList, dayLabel, LineChart, WeekHourHeatmap, type LineSeries } from "@patchpilot/ui/charts";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { Loading, panelClass, Section } from "@patchpilot/ui/page";
 import { useQuery } from "@tanstack/react-query";
@@ -192,6 +192,24 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
           </div>
         </Section>
       </div>
+
+      <Section
+        id="best-time"
+        title="Best time to release"
+        description={`App starts by weekday and hour over the last ${Math.min(28, retained)} days. Roll out when few people use the app, so a bad update reaches fewer of them before a guardrail or you can pause it.`}
+      >
+        <div className={`${panelClass} p-5`}>
+          {insights.data.hours.length ? (
+            <WeekHourHeatmap
+              points={insights.data.hours.map((h) => ({ day: h.day, hour: h.hour, count: h.sessions }))}
+              unit={["app start", "app starts"]}
+              label="App starts by weekday and hour"
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">No app starts reported in the last {Math.min(28, retained)} days.</p>
+          )}
+        </div>
+      </Section>
 
       <p className="text-xs text-muted-foreground">
         Counts are installations, not people: a reinstall is a new installation. Only builds with telemetry on report. Your plan keeps {retained} days.

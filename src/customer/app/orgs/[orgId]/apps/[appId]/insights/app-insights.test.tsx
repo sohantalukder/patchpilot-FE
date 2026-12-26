@@ -16,7 +16,7 @@ function show(points: unknown[], delivery: unknown[] = [], retainedDays = 30) {
   reply("ListPlans", ok({ plans: [{ name: "Pro", retentionDays: 90, priceCents: 2900, purchasable: true }, { name: "Business", retentionDays: 365, priceCents: 9900, purchasable: true }] }));
   reply("ListUpdates", ok({ updates: [{ id: "u1", number: 4 }] }));
   reply("GetAppUsage", ok({ points, retainedDays }));
-  reply("GetAppInsights", ok({ delivery, runtimes: [{ id: "r1", platform: "PLATFORM_ANDROID", frameworkVersion: "0.79.2", versions: ["4.2.0"] }], runtimePoints: [{ day: today, runtimeId: "r1", installations: 12 }], reach: [{ day: today, active7d: 40, active28d: 90, newInstallations: 5 }], retainedDays: 30 }));
+  reply("GetAppInsights", ok({ delivery, runtimes: [{ id: "r1", platform: "PLATFORM_ANDROID", frameworkVersion: "0.79.2", versions: ["4.2.0"] }], runtimePoints: [{ day: today, runtimeId: "r1", installations: 12 }], reach: [{ day: today, active7d: 40, active28d: 90, newInstallations: 5 }], hours: [{ day: today, hour: 9, sessions: 12 }], retainedDays: 30 }));
   renderWithClient(<AppInsights orgId="o1" appId="a1" />);
 }
 
@@ -39,6 +39,7 @@ describe("AppInsights", () => {
     expect(ninety.textContent).toContain("Pro");
     expect(screen.getByRole("button", { name: /12 months/ }).textContent).toContain("Business");
     expect(screen.getByText("Android · 4.2.0 · React Native 0.79.2")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "App starts by weekday and hour" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "By platform" }));
     expect(screen.getByRole("img", { name: "Daily active installations per day, by platform" })).toBeTruthy();
