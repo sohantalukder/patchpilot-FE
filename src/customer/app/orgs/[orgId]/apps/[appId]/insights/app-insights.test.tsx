@@ -1,0 +1,57 @@
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ok, renderWithClient, reply, resetApi } from "../../../../../test-utils";
+import { AppInsights } from "./app-insights";
+import { todayOf } from "./insights-rules";
+
+vi.mock("../../../../../api", async () => ({ api: (await import("../../../../../test-utils")).testApi }));
+
+beforeEach(resetApi);
+afterEach(cleanup);
+
+const today = todayOf();
+
+function show(points: unknown[], delivery: unknown[] = [], retainedDays = 30) {
+  reply("ListPlans", ok({ plans: [{ name: "Pro", retentionDays: 90, priceCents: 2900, purchasable: true }, { name: "Business", retentionDays: 365, priceCents: 9900, purchasable: true }] }));
+  reply("ListUpdates", ok({ updates: [{ id: "u1", number: 4 }] }));
+  reply("GetAppUsage", ok({ points, retainedDays }));
+  reply("GetAppInsights", ok({ delivery, runtimes: [{ id: "r1", platform: "PLATFORM_ANDROID", frameworkVersion: "0.79.2", versions: ["4.2.0"] }], runtimePoints: [{ day: today, runtimeId: "r1", installations: 12 }], retainedDays: 30 }));
+  renderWithClient(<AppInsights orgId="o1" appId="a1" />);
+}
+
+describe("AppInsights", () => {
+  it("shows the figures, locks ranges the plan doesn't keep, and splits by platform", async () => {
+    show(
+      [
+        { day: today, platform: "PLATFORM_ANDROID", updateId: "u1", installations: 8 },
+        { day: today, platform: "PLATFORM_IOS", updateId: "", installations: 4 },
+      ],
+      [{ day: today, platform: "PLATFORM_ANDROID", downloaded: 30, downloadFailed: 2, started: 25, healthy: 24, rolledBack: 1 }],
+    );
+    expect(await screen.findByText("Daily active installations")).toBeTruthy();
+    expect(screen.getByText("6.3%")).toBeTruthy();
+    expect(screen.getByText("4%")).toBeTruthy();
+    const ninety = screen.getByRole("button", { name: /90 days/ });
+    expect(ninety.hasAttribute("disabled")).toBe(true);
+    expect(ninety.textContent).toContain("Pro");
+    expect(screen.getByRole("button", { name: /12 months/ }).textContent).toContain("Business");
+    expect(screen.getByText("Android · 4.2.0 · React Native 0.79.2")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "By platform" }));
+    expect(screen.getByRole("img", { name: "Active installations per day, by platform" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "By update" }));
+    expect(screen.getAllByText("Update #4").length).toBeGreaterThan(0);
+  });
+
+  it("opens on the longest range a short plan keeps", async () => {
+    show([{ day: today, platform: "PLATFORM_ANDROID", updateId: "", installations: 3 }], [], 7);
+    expect((await screen.findByRole("button", { name: "7 days" })).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: /30 days/ }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("explains how to start when no device has reported", async () => {
+    show([]);
+    expect(await screen.findByText("No device reports yet.")).toBeTruthy();
+  });
+});

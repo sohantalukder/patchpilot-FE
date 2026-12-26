@@ -8,8 +8,8 @@ export type Tab = { href: string; label: string; active: boolean };
 
 /**
  * The tabs under the top bar for where you are: an app's pages inside an app, the organization's pages inside an
- * organization (each only for roles that can use it), none on the organizations list. Updates, Releases and Runtimes
- * are React Native only, so `codeUpdates` false leaves them out; Store is for every app.
+ * organization (each only for roles that can use it), none on the organizations list. Insights, Updates, Releases and
+ * Runtimes are React Native only, so `codeUpdates` false leaves them out; Store is for every app.
  */
 export function contextTabs(orgId: string | undefined, appId: string | undefined, pathname: string, role: Role | undefined, codeUpdates = true): Tab[] {
   if (!orgId) return [];
@@ -19,6 +19,7 @@ export function contextTabs(orgId: string | undefined, appId: string | undefined
     const page = (href: string, label: string, show = true): Tab[] => (show ? [{ href, label, active: under(href) }] : []);
     return [
       { href: base, label: "Overview", active: pathname === base },
+      ...page(routes.appInsights(orgId, appId), "Insights", codeUpdates),
       ...page(routes.appDeployments(orgId, appId), "Deployments"),
       ...page(routes.appUpdates(orgId, appId), "Updates", codeUpdates),
       ...page(routes.appData(orgId, appId), "Data"),

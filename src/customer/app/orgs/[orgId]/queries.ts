@@ -23,6 +23,7 @@ export const orgKeys = {
   storeConnections: (orgId: string, appId: string) => ["org", orgId, "app", appId, "store", "connections"] as const,
   storeActions: (orgId: string, appId: string) => ["org", orgId, "app", appId, "store", "actions"] as const,
   usage: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "usage", days] as const,
+  insights: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "insights", days] as const,
   updateHealth: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId, "health"] as const,
   billing: (orgId: string) => ["org", orgId, "billing"] as const,
   usageSummary: (orgId: string) => ["org", orgId, "usage-summary"] as const,
@@ -95,6 +96,10 @@ export async function getDeployment(orgId: string, appId: string, deploymentId: 
 
 export async function getAppUsage(orgId: string, appId: string, days: number) {
   return api.analytics.getAppUsage({ organizationId: orgId, appId, days });
+}
+
+export async function getAppInsights(orgId: string, appId: string, days: number) {
+  return api.analytics.getAppInsights({ organizationId: orgId, appId, days });
 }
 
 export async function getUpdateHealth(orgId: string, appId: string, updateId: string) {

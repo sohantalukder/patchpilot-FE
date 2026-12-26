@@ -5,9 +5,11 @@ import { DailyColumns, dayLabel } from "@patchpilot/ui/charts";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { Loading, panelClass } from "@patchpilot/ui/page";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { formatDateTime } from "../../../../dates";
+import { routes } from "../../../../routes";
 import { compact } from "../../overview-rules";
 import { getAppUsage, getUsage, orgKeys } from "../../queries";
 import { CliCommand } from "./cli-command";
@@ -61,7 +63,10 @@ export function FleetStrip({ orgId, appId, deployments }: { orgId: string; appId
               {" "}
               Updated <time dateTime={updated.iso}>{updated.text}</time>.
             </>
-          ) : null}
+          ) : null}{" "}
+          <Link href={routes.appInsights(orgId, appId)} className="font-medium text-foreground underline-offset-4 hover:underline">
+            Open Insights
+          </Link>
         </p>
       </div>
     </div>

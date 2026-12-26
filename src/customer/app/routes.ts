@@ -19,6 +19,7 @@ export const routes = {
   newTicket: (orgId: string) => `/orgs/${seg(orgId)}/support/new`,
   ticket: (orgId: string, number: number) => `/orgs/${seg(orgId)}/support/${number}`,
   app: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}`,
+  appInsights: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/insights`,
   appDeployments: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/deployments`,
   appUpdates: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/updates`,
   appReleases: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/releases`,
