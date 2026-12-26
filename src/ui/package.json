@@ -16,6 +16,7 @@
     "./text-field": "./controls/text-field.tsx",
     "./one-time-secret": "./controls/one-time-secret.tsx",
     "./sign-in-card": "./controls/sign-in-card.tsx",
+    "./sign-in-problem": "./controls/sign-in-problem.tsx",
     "./origin-refused": "./controls/origin-refused.tsx",
     "./components/*": "./components/*.tsx",
     "./lib/*": "./lib/*.ts",
