@@ -27,6 +27,13 @@ describe("VerifyCode", () => {
     expect(calls[1]).toEqual(["/api/v1/auth/email-code", expect.objectContaining({ method: "POST", body: JSON.stringify({ code: "123456" }) })]);
   });
 
+  it("switches account through the provider's login form, not the remembered sign-in", async () => {
+    stub(json(200, status));
+    render(<VerifyCode returnTo="/orgs/o1" />);
+    const link = await screen.findByRole("link", { name: "Use a different account" });
+    expect(link.getAttribute("href")).toBe("/api/v1/auth/login?returnTo=%2Forgs%2Fo1&switchAccount=true");
+  });
+
   it("sends a new code and offers to sign in again once the sign-in ends", async () => {
     const calls = stub(json(200, status), new Response(null, { status: 204 }), json(200, status), json(401, { code: "sign_in_again" }));
     render(<VerifyCode returnTo="https://evil.example/x" />);

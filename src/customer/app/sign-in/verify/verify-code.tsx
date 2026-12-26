@@ -6,7 +6,7 @@ import { AuthScreen } from "@patchpilot/ui/sign-in-card";
 import { MailCheck } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
-import { signInHref } from "../../sign-in-card";
+import { signInHref, switchAccountHref } from "../../sign-in-card";
 
 type Status = { email: string; codeExpireTime: string; resendTime: string; resendsLeft: number; attemptsLeft: number };
 type Problem = { code?: string; detail?: string };
@@ -156,7 +156,7 @@ export function VerifyCode({ returnTo: rawReturnTo }: { returnTo: string | null 
           ) : (
             <span className="text-muted-foreground">No more codes; sign in again if you need one.</span>
           )}
-          <a href={signInHref(returnTo)} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <a href={switchAccountHref(returnTo)} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             Use a different account
           </a>
         </div>

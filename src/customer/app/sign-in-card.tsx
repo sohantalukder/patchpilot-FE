@@ -17,6 +17,11 @@ export function accountChangeHref(returnTo: string, account: "profile" | "email"
   return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}&account=${account}`;
 }
 
+/** Sign-in that shows the provider's login form even while it remembers someone (OIDC prompt=login), to switch account. */
+export function switchAccountHref(returnTo: string) {
+  return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}&switchAccount=true`;
+}
+
 /** Opens the sign-in provider's registration form (OIDC prompt=create); the new account then signs in. */
 export function signUpHref(returnTo: string) {
   return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}&signup=true`;
