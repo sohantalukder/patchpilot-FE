@@ -10,6 +10,7 @@ export const routes = {
   settingsAccount: (orgId: string) => `/orgs/${seg(orgId)}/settings/account`,
   settingsSecurity: (orgId: string) => `/orgs/${seg(orgId)}/settings/security`,
   settingsWebhooks: (orgId: string) => `/orgs/${seg(orgId)}/settings/webhooks`,
+  settingsNotifications: (orgId: string) => `/orgs/${seg(orgId)}/settings/notifications`,
   settingsSupport: (orgId: string) => `/orgs/${seg(orgId)}/settings/support-access`,
   settingsExport: (orgId: string) => `/orgs/${seg(orgId)}/settings/export`,
   activity: (orgId: string) => `/orgs/${seg(orgId)}/activity`,

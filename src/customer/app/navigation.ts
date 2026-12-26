@@ -54,6 +54,7 @@ export function settingsPages(orgId: string, pathname: string, role: Role | unde
     ...page(routes.settingsWebhooks(orgId), "Webhooks", manage),
     ...page(routes.settingsSupport(orgId), "Support access", manage),
     ...page(routes.settingsExport(orgId), "Data export", manage),
+    ...page(routes.settingsNotifications(orgId), "Notifications", !!role),
     ...page(routes.settingsAccount(orgId), "Account", !!role),
     ...page(routes.settingsSecurity(orgId), "Security", !!role),
   ];

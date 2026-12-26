@@ -1,11 +1,12 @@
 /** label is shown inside its group; name, when the label needs the group to make sense, everywhere else. */
 type EventInfo = { type: string; label: string; hint: string; name?: string };
 
-/** Alert webhook events in plain words, grouped as the form shows them (ADR-0026, ADR-0031). */
+/** Alert events in plain words, grouped as the webhook form and the notification settings show them (ADR-0026, ADR-0031). */
 export const eventGroups: { title: string; events: EventInfo[] }[] = [
   {
     title: "Deployments",
     events: [
+      { type: "deployment.approval_requested", label: "Waiting for approval", name: "Deployment waiting for approval", hint: "A deployment needs an approver before it rolls out." },
       { type: "deployment.approved", label: "Approved", name: "Deployment approved", hint: "A teammate approved a deployment." },
       { type: "deployment.published", label: "Rollout step went live", name: "Deployment rollout step went live", hint: "More installs can now get the update." },
       { type: "deployment.paused", label: "Paused", name: "Deployment paused", hint: "Someone paused a rollout." },

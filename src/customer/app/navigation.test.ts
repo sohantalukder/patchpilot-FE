@@ -20,10 +20,10 @@ describe("navigation", () => {
 
   it("nests the Settings screens: the organization's first, Billing for billing readers, your own last", () => {
     expect(settingsPages("o1", "/orgs/o1/settings/webhooks", Role.ADMIN).map((t) => `${t.label}${t.active ? "*" : ""}`)).toEqual([
-      "General", "Members", "Billing", "Webhooks*", "Support access", "Data export", "Account", "Security",
+      "General", "Members", "Billing", "Webhooks*", "Support access", "Data export", "Notifications", "Account", "Security",
     ]);
-    expect(settingsPages("o1", "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["General", "Members", "Account", "Security"]);
-    expect(settingsPages("o1", "/orgs/o1", Role.BILLING).map((t) => t.label)).toEqual(["General", "Members", "Billing", "Account", "Security"]);
+    expect(settingsPages("o1", "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["General", "Members", "Notifications", "Account", "Security"]);
+    expect(settingsPages("o1", "/orgs/o1", Role.BILLING).map((t) => t.label)).toEqual(["General", "Members", "Billing", "Notifications", "Account", "Security"]);
   });
 
   it("keeps an app section active on its detail pages", () => {
