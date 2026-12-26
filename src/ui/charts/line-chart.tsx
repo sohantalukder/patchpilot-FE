@@ -127,7 +127,8 @@ export function LineChart({ days, series, label, format = (n) => n.toLocaleStrin
           <span>{dayLabel(days[n - 1]!)}</span>
         </figcaption>
       ) : null}
-      <table className="sr-only">
+      <div className="sr-only">
+        <table>
         <caption>{label}</caption>
         <thead>
           <tr>
@@ -150,6 +151,7 @@ export function LineChart({ days, series, label, format = (n) => n.toLocaleStrin
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }

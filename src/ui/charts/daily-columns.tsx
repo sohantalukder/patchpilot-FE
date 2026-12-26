@@ -72,7 +72,8 @@ export function DailyColumns({ points, unit, label }: Props) {
           <span>{dayLabel(points[points.length - 1]!.day)}</span>
         </figcaption>
       ) : null}
-      <table className="sr-only">
+      <div className="sr-only">
+        <table>
         <caption>{label}</caption>
         <thead>
           <tr>
@@ -89,6 +90,7 @@ export function DailyColumns({ points, unit, label }: Props) {
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }
