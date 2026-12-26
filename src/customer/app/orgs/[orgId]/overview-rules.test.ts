@@ -1,7 +1,7 @@
 import { DeploymentState, DeploymentTrack, Platform, type Deployment } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
-import { channelChips, compact, liveChannels, nearQuota } from "./overview-rules";
+import { channelChips, compact, liveChannels } from "./overview-rules";
 
 describe("org overview rules", () => {
   it("lists live and paused channels, production first", () => {
@@ -34,13 +34,6 @@ describe("org overview rules", () => {
       { channel: "production", platforms: [Platform.ANDROID, Platform.IOS], basisPoints: 1000, paused: false },
       { channel: "staging", platforms: [Platform.ANDROID], basisPoints: 10000, paused: false },
     ]);
-  });
-
-  it("warns from 80% of the activations until the limit is passed", () => {
-    expect(nearQuota(3999, 5000, false)).toBe(false);
-    expect(nearQuota(4000, 5000, false)).toBe(true);
-    expect(nearQuota(5200, 5000, true)).toBe(false);
-    expect(nearQuota(0, 0, false)).toBe(false);
   });
 
   it("writes compact numbers", () => {

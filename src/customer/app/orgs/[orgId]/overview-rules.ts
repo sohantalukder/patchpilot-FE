@@ -44,11 +44,3 @@ export function channelChips(deployments: Deployment[]): ChannelChip[] {
   }
   return [...chips.values()];
 }
-
-/** The quota strip shows from this share of the month's activations, before the limit's hold banner takes over. */
-export const QUOTA_WARN_AT = 0.8;
-
-/** Whether the org home should show the quota strip: near the limit but not yet past it (the banner covers that). */
-export function nearQuota(used: number, limit: number, overLimit: boolean): boolean {
-  return !overLimit && limit > 0 && used >= limit * QUOTA_WARN_AT;
-}

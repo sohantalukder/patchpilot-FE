@@ -29,6 +29,7 @@ export const orgKeys = {
   installation: (orgId: string, appId: string, installationId: string) => ["org", orgId, "app", appId, "installation", installationId] as const,
   billing: (orgId: string) => ["org", orgId, "billing"] as const,
   usageSummary: (orgId: string) => ["org", orgId, "usage-summary"] as const,
+  silentApps: (orgId: string) => ["org", orgId, "silent-apps"] as const,
   plans: (orgId: string) => ["org", orgId, "plans"] as const,
   supportGrants: (orgId: string) => ["org", orgId, "support-grants"] as const,
   activity: (orgId: string) => ["org", orgId, "activity"] as const,
@@ -130,6 +131,10 @@ export async function getBilling(orgId: string) {
 
 export async function listPlans(orgId: string) {
   return (await api.billing.listPlans({ organizationId: orgId })).plans;
+}
+
+export async function listSilentApps(orgId: string) {
+  return (await api.analytics.listSilentApps({ organizationId: orgId })).apps;
 }
 
 export async function getUsage(orgId: string) {

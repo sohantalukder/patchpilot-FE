@@ -25,20 +25,25 @@ function signedInAs(myRole: string) {
 }
 
 describe("OrganizationDetail", () => {
-  it("shows a quota line near the limit and no usage panel", async () => {
+  it("shows this month's usage by app with a link to billing, and apps that stopped reporting", async () => {
     reply("GetMe", ok({ identityId: "i1" }));
     reply("GetOrganization", ok({ organization: { id: "o1", name: "Acme", myRole: "ROLE_OWNER" } }));
-    reply("ListApps", ok({}));
+    reply("ListApps", ok({ apps: [{ id: "a1", name: "Shop" }] }));
     reply("ListMembers", ok({ members: [] }));
-    reply("GetUsage", ok({ plan: { name: "Free", monthlyActivations: 5000 }, activationsUsed: "4200", resetTime: "2027-01-01T00:00:00Z" }));
+    reply("ListSilentApps", ok({ apps: [{ appId: "a1", name: "Shop", lastReportTime: "2026-12-24T10:00:00Z" }] }));
+    reply("GetUsage", ok({ plan: { name: "Free", monthlyActivations: 5000, maxApps: 2 }, activationsUsed: "4200", appsUsed: 1, byApp: [{ appId: "a1", activations: "4200" }], resetTime: "2027-01-01T00:00:00Z" }));
     renderWithClient(
       <SessionGate returnTo="/orgs/o1">
         <OrganizationDetail orgId="o1" />
       </SessionGate>,
     );
-    expect(await screen.findByText("4,200 of 5,000 activations")).toBeTruthy();
+    expect(await screen.findByText("4,200", { selector: ".text-2xl" })).toBeTruthy();
+    expect(screen.getByText(/of 5,000 activations on Free/)).toBeTruthy();
+    expect(screen.getByRole("meter", { name: "Activations used this month" }).getAttribute("aria-valuenow")).toBe("4200");
+    expect(screen.getByText("1 of 2 apps")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Plan and usage" }).getAttribute("href")).toBe("/orgs/o1/settings/billing");
-    expect(screen.queryByRole("meter")).toBeNull();
+    expect(await screen.findByText("An app with a live rollout stopped reporting.")).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: "Shop" }).some((l) => l.getAttribute("href") === "/orgs/o1/apps/a1/insights")).toBe(true);
   });
 
   it("shows the organization and lets owners register apps", async () => {

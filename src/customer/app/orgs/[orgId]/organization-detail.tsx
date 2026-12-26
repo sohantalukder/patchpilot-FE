@@ -14,11 +14,12 @@ import { AppsSection } from "./apps-section";
 import { HoldBanner } from "./hold-banner";
 import { OrgPage } from "./org-page";
 import { getUsage, listApps, listMembers, orgKeys } from "./queries";
-import { QuotaStrip } from "./quota-strip";
+import { SilentAppsBanner } from "./silent-apps-banner";
+import { UsagePanel } from "./usage-panel";
 
 /**
- * The organization's home: plan and team at a glance, a hold banner or a quota line when the month's activations
- * call for one, and a table of every app with what production and staging serve now.
+ * The organization's home: plan and team at a glance, a hold banner when the month's activations call for one, apps
+ * that stopped reporting, this month's usage, and a table of every app with what production and staging serve now.
  */
 export function OrganizationDetail({ orgId }: { orgId: string }) {
   const members = useQuery({ queryKey: orgKeys.members(orgId), queryFn: () => listMembers(orgId) });
@@ -59,7 +60,8 @@ export function OrganizationDetail({ orgId }: { orgId: string }) {
                 ) : null
               }
             />
-            {usage.data ? <QuotaStrip orgId={orgId} usage={usage.data} canReadBilling={canReadBilling(org.myRole)} /> : null}
+            <SilentAppsBanner orgId={orgId} />
+            {usage.data && apps.data ? <UsagePanel orgId={orgId} usage={usage.data} apps={apps.data} canReadBilling={canReadBilling(org.myRole)} /> : null}
             <AppsSection orgId={orgId} canRegister={canManage(org.myRole)} activations={activations} registering={registering} onRegistering={setRegistering} />
           </div>
         );
