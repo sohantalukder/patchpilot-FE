@@ -278,7 +278,7 @@ const result = await checkForUpdate(); // { status, updateId, error }`}
         </p>
         <p>
           Each event carries a random ID, its type, a time in seconds and the update ID. A batch adds the app&apos;s IDs, the platform,
-          runtime, channel and the installation ID. There is no device model, advertising ID, IP address, user data, log or stack trace.
+          runtime, channel and the installation ID. Since SDK 0.2.0 it also carries the OS version, cut to major and minor (Android 14, iOS 18.2), and the SDK version. There is no device model, advertising ID, IP address, user data, log or stack trace.
           Events wait in a file of at most 200 (the oldest go first) and are sent after an update check, in the same background call.
         </p>
         <p>
