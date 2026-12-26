@@ -33,15 +33,18 @@ export function VerifyCode({ returnTo: rawReturnTo }: { returnTo: string | null 
   const [now, setNow] = useState(() => Date.now());
   const input = useRef<HTMLInputElement>(null);
 
-  const load = useCallback(async () => {
-    const res = await fetch(api, { cache: "no-store" });
-    if (res.status === 401) return setEnded(true);
-    if (res.ok) setStatus(await res.json());
-  }, []);
+  const load = useCallback(
+    () =>
+      fetch(api, { cache: "no-store" }).then(async (res) => {
+        if (res.status === 401) setEnded(true);
+        else if (res.ok) setStatus(await res.json());
+      }),
+    [],
+  );
   useEffect(() => {
-    void load();
+    const first = setTimeout(() => void load(), 0);
     const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    return () => (clearTimeout(first), clearInterval(t));
   }, [load]);
 
   async function verify(value: string, event?: FormEvent) {
