@@ -268,8 +268,8 @@ importers:
         specifier: 2.4.2
         version: 2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
       '@sohantalukder/patchpilot-rpc':
-        specifier: file:/private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz
-        version: file:../../../../../../private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz
+        specifier: 0.9.0
+        version: 0.9.0
     devDependencies:
       '@patchpilot/config':
         specifier: workspace:*
@@ -1789,9 +1789,8 @@ packages:
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
 
-  '@sohantalukder/patchpilot-rpc@file:../../../../../../private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz':
-    resolution: {integrity: sha512-cztbG1tUQULquRct07dD9WPtFWdp/yxIaoiBtB8lymXYXWDE6OmMdnRJrQZVW/XIzyTvzhPiwD/txhvNh2N3FQ==, tarball: file:../../../../../../private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz}
-    version: 0.9.0
+  '@sohantalukder/patchpilot-rpc@0.9.0':
+    resolution: {integrity: sha512-Wm15fmsxH9zbtaApWLbmyd9VPXjChrXnT5Aym8h5wrp6XF1YEKD46azZiVwQMGCeRPoEVvfraZSwoLXggWkuIA==, tarball: https://npm.pkg.github.com/download/@sohantalukder/patchpilot-rpc/0.9.0/5e65ff182ecfdb5aa6070dbae65c5484d21cacca}
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
@@ -5040,7 +5039,7 @@ snapshots:
 
   '@rtsao/scc@1.1.0': {}
 
-  '@sohantalukder/patchpilot-rpc@file:../../../../../../private/tmp/claude-501/-Users-sohantalukder-Development-Practices-patchpilot/62faf723-e56c-4573-b400-9430265580fa/scratchpad/sohantalukder-patchpilot-rpc-0.9.0.tgz':
+  '@sohantalukder/patchpilot-rpc@0.9.0':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
