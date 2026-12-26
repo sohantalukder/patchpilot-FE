@@ -23,12 +23,13 @@ import { FleetStrip } from "./fleet-strip";
 import { FrameworkSetting } from "./framework-setting";
 import { ReleasesTable } from "./releases-table";
 import { DataSetup } from "./data-setup";
+import { StoreSummary } from "./store/store-summary";
 
 const viewAll = "inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground";
 
 /**
  * The app's overview, channel first: what each channel serves on each platform with its health and controls, then
- * the fleet's numbers, store releases and recent deployments. Apps that aren't React Native have no code updates, so
+ * what each store serves, the fleet's numbers, store releases and recent deployments. Apps that aren't React Native have no code updates, so
  * they skip the fleet and releases and lead to Data.
  */
 export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
@@ -100,6 +101,8 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
           <ChannelList orgId={orgId} app={a} deployments={deployments.data} isOwner={myRole === Role.OWNER} />
         )}
       </Section>
+
+      <StoreSummary orgId={orgId} appId={appId} />
 
       {code ? (
         <Section id="fleet" title="Fleet" description="Installations reporting telemetry, counted once a day; a reinstall counts as new.">

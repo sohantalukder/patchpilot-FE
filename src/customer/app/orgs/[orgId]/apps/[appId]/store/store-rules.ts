@@ -238,3 +238,16 @@ export function requesterLabel(a: Pick<StoreAction, "requestedByMe" | "requested
   if (a.requestedByMe) return a.requestedByToken ? "You, from the CLI" : "You";
   return a.requestedByToken ? "Another member, from the CLI" : "Another member";
 }
+
+/**
+ * Per platform, the release the overview leads with: the newest live production one (Play's production track or
+ * the App Store), else the newest of any track. Superseded rows are history. Releases come newest first.
+ */
+export function summaryReleases(releases: StoreRelease[]): StoreRelease[] {
+  const live = releases.filter((r) => r.status !== "superseded");
+  const platforms = [...new Set(live.map((r) => r.platform))].sort();
+  return platforms.map((p) => {
+    const mine = live.filter((r) => r.platform === p);
+    return mine.find((r) => r.track === "production" || r.track === "app_store") ?? mine[0]!;
+  });
+}

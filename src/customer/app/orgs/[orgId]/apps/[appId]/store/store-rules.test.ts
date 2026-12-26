@@ -13,6 +13,7 @@ import {
   requesterLabel,
   reviewLabel,
   shortDigest,
+  summaryReleases,
   trackLabel,
   versionCodes,
 } from "./store-rules";
@@ -137,5 +138,16 @@ describe("requesterLabel", () => {
   it("names you or another member, and the CLI", () => {
     expect(requesterLabel({ requestedByMe: true, requestedByToken: false })).toBe("You");
     expect(requesterLabel({ requestedByMe: false, requestedByToken: true })).toBe("Another member, from the CLI");
+  });
+});
+
+describe("summaryReleases", () => {
+  it("leads with each platform's newest live production release, else its newest", () => {
+    const a = rel({ id: "a", track: "internal", status: "completed" });
+    const b = rel({ id: "b", track: "production", status: "superseded" });
+    const c = rel({ id: "c", track: "production", status: "in_progress" });
+    const d = rel({ id: "d", platform: Platform.IOS, track: "testflight", status: "ready" });
+    expect(summaryReleases([a, b, c, d]).map((r) => r.id)).toEqual(["c", "d"]);
+    expect(summaryReleases([b])).toEqual([]);
   });
 });
