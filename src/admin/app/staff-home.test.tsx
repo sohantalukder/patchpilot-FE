@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SessionGate } from "./session-gate";
 import { StaffHome } from "./staff-home";
 import { StaffRolesPage } from "./staff-roles-page";
-import { calls, ok, renderWithClient, reply, resetApi, signedOut, unavailable, choose, openSelect } from "./test-utils";
+import { bodies, calls, ok, renderWithClient, reply, resetApi, signedOut, unavailable, choose, openSelect } from "./test-utils";
 
 vi.mock("./api", async () => ({ api: (await import("./test-utils")).testApi }));
 
@@ -117,5 +117,16 @@ describe("staff console", () => {
     const again = await screen.findByRole("link", { name: "Sign in again" });
     expect(again.getAttribute("href")).toBe("/api/v1/auth/login?returnTo=%2Fstaff&reauth=true");
     expect(document.body.textContent).not.toContain("reauthentication required");
+  });
+
+  it("ends another staff member's sessions after a confirmation, never offered on your own row", async () => {
+    asAdmin();
+    reply("EndStaffSessions", ok());
+    await screen.findByRole("list", { name: "Roles of Bob" });
+    expect(screen.getAllByRole("button", { name: "End sessions" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "End sessions" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign Bob out everywhere" }));
+    expect(await screen.findByText("Signed out everywhere.")).toBeTruthy();
+    expect(bodies.EndStaffSessions?.[0]).toMatchObject({ identityId: bob.identityId });
   });
 });

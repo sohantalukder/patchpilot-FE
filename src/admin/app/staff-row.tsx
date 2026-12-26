@@ -5,6 +5,7 @@ import type { StaffMember, StaffRole } from "@patchpilot/api/admin";
 import { rpcCode } from "@patchpilot/api/errors";
 import { SelectField } from "@patchpilot/ui/select-field";
 import { buttonClass } from "@patchpilot/ui/buttons";
+import { ConfirmButton } from "@patchpilot/ui/confirm-button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -23,17 +24,21 @@ export const staffGrid = "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1
 /** Field label: visible when the row is stacked, screen-reader only once the list header shows the columns. */
 const fieldLabel = "mb-1 block text-xs font-medium text-muted-foreground md:sr-only";
 
-type Change = { kind: "grant" | "revoke"; role: StaffRole };
+type Change = { kind: "grant" | "revoke"; role: StaffRole } | { kind: "end" };
 
-/** One staff member: roles with revoke, and grant for roles they lack. Not offered on your own row. */
+/** One staff member: roles with revoke, grant for roles they lack, and ending all their sessions. Not offered on your own row. */
 export function StaffRow({ member, isMe }: { member: StaffMember; isMe: boolean }) {
   const client = useQueryClient();
   const missing = staffRoles.filter((r) => !member.roles.includes(r));
   const [toGrant, setToGrant] = useState<StaffRole | undefined>(missing[0]);
   const change = useMutation({
-    mutationFn: async ({ kind, role }: Change) => {
-      const req = { identityId: member.identityId, role };
-      await (kind === "grant" ? api.staff.grantStaffRole(req) : api.staff.revokeStaffRole(req));
+    mutationFn: async (c: Change) => {
+      if (c.kind === "end") {
+        await api.staff.endStaffSessions({ identityId: member.identityId });
+        return;
+      }
+      const req = { identityId: member.identityId, role: c.role };
+      await (c.kind === "grant" ? api.staff.grantStaffRole(req) : api.staff.revokeStaffRole(req));
     },
     onSuccess: () => client.invalidateQueries({ queryKey: staffKey }),
   });
@@ -109,6 +114,21 @@ export function StaffRow({ member, isMe }: { member: StaffMember; isMe: boolean 
         ) : (
           <span className="text-sm text-muted-foreground">{isMe ? "Not on your own account" : "Has every role"}</span>
         )}
+        {!isMe ? (
+          <div className="mt-3">
+            <ConfirmButton
+              label="End sessions"
+              confirmLabel={`Sign ${name} out everywhere`}
+              onConfirm={() => change.mutate({ kind: "end" })}
+              pending={change.isPending}
+            />
+          </div>
+        ) : null}
+        {change.isSuccess && change.variables?.kind === "end" ? (
+          <p role="status" className="mt-2 text-sm text-muted-foreground">
+            Signed out everywhere.
+          </p>
+        ) : null}
       </div>
     </li>
   );
