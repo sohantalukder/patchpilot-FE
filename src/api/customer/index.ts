@@ -18,7 +18,7 @@ import { createTransport, type FetchLike } from "../transport";
 
 export type { GetMeData as Me } from "@sohantalukder/patchpilot-rpc/customer/v1";
 export type { ApiToken } from "@sohantalukder/patchpilot-rpc/customer/v1/api_token";
-export { Platform, UpdateStatus, type App, type Channel, type Release, type Runtime, type SigningKey, type SigningRoot, type Update, type UpdateFile } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
+export { Framework, Platform, UpdateStatus, type App, type Channel, type Release, type Runtime, type SigningKey, type SigningRoot, type Update, type UpdateFile } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
 export type { FunnelPoint, GetAppUsageData, GetUpdateHealthData, UsagePoint } from "@sohantalukder/patchpilot-rpc/customer/v1/analytics";
 export type { SupportGrant } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 export type { AttachmentUpload, Ticket, TicketAttachment, TicketMessage, TicketSummary } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
