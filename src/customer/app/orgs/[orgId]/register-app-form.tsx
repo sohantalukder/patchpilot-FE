@@ -1,6 +1,6 @@
 "use client";
 
-import { Platform, type App } from "@patchpilot/api/customer";
+import { Framework, Platform, type App } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
 import { Checkbox } from "@patchpilot/ui/components/checkbox";
 import { buttonClass } from "@patchpilot/ui/buttons";
@@ -11,8 +11,10 @@ import { useState, type FormEvent } from "react";
 
 import { actionErrorMessage } from "../../action-error";
 import { api } from "../../api";
+import { frameworks, hasCodeUpdates, sdkGuides } from "../../framework";
 import { listStyle } from "../../list-styles";
 import { nameError } from "../../name-rule";
+import { routes } from "../../routes";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { platformLabel, slugError, slugFromName, storeIdError } from "./app-rules";
 import { orgKeys } from "./queries";
@@ -47,12 +49,20 @@ function Steps({ current }: { current: 1 | 2 }) {
 
 type Errors = Partial<Record<"name" | "slug" | "platforms" | `store-${Platform}`, string>>;
 
+/** The CLI steps after registering: store builds for React Native, a schema and the embedded file for the others. */
+function cliSteps(app: App): string {
+  const start = `patchpilot login --api-url <API URL>\npatchpilot init --app ${app.slug}\n`;
+  if (hasCodeUpdates(app)) return `${start}patchpilot doctor\npatchpilot release register --platform android --version 1.0.0 --build 1`;
+  return `${start}patchpilot data schema create --file schema.json\npatchpilot data embed --schema <name@major> --platform android --delivery-url <delivery URL>`;
+}
+
 /** Registers an app in two steps: details, then the CLI's next steps. */
 export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: () => void }) {
   const client = useQueryClient();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
+  const [framework, setFramework] = useState(Framework.REACT_NATIVE);
   const [enabled, setEnabled] = useState<Record<number, boolean>>({ [Platform.ANDROID]: true, [Platform.IOS]: true });
   const [storeIds, setStoreIds] = useState<Record<number, string>>({});
   const [errors, setErrors] = useState<Errors>({});
@@ -63,6 +73,7 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
         organizationId: orgId,
         name: name.trim(),
         slug,
+        framework,
         platforms: platforms.filter((p) => enabled[p]).map((p) => ({ platform: p, storeId: (storeIds[p] ?? "").trim() })),
       }),
     onSuccess: (res) => {
@@ -92,23 +103,37 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
   }
 
   if (created) {
-    const appHref = `/orgs/${encodeURIComponent(orgId)}/apps/${encodeURIComponent(created.id)}`;
+    const code = hasCodeUpdates(created);
+    const guides = sdkGuides(created.framework);
     return (
       <div className={listStyle.panel}>
         <Steps current={2} />
         <p className="font-semibold">Registered {created.name}.</p>
         <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          Next, link your project with the PatchPilot CLI. React Native apps register each store build for code updates; Flutter, Kotlin, Swift
-          and KMP apps ship config, flags and files from the app&apos;s Data page. Production and staging channels were created; production is
-          protected.
+          {code
+            ? "Next, link your project with the PatchPilot CLI and register each store build for code updates."
+            : "Next, link your project with the PatchPilot CLI, create a schema for its config and write the embedded file your store build ships with."}{" "}
+          Production and staging channels were created; production is protected.
         </p>
-        <pre className="mt-4 overflow-x-auto rounded-md border bg-muted/50 p-4 font-mono text-[13px] leading-6">
-          {`patchpilot login --api-url <API URL>\npatchpilot init --app ${created.slug}\npatchpilot doctor\npatchpilot release register --platform android --version 1.0.0 --build 1`}
-        </pre>
-        <p className="mt-2 text-sm text-muted-foreground">The CLI needs an API token with the apps:read and releases:write scopes.</p>
+        <pre className="mt-4 overflow-x-auto rounded-md border bg-muted/50 p-4 font-mono text-[13px] leading-6">{cliSteps(created)}</pre>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The CLI needs an API token with the {code ? "apps:read and releases:write" : "apps:read, data:read and data:write"} scopes.
+        </p>
+        {guides.length > 0 ? (
+          <ul aria-label="SDK guides" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {guides.map((g) => (
+              <li key={g.href}>
+                <a href={g.href} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">
+                  {g.label}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href={appHref} className={buttonClass.primary}>
-            Open {created.name}
+          <Link href={code ? routes.app(orgId, created.id) : routes.appData(orgId, created.id)} className={buttonClass.primary}>
+            {code ? `Open ${created.name}` : "Open Data"}
           </Link>
           <button type="button" onClick={onClose} className={buttonClass.secondary}>
             Done
@@ -142,6 +167,31 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
         hint="Used by the CLI (patchpilot init --app <slug>). Can't be changed later."
         error={errors.slug}
       />
+      <fieldset>
+        <legend className="text-sm font-medium">Framework</legend>
+        <p className="mt-1 text-sm text-muted-foreground">Code updates are for React Native. Every framework gets Data. Owners and admins can change this later.</p>
+        <div className="mt-2 grid gap-3 md:grid-cols-2">
+          {frameworks.map((f) => (
+            <label
+              key={f.value}
+              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors has-[:checked]:border-foreground/25 has-[:checked]:bg-muted/40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+            >
+              <input
+                type="radio"
+                name="framework"
+                value={f.value}
+                checked={framework === f.value}
+                onChange={() => setFramework(f.value)}
+                className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-none"
+              />
+              <span>
+                <span className="block text-sm font-semibold">{f.label}</span>
+                <span className="block text-sm text-muted-foreground">{f.hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <fieldset aria-describedby={errors.platforms ? "platforms-error" : undefined}>
         <legend className="text-sm font-medium">Platforms</legend>
         {errors.platforms ? (
