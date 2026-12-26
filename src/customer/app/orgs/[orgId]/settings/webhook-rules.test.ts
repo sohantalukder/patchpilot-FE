@@ -1,11 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { deliveryStatus, eventLabel, urlError } from "./webhook-rules";
+import { deliveryStatus, eventLabel, offeredGroups, urlError } from "./webhook-rules";
 
 describe("webhook rules", () => {
-  it("names event types and keeps unknown ones as they are", () => {
+  it("names event types in words, unknown ones too", () => {
     expect(eventLabel("guardrail.paused")).toBe("Guardrail paused a rollout");
-    expect(eventLabel("deployment.renamed")).toBe("deployment.renamed");
+    expect(eventLabel("deployment.approved")).toBe("Deployment approved");
+    expect(eventLabel("store.rollout_changed")).toBe("Store rollout changed");
+    expect(eventLabel("deployment.renamed")).toBe("Deployment renamed");
+    expect(eventLabel("webhook.test")).toBe("Test event");
+  });
+
+  it("groups the offered events and keeps undescribed ones in Other", () => {
+    const groups = offeredGroups(["deployment.paused", "store.synced", "store.recalled"]);
+    expect(groups.map((g) => [g.title, g.events.map((e) => e.type)])).toEqual([
+      ["Deployments", ["deployment.paused"]],
+      ["App stores", ["store.synced"]],
+      ["Other", ["store.recalled"]],
+    ]);
   });
 
   it("puts delivery states in words", () => {

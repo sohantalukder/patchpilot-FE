@@ -1,10 +1,10 @@
 "use client";
 
 import { EmptyState, Section, Loading } from "@patchpilot/ui/page";
+import { SearchField } from "@patchpilot/ui/search-field";
 import { SelectField } from "@patchpilot/ui/select-field";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { useEndSessionOnUnauthenticated } from "../../session";
@@ -48,17 +48,7 @@ export function AppsSection(props: {
     body = (
       <>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="relative min-w-48 flex-1 sm:max-w-72">
-            <span className="sr-only">Search apps</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search apps"
-              className="h-8 w-full rounded-md border bg-background pr-3 pl-9 text-[13px] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            />
-          </label>
+          <SearchField label="Search apps" value={search} onChange={setSearch} />
           <SelectField label="Platform" hideLabel value={platform} onValueChange={(v) => setPlatform(v as PlatformFilter)} triggerClassName="h-8 w-36 text-[13px]"
             options={[{ value: "all", label: "All platforms" }, { value: "android", label: "Android" }, { value: "ios", label: "iOS" }]} />
           <SelectField label="Sort" hideLabel value={sort} onValueChange={(v) => setSort(v as AppSort)} triggerClassName="h-8 w-44 text-[13px]"

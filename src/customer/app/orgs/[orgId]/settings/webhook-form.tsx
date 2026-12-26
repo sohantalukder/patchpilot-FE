@@ -13,7 +13,7 @@ import { api } from "../../../api";
 import { listStyle } from "../../../list-styles";
 import { useEndSessionOnUnauthenticated } from "../../../session";
 import { orgKeys } from "../queries";
-import { defaultEvents, eventLabel, urlError } from "./webhook-rules";
+import { defaultEvents, offeredGroups, urlError } from "./webhook-rules";
 
 /** Adds an endpoint. Its signing secret lives only in this component's state until Done. */
 export function WebhookForm({ orgId, eventTypes }: { orgId: string; eventTypes: string[] }) {
@@ -88,20 +88,41 @@ export function WebhookForm({ orgId, eventTypes }: { orgId: string; eventTypes: 
             {eventsProblem}
           </p>
         ) : null}
-        <div className="mt-2 grid gap-x-6 sm:grid-cols-2">
-          {eventTypes.map((type) => (
-            <label key={type} className="flex min-h-10 cursor-pointer items-start gap-2.5 py-1.5 text-sm">
-              <Checkbox
-                checked={events.includes(type)}
-                onCheckedChange={(on) => setEvents(on === true ? [...events, type] : events.filter((e) => e !== type))}
-                className="mt-0.5"
-              />
-              <span>
-                {eventLabel(type)}
-                <code className="block font-mono text-xs text-muted-foreground">{type}</code>
-              </span>
-            </label>
-          ))}
+        <div className="mt-3 space-y-5">
+          {offeredGroups(eventTypes).map((group) => {
+            const types = group.events.map((e) => e.type);
+            const chosen = types.filter((t) => events.includes(t)).length;
+            return (
+              <fieldset key={group.title}>
+                <div className="flex items-baseline justify-between gap-3 border-b border-border pb-1.5">
+                  <legend className="text-sm font-medium text-foreground">{group.title}</legend>
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    onClick={() => setEvents(chosen === types.length ? events.filter((e) => !types.includes(e)) : [...new Set([...events, ...types])])}
+                    aria-label={`${chosen === types.length ? "Clear" : "Choose all"} ${group.title.toLowerCase()} events`}
+                  >
+                    {chosen === types.length ? "Clear" : "Choose all"}
+                  </button>
+                </div>
+                <div className="mt-1 grid gap-x-6 sm:grid-cols-2">
+                  {group.events.map((e) => (
+                    <label key={e.type} className="flex min-h-11 cursor-pointer items-start gap-2.5 py-2 text-sm">
+                      <Checkbox
+                        checked={events.includes(e.type)}
+                        onCheckedChange={(on) => (setEvents(on === true ? [...events, e.type] : events.filter((x) => x !== e.type)), setEventsProblem(undefined))}
+                        className="mt-0.5"
+                      />
+                      <span className="min-w-0">
+                        <span className="block font-medium">{e.label}</span>
+                        {e.hint ? <span className="block text-muted-foreground">{e.hint}</span> : null}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          })}
         </div>
       </fieldset>
       <button type="submit" disabled={create.isPending} className={`mt-5 ${buttonClass.primary}`}>

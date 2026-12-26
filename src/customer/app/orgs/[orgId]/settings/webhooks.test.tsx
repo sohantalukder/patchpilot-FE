@@ -29,6 +29,21 @@ describe("Webhooks", () => {
     });
   });
 
+  it("chooses or clears a whole group of events", async () => {
+    reply("ListWebhooks", ok({ webhooks: [], eventTypes: types, enabled: true }));
+    reply("CreateWebhook", ok({ webhook: hook, secret: "ppwh_secret-shown-once" }));
+    renderWithClient(<Webhooks orgId="o1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose all deployments events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose all rollout safety events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear rollout safety events" }));
+    fireEvent.change(screen.getByLabelText("Endpoint URL"), { target: { value: "https://hooks.example.com/patchpilot" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add endpoint" }));
+    await screen.findByDisplayValue("ppwh_secret-shown-once");
+    expect(new Set((bodies.CreateWebhook?.[0] as { eventTypes: string[] }).eventTypes)).toEqual(
+      new Set(["deployment.approved", "deployment.published", "deployment.paused", "deployment.resumed", "deployment.withdrawn", "quota.threshold"]),
+    );
+  });
+
   it("checks the URL before asking the API", async () => {
     reply("ListWebhooks", ok({ webhooks: [], eventTypes: types, enabled: true }));
     renderWithClient(<Webhooks orgId="o1" />);
@@ -58,7 +73,7 @@ describe("Webhooks", () => {
     reply("RotateWebhookSecret", ok({ webhook: hook, secret: "ppwh_rotated-secret" }));
     renderWithClient(<Webhooks orgId="o1" />);
     expect(await screen.findByText(hook.url)).toBeTruthy();
-    expect(screen.getByText("Deployment paused · Activations at 80% and 100% of the plan")).toBeTruthy();
+    expect(screen.getByText("Deployment paused · Activations near your limit")).toBeTruthy();
     expect(screen.queryByText(/w-0001|d-0001/)).toBeNull();
     const log = await screen.findByRole("list", { name: "Recent deliveries" });
     expect(within(log).getByText("Delivered")).toBeTruthy();

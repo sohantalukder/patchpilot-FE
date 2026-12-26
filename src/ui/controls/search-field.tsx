@@ -1,0 +1,26 @@
+"use client";
+
+import { Search } from "lucide-react";
+
+/** A list's search box: an always-present label for screen readers, a magnifier, and the browser's clear button. */
+export function SearchField({ label, value, onChange, className = "min-w-48 flex-1 sm:max-w-72" }: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}) {
+  return (
+    <label className={`relative ${className}`}>
+      <span className="sr-only">{label}</span>
+      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <input
+        type="search"
+        value={value}
+        maxLength={100}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={label}
+        className="h-8 w-full rounded-md border bg-background pr-3 pl-9 text-[13px] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      />
+    </label>
+  );
+}

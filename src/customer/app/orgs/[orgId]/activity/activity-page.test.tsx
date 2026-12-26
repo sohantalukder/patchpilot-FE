@@ -1,8 +1,8 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SessionGate } from "../../../session-gate";
-import { calls, ok, renderWithClient, reply, resetApi } from "../../../test-utils";
+import { bodies, calls, ok, renderWithClient, reply, resetApi } from "../../../test-utils";
 import { ActivityPage } from "./activity-page";
 
 vi.mock("../../../api", async () => ({ api: (await import("../../../test-utils")).testApi }));
@@ -32,6 +32,24 @@ describe("ActivityPage", () => {
     expect(screen.getByText("Ola Owner")).toBeTruthy();
     expect(screen.getByText("Refused")).toBeTruthy();
     expect(screen.queryByText(/0194f1c2/)).toBeNull();
+  });
+
+  it("pages with the API's token and searches once typing stops", async () => {
+    const ev = (id: string) => ({ id, occurTime: "2026-12-25T11:00:00Z", action: "deployment.hold", outcome: "success", actorType: "system", actorName: "PatchPilot" });
+    reply("ListAuditEvents", ok({ events: [ev("e1")], nextPageToken: "t2" }), ok({ events: [ev("e2")] }), ok({ events: [] }));
+    render("ROLE_OWNER");
+    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
+    expect(await screen.findByText("Page 2")).toBeTruthy();
+    expect(bodies.ListAuditEvents?.[1]).toMatchObject({ pageToken: "t2", pageSize: 50 });
+    expect((screen.getByRole("button", { name: /Next/ }) as HTMLButtonElement).disabled).toBe(true);
+
+    const box = screen.getByLabelText("Search by who or what");
+    fireEvent.change(box, { target: { value: "o" } });
+    fireEvent.change(box, { target: { value: "ola" } });
+    expect(await screen.findByText("Nothing matches.")).toBeTruthy();
+    await waitFor(() => expect(bodies.ListAuditEvents?.at(-1)).toMatchObject({ search: "ola" }));
+    expect(bodies.ListAuditEvents?.some((b) => (b as { search?: string }).search === "o")).toBe(false);
+    expect(bodies.ListAuditEvents?.at(-1)).not.toHaveProperty("pageToken", "t2");
   });
 
   it("keeps developers out without loading the log", async () => {
