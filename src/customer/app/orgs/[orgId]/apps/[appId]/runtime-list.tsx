@@ -23,7 +23,7 @@ export function RuntimeList({ orgId, appId }: { orgId: string; appId: string }) 
   } else if (runtimes.isError) {
     body = <LoadError what="the runtimes" onRetry={() => void runtimes.refetch()} retrying={runtimes.isFetching} />;
   } else if (runtimes.data.length === 0) {
-    body = <EmptyState title="No runtimes yet.">Registering a React Native release registers its runtime. Other frameworks don&apos;t have runtimes.</EmptyState>;
+    body = <EmptyState title="No runtimes yet.">Registering a release registers its runtime.</EmptyState>;
   } else {
     body = (
       <DataTable

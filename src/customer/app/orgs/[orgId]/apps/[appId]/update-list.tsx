@@ -31,14 +31,7 @@ export function UpdateList({ orgId, appId }: { orgId: string; appId: string }) {
   } else if (updates.data.length === 0) {
     body = (
       <EmptyState title="No updates yet.">
-        <p>
-          Code updates are for React Native apps: upload a Hermes bundle and its assets, then sign the draft with your content key. The key never
-          leaves your machine. Flutter, Kotlin, Swift and KMP apps can&apos;t take code updates; ship config, flags and files from{" "}
-          <Link href={routes.appData(orgId, appId)} className="font-medium text-foreground underline underline-offset-4">
-            Data
-          </Link>{" "}
-          instead.
-        </p>
+        <p>Upload a Hermes bundle and its assets, then sign the draft with your content key. The key never leaves your machine.</p>
         <div className="mt-4 text-left">
           <CliCommand command={(app.data?.platforms ?? []).map((p) => updateCreateCommand(p.platform)).join("\n") || updateCreateCommand(Platform.ANDROID)} />
         </div>
