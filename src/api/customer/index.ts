@@ -7,6 +7,7 @@ import { Apps } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
 import { Billing } from "@sohantalukder/patchpilot-rpc/customer/v1/billing";
 import { Data } from "@sohantalukder/patchpilot-rpc/customer/v1/data";
 import { Deployments } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
+import { EmailAlerts } from "@sohantalukder/patchpilot-rpc/customer/v1/email_alerts";
 import { Exports } from "@sohantalukder/patchpilot-rpc/customer/v1/export";
 import { Organizations } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 import { Store } from "@sohantalukder/patchpilot-rpc/customer/v1/store";
@@ -46,6 +47,7 @@ export function createCustomerApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     tickets: dataClient(createClient(Tickets, transport)),
     exports: dataClient(createClient(Exports, transport)),
     webhooks: dataClient(createClient(Webhooks, transport)),
+    emailAlerts: dataClient(createClient(EmailAlerts, transport)),
     data: dataClient(createClient(Data, transport)),
     store: dataClient(createClient(Store, transport)),
   };
