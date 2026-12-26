@@ -19,6 +19,9 @@ export const orgKeys = {
   dataRevisions: (orgId: string, appId: string) => ["org", orgId, "app", appId, "data", "revisions"] as const,
   dataRevision: (orgId: string, appId: string, number: number) => ["org", orgId, "app", appId, "data", "revisions", number] as const,
   dataResources: (orgId: string, appId: string) => ["org", orgId, "app", appId, "data", "resources"] as const,
+  storeReleases: (orgId: string, appId: string) => ["org", orgId, "app", appId, "store", "releases"] as const,
+  storeConnections: (orgId: string, appId: string) => ["org", orgId, "app", appId, "store", "connections"] as const,
+  storeActions: (orgId: string, appId: string) => ["org", orgId, "app", appId, "store", "actions"] as const,
   usage: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "usage", days] as const,
   updateHealth: (orgId: string, appId: string, updateId: string) => ["org", orgId, "app", appId, "update", updateId, "health"] as const,
   billing: (orgId: string) => ["org", orgId, "billing"] as const,
@@ -126,4 +129,16 @@ export async function getDataRevision(orgId: string, appId: string, number: numb
 
 export async function listDataResources(orgId: string, appId: string) {
   return (await api.data.listResources({ organizationId: orgId, appId })).resources;
+}
+
+export async function listStoreReleases(orgId: string, appId: string) {
+  return (await api.store.listStoreReleases({ organizationId: orgId, appId })).releases;
+}
+
+export async function listStoreConnections(orgId: string, appId: string) {
+  return api.store.listStoreConnections({ organizationId: orgId, appId });
+}
+
+export async function listStoreActions(orgId: string, appId: string) {
+  return (await api.store.listStoreActions({ organizationId: orgId, appId })).actions;
 }

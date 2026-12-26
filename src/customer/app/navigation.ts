@@ -9,7 +9,7 @@ export type Tab = { href: string; label: string; active: boolean };
 /**
  * The tabs under the top bar for where you are: an app's pages inside an app, the organization's pages inside an
  * organization (each only for roles that can use it), none on the organizations list. Updates, Releases and Runtimes
- * are React Native only, so `codeUpdates` false leaves them out.
+ * are React Native only, so `codeUpdates` false leaves them out; Store is for every app.
  */
 export function contextTabs(orgId: string | undefined, appId: string | undefined, pathname: string, role: Role | undefined, codeUpdates = true): Tab[] {
   if (!orgId) return [];
@@ -22,6 +22,7 @@ export function contextTabs(orgId: string | undefined, appId: string | undefined
       ...page(routes.appDeployments(orgId, appId), "Deployments"),
       ...page(routes.appUpdates(orgId, appId), "Updates", codeUpdates),
       ...page(routes.appData(orgId, appId), "Data"),
+      ...page(routes.appStore(orgId, appId), "Store"),
       ...page(routes.appReleases(orgId, appId), "Releases", codeUpdates),
       ...page(routes.appRuntimes(orgId, appId), "Runtimes", codeUpdates),
       ...page(routes.appKeys(orgId, appId), "Signing keys"),
@@ -60,6 +61,7 @@ export function destinations(orgs: Organization[], current: Organization | undef
     } else {
       out.push({ href: routes.appData(current.id, a.id), label: `${a.name} · Data`, group: "Apps" });
     }
+    out.push({ href: routes.appStore(current.id, a.id), label: `${a.name} · Store`, group: "Apps" });
   }
   for (const t of contextTabs(current.id, undefined, "", current.myRole).slice(1)) {
     out.push({ href: t.href, label: `${current.name} · ${t.label}`, group: "Pages" });

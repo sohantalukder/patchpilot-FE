@@ -50,7 +50,7 @@ describe("customer sidebar", () => {
     reply("ListApps", ok({ apps: [{ id: "a2", name: "Shop", slug: "shop", framework: "FRAMEWORK_FLUTTER" }] }));
     show({ orgId: "o1", appId: "a2" }, "/orgs/o1/apps/a2", <SidebarNav />);
     expect((await screen.findByRole("button", { name: /Shop/ })).getAttribute("aria-expanded")).toBe("true");
-    for (const name of ["Overview", "Deployments", "Data", "Signing keys"]) expect(screen.getByRole("link", { name })).toBeTruthy();
+    for (const name of ["Overview", "Deployments", "Data", "Store", "Signing keys"]) expect(screen.getByRole("link", { name })).toBeTruthy();
     for (const name of ["Updates", "Releases", "Runtimes"]) expect(screen.queryByRole("link", { name })).toBeNull();
   });
 
