@@ -39,7 +39,7 @@ export function AppsSection(props: {
     body = (
       <EmptyState title="No apps yet.">
         {canRegister
-          ? "Register your React Native app to start recording its store builds."
+          ? "Register your app to ship signed code updates (React Native) or config, flags and files (any framework)."
           : "An owner or admin registers apps. Once they do, they appear here."}
       </EmptyState>
     );

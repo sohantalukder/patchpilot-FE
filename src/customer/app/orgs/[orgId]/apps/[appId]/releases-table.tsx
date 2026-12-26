@@ -20,7 +20,7 @@ export function ReleasesTable({ orgId, appId, limit = 6 }: { orgId: string; appI
   if (releases.isError) return <LoadError what="releases" onRetry={() => void releases.refetch()} retrying={releases.isFetching} />;
   if (releases.isPending) return <Loading label="Loading releases…" shape="rows" />;
   if (releases.data.length === 0) {
-    return <EmptyState title="No store releases yet.">Register each store build from the CLI with patchpilot release register; each update targets the runtime of a release.</EmptyState>;
+    return <EmptyState title="No store releases yet.">React Native apps register each store build from the CLI with patchpilot release register; each code update targets the runtime of a release. Other frameworks don&apos;t need releases.</EmptyState>;
   }
   const rows = releaseRows(releases.data, updates.data ?? []).slice(0, limit);
   return (

@@ -28,7 +28,7 @@ export function ReleaseHistory({ orgId, appId }: { orgId: string; appId: string 
   } else if (releases.data.length === 0) {
     body = (
       <EmptyState title="No releases yet.">
-        <p>Register each store build from its project with the CLI:</p>
+        <p>React Native apps register each store build from the project with the CLI. Flutter, Kotlin, Swift and KMP apps don&apos;t need releases; they use Data.</p>
         <div className="mt-4 text-left">
           <CliCommand command={`patchpilot init --app ${slug}\npatchpilot release register --platform android --version 1.0.0 --build 1`} />
         </div>

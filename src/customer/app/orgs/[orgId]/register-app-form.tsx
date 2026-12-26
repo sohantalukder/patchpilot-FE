@@ -98,8 +98,9 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
         <Steps current={2} />
         <p className="font-semibold">Registered {created.name}.</p>
         <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          Next, link your React Native project and register each store build with the PatchPilot CLI. Production and staging channels were
-          created; production is protected.
+          Next, link your project with the PatchPilot CLI. React Native apps register each store build for code updates; Flutter, Kotlin, Swift
+          and KMP apps ship config, flags and files from the app&apos;s Data page. Production and staging channels were created; production is
+          protected.
         </p>
         <pre className="mt-4 overflow-x-auto rounded-md border bg-muted/50 p-4 font-mono text-[13px] leading-6">
           {`patchpilot login --api-url <API URL>\npatchpilot init --app ${created.slug}\npatchpilot doctor\npatchpilot release register --platform android --version 1.0.0 --build 1`}
