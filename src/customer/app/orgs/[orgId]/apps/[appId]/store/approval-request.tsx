@@ -38,7 +38,7 @@ export function ApprovalRequest({ orgId, appId, action: a, canApprove }: Props) 
         {requesterLabel(a)}
         {asked ? (
           <>
-            {" asked "}
+            {" · asked "}
             <time dateTime={asked.iso} title={asked.full}>
               {asked.text}
             </time>

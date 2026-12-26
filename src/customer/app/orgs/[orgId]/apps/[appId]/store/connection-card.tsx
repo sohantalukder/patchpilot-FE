@@ -57,7 +57,7 @@ export function ConnectionCard({ orgId, appId, connection: c, keysEnabled, can }
       </header>
 
       {saved ? (
-        <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr]">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
           <dt className="text-muted-foreground">Key</dt>
           <dd className="min-w-0 font-mono text-[13px] [overflow-wrap:anywhere]">{c.credentialHint}</dd>
           {set ? (

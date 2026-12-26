@@ -137,7 +137,7 @@ describe("canonicalRows", () => {
 describe("requesterLabel", () => {
   it("names you or another member, and the CLI", () => {
     expect(requesterLabel({ requestedByMe: true, requestedByToken: false })).toBe("You");
-    expect(requesterLabel({ requestedByMe: false, requestedByToken: true })).toBe("Another member, from the CLI");
+    expect(requesterLabel({ requestedByMe: false, requestedByToken: true })).toBe("Another member (CLI)");
   });
 });
 

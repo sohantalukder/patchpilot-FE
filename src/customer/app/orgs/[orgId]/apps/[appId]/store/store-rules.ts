@@ -235,8 +235,8 @@ export function shortDigest(digest: string): string {
 
 /** Who asked for a request. The API names no person, only whether it was you or an API token. */
 export function requesterLabel(a: Pick<StoreAction, "requestedByMe" | "requestedByToken">): string {
-  if (a.requestedByMe) return a.requestedByToken ? "You, from the CLI" : "You";
-  return a.requestedByToken ? "Another member, from the CLI" : "Another member";
+  if (a.requestedByMe) return a.requestedByToken ? "You (CLI)" : "You";
+  return a.requestedByToken ? "Another member (CLI)" : "Another member";
 }
 
 /**

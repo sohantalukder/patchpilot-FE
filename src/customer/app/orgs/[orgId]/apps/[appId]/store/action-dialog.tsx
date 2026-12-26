@@ -76,7 +76,6 @@ export function ActionDialog({ orgId, appId, release: r, op, onClose }: Props) {
                   onChange={(e) => (setForm({ ...form, percent: e.target.value }), setProblem(undefined))}
                   hint={op === "promote" ? "Leave empty to release to everyone." : "Above 0 and below 100."}
                   error={problem}
-                  className="max-w-40"
                 />
               ) : null}
               {op === "promote" ? (
@@ -86,7 +85,6 @@ export function ActionDialog({ orgId, appId, release: r, op, onClose }: Props) {
                   onValueChange={(v) => setForm({ ...form, priority: v === "none" ? "" : v })}
                   options={priorities}
                   hint="Play's priority for the in-app update prompt. It can only be set now."
-                  className="max-w-56"
                 />
               ) : null}
               {op === "submit" ? (
