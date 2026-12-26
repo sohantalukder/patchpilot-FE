@@ -24,7 +24,7 @@ describe("RegisterAppForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Register app" }));
     expect(await screen.findByText(/release register --platform android[\s\S]*release register --platform ios/)).toBeTruthy();
     expect(bodies.CreateApp?.[0]).toMatchObject({ framework: "FRAMEWORK_REACT_NATIVE" });
-    expect(screen.queryByRole("list", { name: "SDK guides" })).toBeNull();
+    expect(screen.getByRole("link", { name: /React Native data SDK guide/ }).getAttribute("href")).toMatch(/\/docs\/sdk\/react-native-data$/);
     expect(screen.getByRole("link", { name: "Open Shop" }).getAttribute("href")).toBe("/orgs/o1/apps/a1");
   });
 

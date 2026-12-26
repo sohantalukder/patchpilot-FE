@@ -3,7 +3,7 @@ import { helpLinks } from "@patchpilot/ui/help-links";
 
 /** The frameworks an app can be registered with, in the order the console offers them. */
 export const frameworks = [
-  { value: Framework.REACT_NATIVE, label: "React Native", hint: "Signed code updates, store releases and Data.", guides: [] },
+  { value: Framework.REACT_NATIVE, label: "React Native", hint: "Signed code updates, store releases and Data.", guides: [{ label: "React Native data SDK guide", slug: "react-native-data" }] },
   { value: Framework.FLUTTER, label: "Flutter", hint: "Data: signed config, flags and resources.", guides: [{ label: "Flutter SDK guide", slug: "flutter" }] },
   {
     value: Framework.NATIVE,
@@ -31,7 +31,7 @@ export function frameworkLabel(f: Framework): string {
 
 const docs = helpLinks.find((l) => l.label === "Docs")!.href.replace(/\/$/, "");
 
-/** The public site's SDK guides for a framework; none for React Native. */
+/** The public site's SDK guides for a framework. */
 export function sdkGuides(f: Framework): { label: string; href: string }[] {
   return (frameworks.find((x) => x.value === f)?.guides ?? []).map((g) => ({ label: g.label, href: `${docs}/sdk/${g.slug}` }));
 }

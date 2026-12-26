@@ -12,7 +12,7 @@ describe("framework", () => {
 
   it("names each framework and links its SDK guides on the public site", () => {
     expect(frameworkLabel(Framework.NATIVE)).toBe("Native (Kotlin / Swift)");
-    expect(sdkGuides(Framework.REACT_NATIVE)).toEqual([]);
+    expect(sdkGuides(Framework.REACT_NATIVE).map((g) => g.href)).toEqual([expect.stringMatching(/\/docs\/sdk\/react-native-data$/)]);
     expect(sdkGuides(Framework.NATIVE).map((g) => g.href)).toEqual([expect.stringMatching(/\/docs\/sdk\/kotlin$/), expect.stringMatching(/\/docs\/sdk\/swift$/)]);
     expect(sdkGuides(Framework.KOTLIN_MULTIPLATFORM)[0]?.href).toMatch(/\/docs\/sdk\/kmp$/);
   });
