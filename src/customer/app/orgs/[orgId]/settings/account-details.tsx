@@ -5,10 +5,14 @@ import { Initial } from "@patchpilot/ui/initial";
 import { Section, panelClass } from "@patchpilot/ui/page";
 import { AtSign, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 import { routes } from "../../../routes";
 import { useMe } from "../../../session";
+import { buttonClass } from "@patchpilot/ui/buttons";
+
 import { AccountAction } from "./account-action";
+import { EditProfileDialog } from "./edit-profile-dialog";
 import { SettingList, SettingRow } from "./setting-row";
 
 /**
@@ -17,6 +21,7 @@ import { SettingList, SettingRow } from "./setting-row";
  */
 export function AccountDetails({ orgId }: { orgId: string }) {
   const me = useMe();
+  const [editing, setEditing] = useState(false);
   if (!me) return null;
   const name = me.displayName || me.username || me.email || "You";
   return (
@@ -28,8 +33,15 @@ export function AccountDetails({ orgId }: { orgId: string }) {
           {me.username ? <p className="truncate font-mono text-[13px] text-muted-foreground">@{me.username}</p> : null}
           {me.email ? <p className="truncate text-sm text-muted-foreground">{me.email}</p> : null}
         </div>
-        <AccountAction kind="profile" label="Edit profile" />
+        {me.account?.editProfileInline ? (
+          <button type="button" className={buttonClass.secondary} onClick={() => setEditing(true)}>
+            Edit profile
+          </button>
+        ) : (
+          <AccountAction kind="profile" label="Edit profile" />
+        )}
       </div>
+      {editing ? <EditProfileDialog onClose={() => setEditing(false)} /> : null}
 
       <Section id="profile" title="Profile" description="How teammates see you, in every organization.">
         <SettingList>
