@@ -35,20 +35,21 @@ export function contextTabs(orgId: string | undefined, appId: string | undefined
     ...tab(routes.billing(orgId), "Billing", !!role && canReadBilling(role)),
     ...tab(routes.tokens(orgId), "API tokens", !!role && canManage(role)),
     ...tab(routes.activity(orgId), "Activity", !!role && canManage(role)),
-    // Members who can't manage the organization only have the Security screen.
-    ...(role ? [{ href: canManage(role) ? routes.settings(orgId) : routes.settingsSecurity(orgId), label: "Settings", active: under(routes.settings(orgId)) }] : []),
+    // Settings opens on your own Account, which every member has.
+    ...(role ? [{ href: routes.settingsAccount(orgId), label: "Settings", active: under(routes.settings(orgId)) }] : []),
     // Every member can ask for help; tickets open below the list, so the tab stays active there.
     { href: routes.support(orgId), label: "Support", active: under(routes.support(orgId)) },
   ];
 }
 
-/** The Settings screens, nested under Settings in the sidebar: your own Security for everyone, the rest for owners and admins. */
+/** The Settings screens, nested under Settings in the sidebar: your own Account and Security for everyone, the organization's for owners and admins. */
 export function settingsPages(orgId: string, pathname: string, role: Role | undefined): Tab[] {
   const manage = !!role && canManage(role);
   const page = (href: string, label: string, show: boolean): Tab[] => (show ? [{ href, label, active: pathname === href }] : []);
   return [
-    ...page(routes.settings(orgId), "General", manage),
+    ...page(routes.settingsAccount(orgId), "Account", !!role),
     ...page(routes.settingsSecurity(orgId), "Security", !!role),
+    ...page(routes.settings(orgId), "General", manage),
     ...page(routes.settingsWebhooks(orgId), "Webhooks", manage),
     ...page(routes.settingsSupport(orgId), "Support access", manage),
     ...page(routes.settingsExport(orgId), "Data export", manage),

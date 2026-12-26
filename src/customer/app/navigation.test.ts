@@ -14,15 +14,15 @@ describe("navigation", () => {
     expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Overview", "Members", "Settings", "Support"]);
     expect(contextTabs("o1", undefined, "/orgs/o1/support/12", Role.DEVELOPER).find((t) => t.active)?.label).toBe("Support");
     expect(contextTabs(undefined, undefined, "/", Role.OWNER)).toEqual([]);
-    expect(contextTabs("o1", undefined, "/orgs/o1/settings/webhooks", Role.OWNER).find((t) => t.label === "Settings")).toMatchObject({ href: "/orgs/o1/settings", active: true });
-    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).find((t) => t.label === "Settings")?.href).toBe("/orgs/o1/settings/security");
+    expect(contextTabs("o1", undefined, "/orgs/o1/settings/webhooks", Role.OWNER).find((t) => t.label === "Settings")).toMatchObject({ href: "/orgs/o1/settings/account", active: true });
+    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).find((t) => t.label === "Settings")?.href).toBe("/orgs/o1/settings/account");
   });
 
   it("nests the Settings screens, with only Security for members who can't manage", () => {
     expect(settingsPages("o1", "/orgs/o1/settings/webhooks", Role.ADMIN).map((t) => `${t.label}${t.active ? "*" : ""}`)).toEqual([
-      "General", "Security", "Webhooks*", "Support access", "Data export",
+      "Account", "Security", "General", "Webhooks*", "Support access", "Data export",
     ]);
-    expect(settingsPages("o1", "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Security"]);
+    expect(settingsPages("o1", "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Account", "Security"]);
   });
 
   it("keeps an app section active on its detail pages", () => {

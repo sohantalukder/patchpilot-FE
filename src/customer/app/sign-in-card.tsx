@@ -12,6 +12,11 @@ export function twoFactorSetupHref(returnTo: string) {
   return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}&twoFactorSetup=true`;
 }
 
+/** Sign-in that opens the identity provider's own form to change the profile, email or password, then comes back. */
+export function accountChangeHref(returnTo: string, account: "profile" | "email" | "password") {
+  return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}&account=${account}`;
+}
+
 /** Shown when the API reports no valid customer session; the live API status sits under the card. */
 export function SignInCard({ returnTo }: { returnTo: string }) {
   return (

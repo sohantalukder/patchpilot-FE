@@ -7,6 +7,7 @@ export const routes = {
   members: (orgId: string) => `/orgs/${seg(orgId)}/members`,
   tokens: (orgId: string) => `/orgs/${seg(orgId)}/tokens`,
   settings: (orgId: string) => `/orgs/${seg(orgId)}/settings`,
+  settingsAccount: (orgId: string) => `/orgs/${seg(orgId)}/settings/account`,
   settingsSecurity: (orgId: string) => `/orgs/${seg(orgId)}/settings/security`,
   settingsWebhooks: (orgId: string) => `/orgs/${seg(orgId)}/settings/webhooks`,
   settingsSupport: (orgId: string) => `/orgs/${seg(orgId)}/settings/support-access`,
