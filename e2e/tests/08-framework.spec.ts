@@ -22,6 +22,9 @@ test("a Flutter app's sidebar has Overview, Deployments, Data and Signing keys o
 
   await expect(owner.getByText(`Registered ${name}.`)).toBeVisible();
   await expect(owner.getByText(/patchpilot data schema create/)).toBeVisible();
+  await expect(owner.getByText(/--platform android --delivery-url .* --out android\/app\/src\/main\/assets\//)).toBeVisible();
+  await owner.getByRole("tab", { name: "iOS" }).click();
+  await expect(owner.getByText(/--platform ios --delivery-url .* --out ios\/Runner\//)).toBeVisible();
   await expect(owner.getByRole("link", { name: /Flutter SDK guide/ })).toHaveAttribute("href", /\/docs\/sdk\/flutter$/);
   await owner.getByRole("link", { name: "Open Data" }).click();
   await expect(owner).toHaveURL(/\/apps\/[^/]+\/data$/);
@@ -30,7 +33,15 @@ test("a Flutter app's sidebar has Overview, Deployments, Data and Signing keys o
   for (const page of ["Overview", "Deployments", "Data", "Signing keys"]) await expect(sidebar.getByRole("link", { name: page, exact: true })).toBeVisible();
   for (const page of ["Updates", "Releases", "Runtimes"]) await expect(sidebar.getByRole("link", { name: page, exact: true })).toHaveCount(0);
 
-  await owner.goto(owner.url().replace(/\/data$/, "/releases"));
+  // With nothing deployed yet, the overview and the Deployments page show the CLI steps for each platform.
+  const appUrl = owner.url().replace(/\/data$/, "");
+  await owner.goto(appUrl);
+  await expect(owner.getByRole("heading", { name: "Get started" })).toBeVisible();
+  await expect(owner.getByRole("tab", { name: "Android" })).toBeVisible();
+  await owner.goto(`${appUrl}/deployments`);
+  await expect(owner.getByText(/deploy create --track data/)).toBeVisible();
+
+  await owner.goto(`${appUrl}/releases`);
   await expect(owner.getByText("Code updates are React Native only.")).toBeVisible();
   await expect(owner.getByRole("main").getByRole("link", { name: "Open Data" })).toBeVisible();
 });

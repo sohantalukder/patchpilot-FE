@@ -22,6 +22,7 @@ import { ChannelList } from "./channel-list";
 import { FleetStrip } from "./fleet-strip";
 import { FrameworkSetting } from "./framework-setting";
 import { ReleasesTable } from "./releases-table";
+import { DataSetup } from "./data-setup";
 
 const viewAll = "inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground";
 
@@ -83,6 +84,12 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
+
+      {!code && deployments.data?.length === 0 ? (
+        <Section id="get-started" title="Get started" description="Ship config, flags and resources to this app from the PatchPilot CLI. Pick a platform; each store build needs its own embedded file.">
+          <DataSetup app={a} />
+        </Section>
+      ) : null}
 
       <Section id="channels" title="Channels" description="What each channel serves on each platform now. Owners choose which channels need a second member's approval.">
         {deployments.isError ? (

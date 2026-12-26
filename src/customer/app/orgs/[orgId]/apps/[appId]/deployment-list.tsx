@@ -10,7 +10,9 @@ import { formatTimestamp } from "../../../../dates";
 import { routes } from "../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../session";
 import { platformLabel } from "../../app-rules";
-import { listDeployments, orgKeys } from "../../queries";
+import { hasCodeUpdates } from "../../../../framework";
+import { getApp, listDeployments, orgKeys } from "../../queries";
+import { DataSetup } from "./data-setup";
 import { DataTable, Td, Th, Tr } from "./data-table";
 import { percentLabel } from "./deployment-rules";
 import { DeploymentStateBadge } from "./deployment-state";
@@ -21,6 +23,7 @@ import { deploymentLabel, isDataDeployment } from "./update-status";
 /** Deployments, newest first, with their rollout and state. */
 export function DeploymentList({ orgId, appId }: { orgId: string; appId: string }) {
   const deployments = useQuery({ queryKey: orgKeys.deployments(orgId, appId), queryFn: () => listDeployments(orgId, appId) });
+  const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
   useEndSessionOnUnauthenticated(deployments.error);
 
   let body;
@@ -30,6 +33,15 @@ export function DeploymentList({ orgId, appId }: { orgId: string; appId: string 
     );
   } else if (deployments.isError) {
     body = <LoadError what="the deployments" onRetry={() => void deployments.refetch()} retrying={deployments.isFetching} />;
+  } else if (deployments.data.length === 0 && app.data && !hasCodeUpdates(app.data)) {
+    body = (
+      <EmptyState title="No deployments yet.">
+        <p>Data deployments roll out a signed revision to one platform and channel. From the CLI:</p>
+        <div className="mt-4">
+          <DataSetup app={app.data} />
+        </div>
+      </EmptyState>
+    );
   } else if (deployments.data.length === 0) {
     body = (
       <EmptyState title="No deployments yet.">

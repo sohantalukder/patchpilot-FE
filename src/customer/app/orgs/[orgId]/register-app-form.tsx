@@ -18,6 +18,7 @@ import { routes } from "../../routes";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { platformLabel, slugError, slugFromName, storeIdError } from "./app-rules";
 import { orgKeys } from "./queries";
+import { DataSetup } from "./apps/[appId]/data-setup";
 
 const platforms = [Platform.ANDROID, Platform.IOS];
 
@@ -49,11 +50,10 @@ function Steps({ current }: { current: 1 | 2 }) {
 
 type Errors = Partial<Record<"name" | "slug" | "platforms" | `store-${Platform}`, string>>;
 
-/** The CLI steps after registering: store builds for React Native, a schema and the embedded file for the others. */
+/** The CLI steps after registering a React Native app: link the project and register each store build. */
 function cliSteps(app: App): string {
-  const start = `patchpilot login --api-url <API URL>\npatchpilot init --app ${app.slug}\n`;
-  if (hasCodeUpdates(app)) return `${start}patchpilot doctor\npatchpilot release register --platform android --version 1.0.0 --build 1`;
-  return `${start}patchpilot data schema create --file schema.json\npatchpilot data embed --schema <name@major> --platform android --delivery-url <delivery URL>`;
+  const register = app.platforms.map((p) => `patchpilot release register --platform ${p.platform === Platform.IOS ? "ios" : "android"} --version 1.0.0 --build 1`);
+  return [`patchpilot login --api-url <API URL>`, `patchpilot init --app ${app.slug}`, "patchpilot doctor", ...register].join("\n");
 }
 
 /** Registers an app in two steps: details, then the CLI's next steps. */
@@ -115,10 +115,16 @@ export function RegisterAppForm({ orgId, onClose }: { orgId: string; onClose: ()
             : "Next, link your project with the PatchPilot CLI, create a schema for its config and write the embedded file your store build ships with."}{" "}
           Production and staging channels were created; production is protected.
         </p>
-        <pre className="mt-4 overflow-x-auto rounded-md border bg-muted/50 p-4 font-mono text-[13px] leading-6">{cliSteps(created)}</pre>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The CLI needs an API token with the {code ? "apps:read and releases:write" : "apps:read, data:read and data:write"} scopes.
-        </p>
+        {code ? (
+          <>
+            <pre className="mt-4 overflow-x-auto rounded-md border bg-muted/50 p-4 font-mono text-[13px] leading-6">{cliSteps(created)}</pre>
+            <p className="mt-2 text-sm text-muted-foreground">The CLI needs an API token with the apps:read and releases:write scopes.</p>
+          </>
+        ) : (
+          <div className="mt-4">
+            <DataSetup app={created} />
+          </div>
+        )}
         {guides.length > 0 ? (
           <ul aria-label="SDK guides" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {guides.map((g) => (

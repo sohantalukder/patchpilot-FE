@@ -17,12 +17,12 @@ function fill() {
 
 describe("RegisterAppForm", () => {
   it("registers React Native by default and shows the store build steps", async () => {
-    reply("CreateApp", ok({ app: { id: "a1", name: "Shop", slug: "shop", framework: "FRAMEWORK_REACT_NATIVE" } }));
+    reply("CreateApp", ok({ app: { id: "a1", name: "Shop", slug: "shop", framework: "FRAMEWORK_REACT_NATIVE", platforms: [{ platform: "PLATFORM_ANDROID" }, { platform: "PLATFORM_IOS" }] } }));
     renderWithClient(<RegisterAppForm orgId="o1" onClose={() => {}} />);
     expect((screen.getByRole("radio", { name: /React Native/ }) as HTMLInputElement).checked).toBe(true);
     fill();
     fireEvent.click(screen.getByRole("button", { name: "Register app" }));
-    expect(await screen.findByText(/patchpilot release register/)).toBeTruthy();
+    expect(await screen.findByText(/release register --platform android[\s\S]*release register --platform ios/)).toBeTruthy();
     expect(bodies.CreateApp?.[0]).toMatchObject({ framework: "FRAMEWORK_REACT_NATIVE" });
     expect(screen.queryByRole("list", { name: "SDK guides" })).toBeNull();
     expect(screen.getByRole("link", { name: "Open Shop" }).getAttribute("href")).toBe("/orgs/o1/apps/a1");
