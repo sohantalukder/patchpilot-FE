@@ -9,6 +9,7 @@ import { Data } from "@sohantalukder/patchpilot-rpc/customer/v1/data";
 import { Deployments } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
 import { Exports } from "@sohantalukder/patchpilot-rpc/customer/v1/export";
 import { Organizations } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
+import { Store } from "@sohantalukder/patchpilot-rpc/customer/v1/store";
 import { Support } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 import { Tickets } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
 import { Webhooks } from "@sohantalukder/patchpilot-rpc/customer/v1/webhooks";
@@ -26,6 +27,7 @@ export type { Webhook, WebhookDelivery } from "@sohantalukder/patchpilot-rpc/cus
 export type { AppActivations, GetBillingData, GetUsageData, Invoice, Plan, Subscription, Usage } from "@sohantalukder/patchpilot-rpc/customer/v1/billing";
 export { DeploymentState, DeploymentTrack, type Deployment, type DeploymentHold, type DeploymentStep, type Guardrail } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
 export { DataRevisionStatus, type DataConfigEntry, type DataResource, type DataRevision, type DataRevisionResource, type DataSchema, type GetRevisionData } from "@sohantalukder/patchpilot-rpc/customer/v1/data";
+export type { StoreAction, StoreActionInput, StoreConnection, StoreRelease } from "@sohantalukder/patchpilot-rpc/customer/v1/store";
 export { Role, type AuditEvent, type Invitation, type Member, type Organization } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 
 /** RPC clients for the customer API. Only the customer app may import this. */
@@ -45,6 +47,7 @@ export function createCustomerApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     exports: dataClient(createClient(Exports, transport)),
     webhooks: dataClient(createClient(Webhooks, transport)),
     data: dataClient(createClient(Data, transport)),
+    store: dataClient(createClient(Store, transport)),
   };
 }
 

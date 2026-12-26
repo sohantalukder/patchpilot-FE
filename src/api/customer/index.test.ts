@@ -26,6 +26,7 @@ describe("createCustomerApi", () => {
     await api.exports.exportOrganization({});
     await api.webhooks.listWebhooks({});
     await api.data.listSchemas({});
+    await api.store.listStoreReleases({});
     expect(calls.map((c) => c.url)).toEqual([
       "/api/customer.v1.Session/GetMe",
       "/api/customer.v1.Organizations/ListOrganizations",
@@ -39,6 +40,7 @@ describe("createCustomerApi", () => {
       "/api/customer.v1.Exports/ExportOrganization",
       "/api/customer.v1.Webhooks/ListWebhooks",
       "/api/customer.v1.Data/ListSchemas",
+      "/api/customer.v1.Store/ListStoreReleases",
     ]);
   });
 });
