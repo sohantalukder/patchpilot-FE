@@ -21,7 +21,7 @@ includeBuild("../patchpilot-BE/sdk/kotlin")
 
 // app/build.gradle.kts
 dependencies {
-    implementation("dev.patchpilot:patchpilot-data:0.1.0")
+    implementation("io.github.sohantalukder:patchpilot-data:0.1.0")
 }`;
 
 const use = `// Android: reads the embedded file from the app's assets
@@ -45,7 +45,7 @@ export default function KotlinSdkPage() {
     <DocPage href="/docs/sdk/kotlin">
       <DocSection id="status" title="Status">
         <p>
-          <code>dev.patchpilot:patchpilot-data</code> 0.1.0 delivers <Link href="/docs/data">remote config, flags and resource files</Link>{" "}
+          <code>io.github.sohantalukder:patchpilot-data</code> 0.1.0 delivers <Link href="/docs/data">remote config, flags and resource files</Link>{" "}
           to an Android app (minSdk 24) or a JVM program. It runs no downloaded code. The same library has iOS targets for{" "}
           <Link href="/docs/sdk/kmp">Kotlin Multiplatform</Link>.
         </p>

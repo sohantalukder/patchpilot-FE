@@ -16,7 +16,7 @@ kotlin {
     // your Android target, plus iosArm64() and iosSimulatorArm64()
     sourceSets {
         commonMain.dependencies {
-            implementation("dev.patchpilot:patchpilot-data:0.1.0")
+            implementation("io.github.sohantalukder:patchpilot-data:0.1.0")
         }
     }
 }`;
