@@ -1,4 +1,4 @@
-import { Platform, type FunnelPoint, type Plan, type RuntimeInfo, type RuntimePoint, type UsagePoint } from "@patchpilot/api/customer";
+import { Platform, type FunnelPoint, type Plan, type ReachPoint, type RuntimeInfo, type RuntimePoint, type UsagePoint } from "@patchpilot/api/customer";
 import type { Day } from "@patchpilot/ui/charts";
 
 /** A range of UTC days, both ends included. */
@@ -101,12 +101,6 @@ export function deliveryTotals(delivery: FunnelPoint[], p: Period): DeliveryTota
   return t;
 }
 
-/** The mean of the days that have any value, or undefined when none do. */
-export function averageOf(values: number[]): number | undefined {
-  const seen = values.filter((v) => v > 0);
-  return seen.length ? Math.round(seen.reduce((a, b) => a + b, 0) / seen.length) : undefined;
-}
-
 /** Percentage change from `before` to `now`, rounded; undefined without a base. */
 export function changeOf(now: number | undefined, before: number | undefined): number | undefined {
   if (now === undefined || !before) return undefined;
@@ -141,3 +135,26 @@ export function versionsInUse(runtimes: RuntimeInfo[], points: RuntimePoint[], p
     .sort((a, b) => b.installations - a.installations);
   return { day, rows };
 }
+
+/** What the main chart counts: installations active that day, over 7 or 28 days, or new that day. */
+export type Measure = "daily" | "weekly" | "monthly" | "new";
+
+const pickReach: Record<Exclude<Measure, "daily">, (r: ReachPoint) => number> = {
+  weekly: (r) => r.active7d,
+  monthly: (r) => r.active28d,
+  new: (r) => r.newInstallations,
+};
+
+/** One reach measure per day; days without a reach row are 0. */
+export function reachPerDay(reach: ReachPoint[], days: Day[], measure: Exclude<Measure, "daily">): number[] {
+  const by = new Map(reach.map((r) => [r.day, pickReach[measure](r)]));
+  return days.map((d) => by.get(d) ?? 0);
+}
+
+/** The reach row of the last day of a period that has one. */
+export function reachAt(reach: ReachPoint[], p: Period): ReachPoint | undefined {
+  return reach.filter((r) => r.day >= p.start && r.day <= p.end).reduce<ReachPoint | undefined>((m, r) => (m === undefined || r.day > m.day ? r : m), undefined);
+}
+
+/** New installations added up over a period. */
+export const newIn = (reach: ReachPoint[], p: Period) => reach.filter((r) => r.day >= p.start && r.day <= p.end).reduce((n, r) => n + r.newInstallations, 0);

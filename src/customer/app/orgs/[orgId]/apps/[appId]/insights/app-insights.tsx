@@ -13,21 +13,24 @@ import { CliCommand } from "../cli-command";
 import {
   activeOn,
   activePerDay,
-  averageOf,
   byUpdate,
   changeOf,
   daysOf,
   deliveryPerDay,
   deliveryTotals,
   lastPeriod,
+  newIn,
   percent,
   presets,
   previousOf,
+  reachAt,
+  reachPerDay,
   requestDays,
   todayOf,
   unlockingPlan,
   versionsInUse,
   windowStart,
+  type Measure,
   type Period,
 } from "./insights-rules";
 import { RangeBar, type Range, type View } from "./range-bar";
@@ -44,6 +47,7 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
   const [range, setRange] = useState<Range>({ kind: "preset", days: 30 });
   const [compare, setCompare] = useState(true);
   const [view, setView] = useState<View>("total");
+  const [measure, setMeasure] = useState<Measure>("daily");
 
   const plans = useQuery({ queryKey: orgKeys.plans(orgId), queryFn: () => listPlans(orgId) });
   const updates = useQuery({ queryKey: orgKeys.updates(orgId, appId), queryFn: () => listUpdates(orgId, appId) });
@@ -89,8 +93,13 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
 
   const active = activePerDay(points, shown);
   const activeBefore = activePerDay(points, before);
+  const reach = insights.data.reach;
   let series: LineSeries[];
-  if (view === "platform") {
+  if (measure !== "daily") {
+    const label = { weekly: "Active in 7 days", monthly: "Active in 28 days", new: "New installations" }[measure];
+    series = [{ key: measure, label, values: reachPerDay(reach, shown, measure), color: colors[0]! }];
+    if (comparing) series.push({ key: "before", label: "Period before", values: reachPerDay(reach, before, measure), color: "var(--chart-muted)", dashed: true, days: before });
+  } else if (view === "platform") {
     series = [
       { key: "android", label: "Android", values: activeOn(points, shown, Platform.ANDROID), color: colors[0]! },
       { key: "ios", label: "iOS", values: activeOn(points, shown, Platform.IOS), color: colors[1]! },
@@ -107,7 +116,8 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
   const then = deliveryTotals(delivery, prev);
   const perDay = deliveryPerDay(delivery, shown);
   const versions = versionsInUse(insights.data.runtimes, insights.data.runtimePoints, period);
-  const avg = averageOf(active);
+  const endNow = reachAt(reach, period);
+  const endThen = reachAt(reach, prev);
   const updated = formatDateTime(usage.data.computeTime);
   const vs = comparing ? "the period before" : undefined;
 
@@ -122,30 +132,43 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
         compare={compare}
         onCompare={setCompare}
         canCompare={canCompare}
-        view={view}
+        view={measure === "daily" ? view : "total"}
         onView={setView}
+        splitDisabled={measure !== "daily"}
       />
 
       <dl className={`${panelClass} grid divide-y sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x [&>*]:border-border`}>
-        <Figure label="Daily active installations" value={avg?.toLocaleString("en-US") ?? "—"} trend={vs ? changeOf(avg, averageOf(activeBefore)) : undefined} vs={vs} note="Average of days with reports" />
-        <Figure label="Updates downloaded" value={now.downloaded.toLocaleString("en-US")} trend={vs ? changeOf(now.downloaded, then.downloaded) : undefined} vs={vs} note="Verified and stored on devices" />
         <Figure
-          label="Download failures"
-          value={percent(now.failed, now.downloaded + now.failed) ?? "—"}
-          note={`${now.failed.toLocaleString("en-US")} failed of ${(now.downloaded + now.failed).toLocaleString("en-US")} tries`}
+          label="Daily active"
+          value={active.at(-1)?.toLocaleString("en-US") ?? "—"}
+          trend={vs ? changeOf(active.at(-1), activeBefore.at(-1)) : undefined}
+          vs={vs}
+          note={`On ${dayLabel(period.end)}`}
         />
-        <Figure label="Rolled back" value={percent(now.rolledBack, now.started) ?? "—"} note={`${now.rolledBack.toLocaleString("en-US")} of ${now.started.toLocaleString("en-US")} first starts`} />
+        <Figure label="Weekly active" value={endNow?.active7d.toLocaleString("en-US") ?? "—"} trend={vs ? changeOf(endNow?.active7d, endThen?.active7d) : undefined} vs={vs} note="Started the app in the last 7 days" />
+        <Figure label="Monthly active" value={endNow?.active28d.toLocaleString("en-US") ?? "—"} trend={vs ? changeOf(endNow?.active28d, endThen?.active28d) : undefined} vs={vs} note="Started the app in the last 28 days" />
+        <Figure label="New installations" value={newIn(reach, period).toLocaleString("en-US")} trend={vs ? changeOf(newIn(reach, period), newIn(reach, prev)) : undefined} vs={vs} note="Reported for the first time" />
       </dl>
 
-      <Section id="active" title="Active installations" description="Installations that started the app each day (UTC), counted once a day.">
+      <Section
+        id="active"
+        title="Active installations"
+        description="Installations that started the app (UTC days). Daily counts each installation once a day; weekly and monthly count it once in the 7 or 28 days ending on each day."
+        action={<MeasureSwitch value={measure} onChange={setMeasure} />}
+      >
         <div className={`${panelClass} p-5`}>
-          <LineChart days={shown} series={series} label={`Active installations per day, ${view === "total" ? "total" : view === "platform" ? "by platform" : "by update"}`} />
+          <LineChart days={shown} series={series} label={`${measure === "daily" ? "Daily active" : measure === "weekly" ? "Weekly active" : measure === "monthly" ? "Monthly active" : "New"} installations per day${measure === "daily" && view !== "total" ? (view === "platform" ? ", by platform" : ", by update") : ""}`} />
         </div>
       </Section>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Section id="delivery" title="Delivery" description="Downloads devices verified, and downloads that failed, per day.">
-          <div className={`${panelClass} p-5`}>
+          <div className={`${panelClass} space-y-4 p-5`}>
+            <dl className="grid grid-cols-3 gap-3 text-sm">
+              <Stat label="Downloaded" value={now.downloaded.toLocaleString("en-US")} trend={vs ? changeOf(now.downloaded, then.downloaded) : undefined} />
+              <Stat label="Failed" value={percent(now.failed, now.downloaded + now.failed) ?? "—"} note={`${now.failed.toLocaleString("en-US")} of ${(now.downloaded + now.failed).toLocaleString("en-US")}`} />
+              <Stat label="Rolled back" value={percent(now.rolledBack, now.started) ?? "—"} note={`${now.rolledBack.toLocaleString("en-US")} of ${now.started.toLocaleString("en-US")} starts`} />
+            </dl>
             <LineChart
               days={shown}
               label="Update downloads per day"
@@ -198,6 +221,44 @@ function Figure({ label, value, trend, vs, note }: { label: string; value: React
         </span>
         <span className="mt-1 block text-xs text-muted-foreground">{note}</span>
       </dd>
+    </div>
+  );
+}
+
+function Stat({ label, value, trend, note }: { label: string; value: string; trend?: number; note?: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="flex flex-wrap items-baseline gap-x-1.5">
+        <span className="font-semibold tabular-nums">{value}</span>
+        {trend !== undefined ? <span className={`text-xs tabular-nums ${trend >= 0 ? "text-success" : "text-warning"}`}>{trend >= 0 ? "↑" : "↓"} {Math.abs(trend)}%</span> : null}
+        {note ? <span className="w-full text-xs text-muted-foreground tabular-nums">{note}</span> : null}
+      </dd>
+    </div>
+  );
+}
+
+const measures: [Measure, string][] = [
+  ["daily", "Daily"],
+  ["weekly", "Weekly"],
+  ["monthly", "Monthly"],
+  ["new", "New"],
+];
+
+function MeasureSwitch({ value, onChange }: { value: Measure; onChange: (m: Measure) => void }) {
+  return (
+    <div role="group" aria-label="Count" className="inline-flex gap-0.5 rounded-lg bg-muted p-0.5">
+      {measures.map(([m, label]) => (
+        <button
+          key={m}
+          type="button"
+          aria-pressed={value === m}
+          onClick={() => onChange(m)}
+          className={`inline-flex min-h-8 items-center rounded-md px-2.5 text-sm ${value === m ? "bg-background font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

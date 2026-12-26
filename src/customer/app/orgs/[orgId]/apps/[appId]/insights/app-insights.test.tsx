@@ -16,7 +16,7 @@ function show(points: unknown[], delivery: unknown[] = [], retainedDays = 30) {
   reply("ListPlans", ok({ plans: [{ name: "Pro", retentionDays: 90, priceCents: 2900, purchasable: true }, { name: "Business", retentionDays: 365, priceCents: 9900, purchasable: true }] }));
   reply("ListUpdates", ok({ updates: [{ id: "u1", number: 4 }] }));
   reply("GetAppUsage", ok({ points, retainedDays }));
-  reply("GetAppInsights", ok({ delivery, runtimes: [{ id: "r1", platform: "PLATFORM_ANDROID", frameworkVersion: "0.79.2", versions: ["4.2.0"] }], runtimePoints: [{ day: today, runtimeId: "r1", installations: 12 }], retainedDays: 30 }));
+  reply("GetAppInsights", ok({ delivery, runtimes: [{ id: "r1", platform: "PLATFORM_ANDROID", frameworkVersion: "0.79.2", versions: ["4.2.0"] }], runtimePoints: [{ day: today, runtimeId: "r1", installations: 12 }], reach: [{ day: today, active7d: 40, active28d: 90, newInstallations: 5 }], retainedDays: 30 }));
   renderWithClient(<AppInsights orgId="o1" appId="a1" />);
 }
 
@@ -29,7 +29,9 @@ describe("AppInsights", () => {
       ],
       [{ day: today, platform: "PLATFORM_ANDROID", downloaded: 30, downloadFailed: 2, started: 25, healthy: 24, rolledBack: 1 }],
     );
-    expect(await screen.findByText("Daily active installations")).toBeTruthy();
+    expect(await screen.findByText("Weekly active")).toBeTruthy();
+    expect(screen.getByText("40")).toBeTruthy();
+    expect(screen.getByText("90")).toBeTruthy();
     expect(screen.getByText("6.3%")).toBeTruthy();
     expect(screen.getByText("4%")).toBeTruthy();
     const ninety = screen.getByRole("button", { name: /90 days/ });
@@ -39,9 +41,12 @@ describe("AppInsights", () => {
     expect(screen.getByText("Android · 4.2.0 · React Native 0.79.2")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "By platform" }));
-    expect(screen.getByRole("img", { name: "Active installations per day, by platform" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Daily active installations per day, by platform" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "By update" }));
     expect(screen.getAllByText("Update #4").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
+    expect(screen.getByRole("img", { name: "Monthly active installations per day" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "By platform" }).hasAttribute("disabled")).toBe(true);
   });
 
   it("opens on the longest range a short plan keeps", async () => {

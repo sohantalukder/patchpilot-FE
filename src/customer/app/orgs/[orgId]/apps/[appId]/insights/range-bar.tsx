@@ -25,7 +25,7 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
  * The controls above the charts, in one row: the range (longer ones than the plan keeps are locked and name the
  * plan that keeps them), custom dates inside the plan's window, the comparison and the split.
  */
-export function RangeBar({ range, onRange, earliest, today, unlock, compare, onCompare, canCompare, view, onView }: {
+export function RangeBar({ range, onRange, earliest, today, unlock, compare, onCompare, canCompare, view, onView, splitDisabled }: {
   range: Range;
   onRange: (r: Range) => void;
   /** The first day the plan shows. */
@@ -38,6 +38,8 @@ export function RangeBar({ range, onRange, earliest, today, unlock, compare, onC
   canCompare: boolean;
   view: View;
   onView: (v: View) => void;
+  /** The chart counts something not split by platform or update. */
+  splitDisabled?: boolean;
 }) {
   const custom = range.kind === "custom" ? range.period : undefined;
   return (
@@ -108,7 +110,15 @@ export function RangeBar({ range, onRange, earliest, today, unlock, compare, onC
             ["update", "By update"],
           ] as const
         ).map(([v, label]) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => onView(v)} className={`${seg} ${view === v ? on : off}`}>
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            disabled={splitDisabled && v !== "total"}
+            title={splitDisabled && v !== "total" ? "Only daily counts split by platform or update." : undefined}
+            onClick={() => onView(v)}
+            className={`${seg} ${view === v ? on : off} disabled:opacity-50`}
+          >
             {label}
           </button>
         ))}
