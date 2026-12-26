@@ -42,6 +42,7 @@ test("customer pages", async ({ browser }) => {
     ["customer-home", org],
     ["customer-settings", `${org}/settings`],
     ["customer-settings-billing", `${org}/settings/billing`],
+    ["customer-settings-account", `${org}/settings/account`],
     ["customer-settings-security", `${org}/settings/security`],
     ["customer-settings-webhooks", `${org}/settings/webhooks`],
     ["customer-settings-support-access", `${org}/settings/support-access`],

@@ -10,8 +10,8 @@ vi.mock("../../../api", async () => ({ api: (await import("../../../test-utils")
 beforeEach(resetApi);
 afterEach(cleanup);
 
-function show(twoFactor: Record<string, unknown>) {
-  reply("GetMe", ok({ identityId: "i1", twoFactor }));
+function show(twoFactor: Record<string, unknown>, account: Record<string, unknown> = {}) {
+  reply("GetMe", ok({ identityId: "i1", twoFactor, account }));
   renderWithClient(
     <SessionGate returnTo="/orgs/o1/settings">
       <AccountSecurity />
@@ -41,6 +41,13 @@ describe("AccountSecurity", () => {
     show({ enabled: false, setupAvailable: false });
     expect(await screen.findByText("Off")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Turn on|Set up/ })).toBeNull();
+  });
+
+  it("changes the password through the provider's own form, with the forgot-password way out", async () => {
+    show({ enabled: false }, { changePassword: true });
+    const link = await screen.findByRole("link", { name: "Change password" });
+    expect(link.getAttribute("href")).toBe(`/api/v1/auth/login?returnTo=${encodeURIComponent(window.location.pathname)}&account=password`);
+    expect(screen.getByText(/choose Forgot password on the sign-in page/)).toBeTruthy();
   });
 
   it("signs out everywhere after a confirmation", async () => {
