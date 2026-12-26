@@ -13,6 +13,7 @@ import { endSession, useMe } from "../../../session";
 import { twoFactorSetupHref } from "../../../sign-in-card";
 import { AccountAction } from "./account-action";
 import { SettingList, SettingRow } from "./setting-row";
+import { SignInCodeRow } from "./sign-in-code-row";
 
 /**
  * The signed-in person's own security, the same in every organization. The password and the second factor live at
@@ -61,10 +62,13 @@ export function AccountSecurity() {
           >
             {on
               ? "You sign in with your password and a code from your authenticator app."
-              : "Without it, each sign-in sends a code to your email. An authenticator app is faster and works offline."}
-            {tf?.requiredForStepUp && !on ? " Approvals, exports and support access need it." : ""}
+              : me?.signInCode?.available
+                ? "An authenticator app is faster than an emailed code and works offline."
+                : "Add an authenticator app as a second step when you sign in."}
+            {tf?.requiredForStepUp && !on && !me?.signInCode?.available ? " Approvals, exports and support access need it." : ""}
             <span className="block text-xs">As of your last sign-in.</span>
           </SettingRow>
+          <SignInCodeRow />
         </SettingList>
       </Section>
 
