@@ -32,5 +32,6 @@ describe("SettingsPage", () => {
     signedInAs("ROLE_DEVELOPER");
     expect(await screen.findByText("Only owners and admins change organization settings.")).toBeTruthy();
     expect(screen.queryByLabelText("Organization name")).toBeNull();
+    expect(screen.getByRole("heading", { name: /Two-factor authentication/ })).toBeTruthy();
   });
 });

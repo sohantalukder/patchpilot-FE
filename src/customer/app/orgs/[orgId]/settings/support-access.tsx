@@ -13,7 +13,7 @@ import { useState } from "react";
 import { actionErrorMessage } from "../../../action-error";
 import { api } from "../../../api";
 import { formatTimestamp } from "../../../dates";
-import { signInHref } from "../../../sign-in-card";
+import { StepUpNotice } from "../../../step-up-notice";
 import { CopyId } from "../apps/[appId]/copy-id";
 import { orgKeys } from "../queries";
 
@@ -125,13 +125,7 @@ export function GrantRow({ orgId, grant: g, isOwner, onDone }: { orgId: string; 
       ) : null}
       {failed ? (
         rpcCode(failed) === "failed_precondition" ? (
-          <p role="alert" className="text-sm text-warning">
-            Confirm it&apos;s you first:{" "}
-            <a href={signInHref(window.location.pathname, true)} className="font-medium underline">
-              sign in again
-            </a>
-            , then allow or decline.
-          </p>
+          <StepUpNotice returnTo={window.location.pathname} then="allow or decline" />
         ) : (
           <p role="alert" className="text-sm text-destructive">
             {actionErrorMessage(failed, { not_found: "This request has already been decided or has ended.", permission_denied: "Only owners allow or decline support access." })}

@@ -8,7 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { actionErrorMessage } from "../../../../../../action-error";
 import { api } from "../../../../../../api";
-import { signInHref } from "../../../../../../sign-in-card";
+import { StepUpNotice } from "../../../../../../step-up-notice";
 import { orgKeys } from "../../../../queries";
 
 type Props = { orgId: string; appId: string; deployment: Deployment; approvalRequest: string; path: string };
@@ -44,13 +44,7 @@ export function ApprovalPanel({ orgId, appId, deployment: d, approvalRequest, pa
         </>
       )}
       {stepUp ? (
-        <p role="alert" className="mt-3 text-sm">
-          For approvals you must have signed in within the last 10 minutes.{" "}
-          <a href={signInHref(path, true)} className="font-medium underline underline-offset-4">
-            Sign in again
-          </a>{" "}
-          and approve once more.
-        </p>
+        <StepUpNotice returnTo={path} lead="Approvals need a sign-in from the last 10 minutes:" then="approve once more" className="mt-3 text-sm" />
       ) : decide.isError ? (
         <p role="alert" className="mt-3 text-sm text-destructive">
           {actionErrorMessage(decide.error, {

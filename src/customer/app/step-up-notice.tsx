@@ -1,0 +1,54 @@
+"use client";
+
+import { useMe } from "./session";
+import { signInHref, twoFactorSetupHref } from "./sign-in-card";
+
+/**
+ * What to do when the API asks for a recent sign-in before a risky action.
+ * When the server requires two-factor for these actions and this person has
+ * none, signing in again would not help: offer to turn it on instead (that
+ * sign-in also counts as the fresh one).
+ */
+export function StepUpNotice({ returnTo, then, lead = "Confirm it's you first:", className = "text-sm text-warning" }: {
+  returnTo: string;
+  then: string;
+  lead?: string;
+  className?: string;
+}) {
+  const twoFactor = useMe()?.twoFactor;
+  const link = "font-medium underline underline-offset-4";
+  if (twoFactor?.requiredForStepUp && !twoFactor.enabled) {
+    return (
+      <p role="alert" className={className}>
+        This needs two-factor authentication.{" "}
+        {twoFactor.setupAvailable ? (
+          <a href={twoFactorSetupHref(returnTo)} className={link}>
+            Turn it on
+          </a>
+        ) : twoFactor.manageUrl ? (
+          <>
+            <a href={twoFactor.manageUrl} className={link} target="_blank" rel="noreferrer">
+              Set it up at your sign-in provider
+            </a>
+            , then{" "}
+            <a href={signInHref(returnTo, true)} className={link}>
+              sign in again
+            </a>
+          </>
+        ) : (
+          "Ask your sign-in provider to set it up, then sign in again"
+        )}
+        , then {then}.
+      </p>
+    );
+  }
+  return (
+    <p role="alert" className={className}>
+      {lead}{" "}
+      <a href={signInHref(returnTo, true)} className={link}>
+        sign in again
+      </a>
+      , then {then}.
+    </p>
+  );
+}

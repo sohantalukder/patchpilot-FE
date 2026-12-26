@@ -33,7 +33,7 @@ describe("DeploymentDetail", () => {
     reply("DecideDeployment", { status: 400, body: { code: "failed_precondition", message: "sign in again to confirm this action (step-up)" } });
     render();
     fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
-    const again = await screen.findByRole("link", { name: "Sign in again" });
+    const again = await screen.findByRole("link", { name: "sign in again" });
     expect(again.getAttribute("href")).toBe(`/api/v1/auth/login?returnTo=${encodeURIComponent(path)}&reauth=true`);
     expect(document.body.textContent).not.toContain("step-up)");
   });

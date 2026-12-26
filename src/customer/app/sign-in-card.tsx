@@ -7,6 +7,11 @@ export function signInHref(returnTo: string, reauth = false) {
   return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}${reauth ? "&reauth=true" : ""}`;
 }
 
+/** Sign-in that turns on two-factor authentication at the IdP; it is also a fresh sign-in (step-up). */
+export function twoFactorSetupHref(returnTo: string) {
+  return `/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}&twoFactorSetup=true`;
+}
+
 /** Shown when the API reports no valid customer session; the live API status sits under the card. */
 export function SignInCard({ returnTo }: { returnTo: string }) {
   return (

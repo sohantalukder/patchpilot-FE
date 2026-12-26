@@ -8,7 +8,7 @@ import { Download } from "lucide-react";
 
 import { actionErrorMessage } from "../../../action-error";
 import { api } from "../../../api";
-import { signInHref } from "../../../sign-in-card";
+import { StepUpNotice } from "../../../step-up-notice";
 
 /** Hands the browser a file to save, from bytes already in memory. */
 function save(bytes: Uint8Array, fileName: string) {
@@ -43,13 +43,7 @@ export function OrganizationExport({ orgId }: { orgId: string }) {
         </p>
         {run.error ? (
           rpcCode(run.error) === "failed_precondition" ? (
-            <p role="alert" className="text-sm text-warning">
-              Confirm it&apos;s you first:{" "}
-              <a href={signInHref(window.location.pathname, true)} className="font-medium underline">
-                sign in again
-              </a>
-              , then download the export.
-            </p>
+            <StepUpNotice returnTo={window.location.pathname} then="download the export" />
           ) : (
             <p role="alert" className="text-sm text-destructive">
               {actionErrorMessage(run.error, { permission_denied: "Only owners and admins export the organization's data." })}

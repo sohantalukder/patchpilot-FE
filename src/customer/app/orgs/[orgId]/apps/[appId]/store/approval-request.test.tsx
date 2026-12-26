@@ -49,7 +49,7 @@ describe("ApprovalRequest", () => {
     reply("DecideStoreAction", { status: 400, body: { code: "failed_precondition", message: "failed precondition" } });
     renderWithClient(<ApprovalRequest orgId="o1" appId="a1" action={request({})} canApprove />);
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
-    expect(await screen.findByRole("link", { name: "Sign in again" })).toBeTruthy();
+    expect(await screen.findByRole("link", { name: "sign in again" })).toBeTruthy();
     expect(bodies.DecideStoreAction?.[0]).toEqual({ organizationId: "o1", appId: "a1", actionId: "act-1", approvalDigest: digest, approve: true });
   });
 });

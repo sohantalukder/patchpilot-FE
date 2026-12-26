@@ -11,7 +11,7 @@ describe("navigation", () => {
     expect(contextTabs("o1", undefined, "/orgs/o1/billing", Role.OWNER).map((t) => `${t.label}${t.active ? "*" : ""}`)).toEqual([
       "Overview", "Members", "Billing*", "API tokens", "Activity", "Settings", "Support",
     ]);
-    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Overview", "Members", "Support"]);
+    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Overview", "Members", "Settings", "Support"]);
     expect(contextTabs("o1", undefined, "/orgs/o1/support/12", Role.DEVELOPER).find((t) => t.active)?.label).toBe("Support");
     expect(contextTabs(undefined, undefined, "/", Role.OWNER)).toEqual([]);
   });
