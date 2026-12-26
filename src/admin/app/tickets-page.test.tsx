@@ -31,9 +31,9 @@ describe("TicketsPage", () => {
     expect(screen.getByText("Waiting on us")).toBeTruthy();
     expect(screen.getByText("Nobody")).toBeTruthy();
     await choose(screen.getByRole("combobox", { name: "Assignee" }), "Assigned to me");
-    await vi.waitFor(() => expect(bodies.ListTickets?.at(-1)).toEqual({ assignee: "me" }));
+    await vi.waitFor(() => expect(bodies.ListTickets?.at(-1)).toEqual({ assignee: "me", pageSize: 50 }));
     await choose(screen.getByRole("combobox", { name: "Status" }), "Resolved");
-    await vi.waitFor(() => expect(bodies.ListTickets?.at(-1)).toEqual({ status: "resolved", assignee: "me" }));
+    await vi.waitFor(() => expect(bodies.ListTickets?.at(-1)).toEqual({ status: "resolved", assignee: "me", pageSize: 50 }));
   });
 
   it("tells staff without the support role that tickets are not theirs", async () => {

@@ -19,7 +19,7 @@ describe("RevisionList", () => {
         { number: 4, platform: "PLATFORM_IOS", schema, status: "DATA_REVISION_STATUS_SIGNED", createTime: "2026-12-25T10:00:00Z", signTime: "2026-12-25T11:00:00Z", signerKeyIds: ["k1"] },
       ],
     }));
-    renderWithClient(<RevisionList orgId="o1" appId="a1" />);
+    renderWithClient(<RevisionList orgId="o1" appId="a1" search="" />);
     const [draft, signed] = (await screen.findAllByRole("listitem")) as [HTMLElement, HTMLElement];
     expect(within(draft).getByText("Revision #5")).toBeTruthy();
     expect(within(draft).getByText("Waiting for signature")).toBeTruthy();
@@ -35,7 +35,7 @@ describe("RevisionList", () => {
 
   it("explains revisions when there are none", async () => {
     reply("ListRevisions", ok({}));
-    renderWithClient(<RevisionList orgId="o1" appId="a1" />);
+    renderWithClient(<RevisionList orgId="o1" appId="a1" search="" />);
     expect(await screen.findByText("No revisions yet.")).toBeTruthy();
   });
 });

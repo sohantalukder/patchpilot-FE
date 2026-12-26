@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeader, Section } from "@patchpilot/ui/page";
+import { SearchField } from "@patchpilot/ui/search-field";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type KeyboardEvent } from "react";
 
@@ -24,6 +25,7 @@ export function DataPage({ orgId, appId, tab }: { orgId: string; appId: string; 
 function DataTabs({ orgId, appId, initial, canWrite }: { orgId: string; appId: string; initial: DataTab; canWrite: boolean }) {
   const [tab, setTab] = useState<DataTab>(initial);
   const [edited, setFlags] = useState<FlagDraft[]>();
+  const [revisionSearch, setRevisionSearch] = useState("");
   const revisions = useQuery({ queryKey: orgKeys.dataRevisions(orgId, appId), queryFn: () => listDataRevisions(orgId, appId) });
   const latest = revisions.data?.[0];
   const base = useQuery({ queryKey: orgKeys.dataRevision(orgId, appId, latest?.number ?? 0), queryFn: () => getDataRevision(orgId, appId, latest!.number), enabled: !!latest });
@@ -102,8 +104,13 @@ function DataTabs({ orgId, appId, initial, canWrite }: { orgId: string; appId: s
                 <RevisionForm orgId={orgId} appId={appId} flags={flags} flagsValid={valid} onEditFlags={() => select("flags")} />
               </Section>
             ) : null}
-            <Section id="revisions" title="Revisions" description="Newest first. A draft does nothing until it is signed in the CLI and deployed.">
-              <RevisionList orgId={orgId} appId={appId} />
+            <Section
+              id="revisions"
+              title="Revisions"
+              description="Newest first. A draft does nothing until it is signed in the CLI and deployed."
+              action={<SearchField label="Search revisions" value={revisionSearch} onChange={setRevisionSearch} />}
+            >
+              <RevisionList orgId={orgId} appId={appId} search={revisionSearch} />
             </Section>
           </div>
         ) : null}

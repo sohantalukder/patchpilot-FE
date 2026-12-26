@@ -5,7 +5,9 @@ import { Badge } from "@patchpilot/ui/components/badge";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading, PageHeader, Section } from "@patchpilot/ui/page";
-import { useQuery } from "@tanstack/react-query";
+import { Pager } from "@patchpilot/ui/pager";
+import { SearchField } from "@patchpilot/ui/search-field";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -13,6 +15,7 @@ import { api } from "./api";
 import { canReadDebug } from "./debug-rules";
 import { formatDateTime } from "./finance-dates";
 import { useMe } from "./session";
+import { pageSize, useSearchPages } from "./use-search-pages";
 
 /** Crashes from the APIs, the worker and the web apps, grouped (ADR-0022). Audited. */
 export function CrashesPage() {
@@ -26,29 +29,38 @@ export function CrashesPage() {
 }
 
 function Groups() {
-  const groups = useQuery({ queryKey: ["debug", "crash-groups"], queryFn: async () => (await api.debug.listCrashGroups({ days: 7 })).groups });
+  const { search, setSearch, query, pages } = useSearchPages();
+  const groups = useQuery({
+    queryKey: ["debug", "crash-groups", query, pages.token],
+    queryFn: () => api.debug.listCrashGroups({ days: 7, pageSize, pageToken: pages.token, search: query }),
+    placeholderData: keepPreviousData,
+  });
   return (
-    <Section id="groups" title="Last 7 days">
-      {groups.isError ? (
-        <LoadError what="crashes" onRetry={() => void groups.refetch()} retrying={groups.isFetching} />
-      ) : groups.isPending ? (
-        <Loading label="Loading crashes…" shape="rows" />
-      ) : groups.data.length === 0 ? (
-        <EmptyState title="No crashes in the last 7 days." />
-      ) : (
-        <ul className="divide-y rounded-md border">
-          {groups.data.map((g) => (
-            <GroupRow key={g.fingerprint} group={g} />
-          ))}
-        </ul>
-      )}
+    <Section id="groups" title="Last 7 days" action={<SearchField label="Search by message, service or fingerprint" value={search} onChange={setSearch} />}>
+      <div>
+        {groups.isError ? (
+          <LoadError what="crashes" onRetry={() => void groups.refetch()} retrying={groups.isFetching} />
+        ) : groups.isPending ? (
+          <Loading label="Loading crashes…" shape="rows" />
+        ) : groups.data.groups.length === 0 ? (
+          query ? <EmptyState title="Nothing matches.">Try part of an error message, a service name or a fingerprint.</EmptyState> : <EmptyState title="No crashes in the last 7 days." />
+        ) : (
+          <div aria-busy={groups.isFetching}>
+            <ul className="divide-y rounded-md border">
+              {groups.data.groups.map((g) => (
+                <GroupRow key={g.fingerprint} group={g} />
+              ))}
+            </ul>
+            <Pager page={pages.page} nextToken={groups.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={groups.isFetching} />
+          </div>
+        )}
+      </div>
     </Section>
   );
 }
 
 function GroupRow({ group: g }: { group: CrashGroup }) {
   const [open, setOpen] = useState(false);
-  const crashes = useQuery({ queryKey: ["debug", "crashes", g.fingerprint], queryFn: async () => (await api.debug.listCrashes({ fingerprint: g.fingerprint })).crashes, enabled: open });
   return (
     <li className="space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -65,14 +77,36 @@ function GroupRow({ group: g }: { group: CrashGroup }) {
           </button>
         </div>
       </div>
-      {open ? (
-        crashes.isPending ? (
-          <Loading label="Loading stacks…" shape="rows" />
-        ) : crashes.isError ? (
-          <LoadError what="stacks" onRetry={() => void crashes.refetch()} retrying={crashes.isFetching} />
-        ) : (
+      {open ? <Stacks fingerprint={g.fingerprint} /> : null}
+    </li>
+  );
+}
+
+/** Stacks shown per page of one group: a short page, since each stack is long. */
+const stacksPerPage = 20;
+
+function Stacks({ fingerprint }: { fingerprint: string }) {
+  const { search, setSearch, query, pages } = useSearchPages();
+  const crashes = useQuery({
+    queryKey: ["debug", "crashes", fingerprint, query, pages.token],
+    queryFn: () => api.debug.listCrashes({ fingerprint, pageSize: stacksPerPage, pageToken: pages.token, search: query }),
+    placeholderData: keepPreviousData,
+  });
+  return (
+    <div className="space-y-3">
+      <div className="flex justify-end">
+        <SearchField label="Search these crashes by message, URL, release or request" value={search} onChange={setSearch} />
+      </div>
+      {crashes.isPending ? (
+        <Loading label="Loading stacks…" shape="rows" />
+      ) : crashes.isError ? (
+        <LoadError what="stacks" onRetry={() => void crashes.refetch()} retrying={crashes.isFetching} />
+      ) : crashes.data.crashes.length === 0 ? (
+        query ? <EmptyState title="Nothing matches.">Try part of a message, URL, release or request ID.</EmptyState> : <EmptyState title="No stacks kept for this group." />
+      ) : (
+        <div aria-busy={crashes.isFetching}>
           <ol className="space-y-3">
-            {crashes.data.map((c) => (
+            {crashes.data.crashes.map((c) => (
               <li key={c.id.toString()} className="space-y-1">
                 <p className="text-xs text-muted-foreground">
                   {formatDateTime(c.occurTime)}
@@ -91,8 +125,9 @@ function GroupRow({ group: g }: { group: CrashGroup }) {
               </li>
             ))}
           </ol>
-        )
-      ) : null}
-    </li>
+          <Pager page={pages.page} nextToken={crashes.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={crashes.isFetching} />
+        </div>
+      )}
+    </div>
   );
 }

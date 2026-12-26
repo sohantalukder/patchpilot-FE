@@ -7,17 +7,24 @@ import { buttonClass } from "./buttons";
 
 /**
  * Cursor paging state for an API that returns next_page_token: the tokens of
- * the pages already visited, so Previous needs no extra request. reset goes
- * back to the first page (on a new search or filter).
+ * the pages already visited, so Previous needs no extra request. A new
+ * resetKey (e.g. the search and filters) goes back to the first page during
+ * render, so no request pairs a new search with an old page's token. reset
+ * goes back to the first page on demand.
  */
-export function usePageTokens() {
-  const [stack, setStack] = useState<string[]>([""]);
+export function usePageTokens(resetKey = "") {
+  const [state, setState] = useState({ key: resetKey, stack: [""] });
+  let stack = state.stack;
+  if (state.key !== resetKey) {
+    stack = [""];
+    setState({ key: resetKey, stack });
+  }
   return {
     token: stack[stack.length - 1],
     page: stack.length,
-    next: useCallback((token: string) => setStack((s) => [...s, token]), []),
-    previous: useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), []),
-    reset: useCallback(() => setStack([""]), []),
+    next: useCallback((token: string) => setState((s) => ({ ...s, stack: [...s.stack, token] })), []),
+    previous: useCallback(() => setState((s) => (s.stack.length > 1 ? { ...s, stack: s.stack.slice(0, -1) } : s)), []),
+    reset: useCallback(() => setState((s) => ({ ...s, stack: [""] })), []),
   };
 }
 

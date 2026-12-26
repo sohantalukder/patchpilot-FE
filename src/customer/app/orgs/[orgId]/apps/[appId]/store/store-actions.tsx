@@ -9,12 +9,10 @@ import { DataTable, Td, Th, Tr } from "../data-table";
 import { ApprovalRequest } from "./approval-request";
 import { actionState, describeAction, requesterLabel } from "./store-rules";
 
-const historySize = 10;
-
-/** Store change requests: those waiting for a second member first, then the most recent others. */
+/** One page of store change requests: those waiting for a second member first, then the others, newest first. */
 export function StoreActions({ orgId, appId, actions, canApprove }: { orgId: string; appId: string; actions: StoreAction[]; canApprove: boolean }) {
   const waiting = actions.filter((a) => a.state === "awaiting_approval");
-  const history = actions.filter((a) => a.state !== "awaiting_approval").slice(0, historySize);
+  const history = actions.filter((a) => a.state !== "awaiting_approval");
   if (actions.length === 0) {
     return <EmptyState title="No store change requests yet.">Production changes from the CLI or this page that need a second member&apos;s approval wait here.</EmptyState>;
   }

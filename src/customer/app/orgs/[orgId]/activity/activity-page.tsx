@@ -7,7 +7,7 @@ import { EmptyState, Loading, PageHeader, Section } from "@patchpilot/ui/page";
 import { Pager, usePageTokens } from "@patchpilot/ui/pager";
 import { SearchField } from "@patchpilot/ui/search-field";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { api } from "../../../api";
 import { formatTimestamp } from "../../../dates";
@@ -37,18 +37,15 @@ const pageSize = 50;
 function Events({ orgId }: { orgId: string }) {
   const [search, setSearch] = useState("");
   const query = useDebouncedValue(search.trim());
-  const pages = usePageTokens();
-  const { reset } = pages;
-  useEffect(reset, [query, reset]);
+  const pages = usePageTokens(JSON.stringify([query]));
   const events = useQuery({
     queryKey: [...orgKeys.activity(orgId), query, pages.token],
     queryFn: () => api.organizations.listAuditEvents({ organizationId: orgId, pageSize, pageToken: pages.token, search: query }),
     placeholderData: keepPreviousData,
   });
   return (
-    <Section id="events" title="Log">
-      <div className="space-y-3">
-        <SearchField label="Search by who or what" value={search} onChange={setSearch} />
+    <Section id="events" title="Log" action={<SearchField label="Search by who or what" value={search} onChange={setSearch} />}>
+      <div>
         {events.isError ? (
           <LoadError what="activity" onRetry={() => void events.refetch()} retrying={events.isFetching} />
         ) : events.isPending ? (

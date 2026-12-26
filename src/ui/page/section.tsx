@@ -24,7 +24,7 @@ export function Section({ id, title, description, action, children }: Props) {
           </h2>
           {description ? <div className="mt-0.5 max-w-[65ch] text-sm text-muted-foreground">{description}</div> : null}
         </div>
-        {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
+        {action ? <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{action}</div> : null}
       </div>
       {children}
     </section>

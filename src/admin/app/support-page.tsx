@@ -5,8 +5,10 @@ import { Badge } from "@patchpilot/ui/components/badge";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading, PageHeader, Section } from "@patchpilot/ui/page";
+import { Pager } from "@patchpilot/ui/pager";
+import { SearchField } from "@patchpilot/ui/search-field";
 import { TextField } from "@patchpilot/ui/text-field";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
@@ -15,6 +17,7 @@ import { formatDateTime } from "./finance-dates";
 import { FinanceTable, Td, Th } from "./finance-table";
 import { useMe } from "./session";
 import { canUseSupport, grantStatusLabel } from "./support-rules";
+import { pageSize, useSearchPages } from "./use-search-pages";
 
 export const supportKey = ["support", "mine"] as const;
 
@@ -99,50 +102,60 @@ function rpcMessage(err: unknown): string {
 }
 
 function MyGrants() {
-  const grants = useQuery({ queryKey: supportKey, queryFn: async () => (await api.support.listMyGrants({})).grants });
+  const { search, setSearch, query, pages } = useSearchPages();
+  const grants = useQuery({
+    queryKey: [...supportKey, query, pages.token],
+    queryFn: () => api.support.listMyGrants({ pageSize, pageToken: pages.token, search: query }),
+    placeholderData: keepPreviousData,
+  });
   return (
-    <Section id="mine" title="Your requests" description="Newest first. Organization names show only while access is active.">
-      {grants.isError ? (
-        <LoadError what="your requests" onRetry={() => void grants.refetch()} retrying={grants.isFetching} />
-      ) : grants.isPending ? (
-        <Loading label="Loading your requests…" shape="rows" />
-      ) : grants.data.length === 0 ? (
-        <EmptyState title="No requests yet." />
-      ) : (
-        <FinanceTable
-          head={
-            <>
-              <Th>Organization</Th>
-              <Th>Reason</Th>
-              <Th>Status</Th>
-              <Th>Access ends</Th>
-              <Th>
-                <span className="sr-only">Open</span>
-              </Th>
-            </>
-          }
-        >
-          {grants.data.map((g) => (
-            <tr key={g.id} className="border-b last:border-0">
-              <Td className="font-mono text-[13px]">{g.organizationName || g.organizationId}</Td>
-              <Td className="max-w-xs truncate" title={g.purpose}>
-                {g.purpose}
-              </Td>
-              <Td>
-                <Badge variant={g.status === "active" ? "success" : g.status === "requested" ? "warning" : "secondary"}>{grantStatusLabel(g.status)}</Badge>
-              </Td>
-              <Td>{g.status === "active" ? formatDateTime(g.expireTime) : "—"}</Td>
-              <Td className="text-right">
-                {g.status === "active" ? (
-                  <Link href={`/support/${encodeURIComponent(g.organizationId)}`} className={buttonClass.secondary}>
-                    Open
-                  </Link>
-                ) : null}
-              </Td>
-            </tr>
-          ))}
-        </FinanceTable>
-      )}
+    <Section id="mine" title="Your requests" description="Newest first. Organization names show only while access is active." action={<SearchField label="Search by organization, reason or status" value={search} onChange={setSearch} />}>
+      <div>
+        {grants.isError ? (
+          <LoadError what="your requests" onRetry={() => void grants.refetch()} retrying={grants.isFetching} />
+        ) : grants.isPending ? (
+          <Loading label="Loading your requests…" shape="rows" />
+        ) : grants.data.grants.length === 0 ? (
+          query ? <EmptyState title="Nothing matches.">Try part of an organization name, a reason or a status.</EmptyState> : <EmptyState title="No requests yet." />
+        ) : (
+          <div aria-busy={grants.isFetching}>
+            <FinanceTable
+              head={
+                <>
+                  <Th>Organization</Th>
+                  <Th>Reason</Th>
+                  <Th>Status</Th>
+                  <Th>Access ends</Th>
+                  <Th>
+                    <span className="sr-only">Open</span>
+                  </Th>
+                </>
+              }
+            >
+              {grants.data.grants.map((g) => (
+                <tr key={g.id} className="border-b last:border-0">
+                  <Td className="font-mono text-[13px]">{g.organizationName || g.organizationId}</Td>
+                  <Td className="max-w-xs truncate" title={g.purpose}>
+                    {g.purpose}
+                  </Td>
+                  <Td>
+                    <Badge variant={g.status === "active" ? "success" : g.status === "requested" ? "warning" : "secondary"}>{grantStatusLabel(g.status)}</Badge>
+                  </Td>
+                  <Td>{g.status === "active" ? formatDateTime(g.expireTime) : "—"}</Td>
+                  <Td className="text-right">
+                    {g.status === "active" ? (
+                      <Link href={`/support/${encodeURIComponent(g.organizationId)}`} className={buttonClass.secondary}>
+                        Open
+                      </Link>
+                    ) : null}
+                  </Td>
+                </tr>
+              ))}
+            </FinanceTable>
+            <Pager page={pages.page} nextToken={grants.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={grants.isFetching} />
+          </div>
+        )}
+      </div>
     </Section>
   );
 }

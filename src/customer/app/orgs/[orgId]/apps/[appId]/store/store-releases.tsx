@@ -1,6 +1,6 @@
 "use client";
 
-import { Platform, type StoreRelease } from "@patchpilot/api/customer";
+import type { Platform, StoreRelease } from "@patchpilot/api/customer";
 import { buttonVariants } from "@patchpilot/ui/components/button";
 import { Badge } from "@patchpilot/ui/components/badge";
 import { useState } from "react";
@@ -19,31 +19,13 @@ type Props = {
   actionable: Platform[];
 };
 
-/** The app's store releases, most recently changed first, filterable by platform, with the actions each one allows. */
+/** One page of the app's store releases, most recently changed first, with the actions each one allows. */
 export function StoreReleases({ orgId, appId, releases, actionable }: Props) {
-  const platforms = [...new Set(releases.map((r) => r.platform))].sort();
-  const [filter, setFilter] = useState<Platform | "all">("all");
   const [acting, setActing] = useState<{ release: StoreRelease; op: StoreOp }>();
-  const shown = filter === "all" ? releases : releases.filter((r) => r.platform === filter);
   const withActions = actionable.length > 0;
 
   return (
     <div className="space-y-3">
-      {platforms.length > 1 ? (
-        <div role="group" aria-label="Show platform" className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
-          {(["all", ...platforms] as const).map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-pressed={filter === p}
-              onClick={() => setFilter(p)}
-              className={`h-8 cursor-pointer rounded-md px-3 font-medium ${filter === p ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {p === "all" ? "All" : platformLabel(p)}
-            </button>
-          ))}
-        </div>
-      ) : null}
       <DataTable
         minWidth={withActions ? "60rem" : "48rem"}
         head={
@@ -58,7 +40,7 @@ export function StoreReleases({ orgId, appId, releases, actionable }: Props) {
           </>
         }
       >
-        {shown.map((r) => {
+        {releases.map((r) => {
           const status = releaseStatus(r.status);
           const updated = formatRelative(r.updateTime);
           const ops = actionable.includes(r.platform) ? opsFor(r) : [];

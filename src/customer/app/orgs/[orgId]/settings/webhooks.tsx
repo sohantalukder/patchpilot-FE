@@ -7,7 +7,10 @@ import { helpLinks } from "@patchpilot/ui/help-links";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { OneTimeSecret } from "@patchpilot/ui/one-time-secret";
 import { EmptyState, Loading, Section } from "@patchpilot/ui/page";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebouncedValue } from "@patchpilot/ui/hooks/use-debounced-value";
+import { Pager, usePageTokens } from "@patchpilot/ui/pager";
+import { SearchField } from "@patchpilot/ui/search-field";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { actionErrorMessage } from "../../../action-error";
@@ -20,6 +23,9 @@ import { WebhookDeliveries } from "./webhook-deliveries";
 import { WebhookForm } from "./webhook-form";
 import { eventLabel } from "./webhook-rules";
 
+/** Endpoints per page; the API allows up to 200. */
+const pageSize = 50;
+
 const guide = `${helpLinks[0]!.href}/webhooks`;
 
 /**
@@ -27,13 +33,21 @@ const guide = `${helpLinks[0]!.href}/webhooks`;
  * pauses a rollout or the month's activations near the plan's limit. Endpoints are named by their URL, never an ID.
  */
 export function Webhooks({ orgId }: { orgId: string }) {
-  const hooks = useQuery({ queryKey: orgKeys.webhooks(orgId), queryFn: () => api.webhooks.listWebhooks({ organizationId: orgId }) });
+  const [search, setSearch] = useState("");
+  const query = useDebouncedValue(search.trim());
+  const pages = usePageTokens(JSON.stringify([query]));
+  const hooks = useQuery({
+    queryKey: [...orgKeys.webhooks(orgId), query, pages.token],
+    queryFn: () => api.webhooks.listWebhooks({ organizationId: orgId, pageSize, pageToken: pages.token, search: query }),
+    placeholderData: keepPreviousData,
+  });
   useEndSessionOnUnauthenticated(hooks.error);
   return (
     <Section
       id="webhooks"
       title="Webhooks"
       description="PatchPilot posts a signed JSON request to your HTTPS endpoint when a deployment changes state, a guardrail pauses a rollout, or this month's activations reach 80% or 100% of your plan. Slack incoming-webhook URLs work too, with our JSON."
+      action={hooks.data?.enabled ? <SearchField label="Search by URL" value={search} onChange={setSearch} /> : undefined}
     >
       <p className="mb-4 text-sm">
         <a href={guide} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">
@@ -49,14 +63,23 @@ export function Webhooks({ orgId }: { orgId: string }) {
       ) : (
         <div className="space-y-6">
           <WebhookForm orgId={orgId} eventTypes={hooks.data.eventTypes} />
-          {hooks.data.webhooks.length === 0 ? (
+          {hooks.data.webhooks.length === 0 && !query ? (
             <EmptyState title="No endpoints yet.">Add one above to get alerts outside the console.</EmptyState>
           ) : (
-            <ul aria-label="Webhook endpoints" className="space-y-4">
-              {hooks.data.webhooks.map((w) => (
-                <Endpoint key={w.id} orgId={orgId} hook={w} />
-              ))}
-            </ul>
+            <div className="space-y-3">
+              {hooks.data.webhooks.length === 0 ? (
+                <EmptyState title="Nothing matches.">Try part of the endpoint&apos;s address.</EmptyState>
+              ) : (
+                <div aria-busy={hooks.isFetching}>
+                  <ul aria-label="Webhook endpoints" className="space-y-4">
+                    {hooks.data.webhooks.map((w) => (
+                      <Endpoint key={w.id} orgId={orgId} hook={w} />
+                    ))}
+                  </ul>
+                  <Pager page={pages.page} nextToken={hooks.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={hooks.isFetching} />
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}

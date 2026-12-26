@@ -42,19 +42,13 @@ export async function getOrganization(orgId: string) {
 }
 
 export async function listMembers(orgId: string) {
-  return (await api.organizations.listMembers({ organizationId: orgId })).members;
-}
-
-export async function listInvitations(orgId: string) {
-  return (await api.organizations.listInvitations({ organizationId: orgId })).invitations;
-}
-
-export async function listApiTokens(orgId: string) {
-  return (await api.apiTokens.listApiTokens({ organizationId: orgId })).apiTokens;
+  // shortcut: first 200 only (the API max); page through if an org outgrows it.
+  return (await api.organizations.listMembers({ organizationId: orgId, pageSize: 200 })).members;
 }
 
 export async function listApps(orgId: string) {
-  return (await api.apps.listApps({ organizationId: orgId })).apps;
+  // shortcut: first 200 only (the API max); page through if an org outgrows it.
+  return (await api.apps.listApps({ organizationId: orgId, pageSize: 200 })).apps;
 }
 
 export async function getApp(orgId: string, appId: string) {
@@ -63,20 +57,23 @@ export async function getApp(orgId: string, appId: string) {
   return res.app;
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listRuntimes(orgId: string, appId: string) {
-  return (await api.apps.listRuntimes({ organizationId: orgId, appId })).runtimes;
+  return (await api.apps.listRuntimes({ organizationId: orgId, appId, pageSize: 200 })).runtimes;
 }
 
 export async function listRoots(orgId: string, appId: string) {
   return (await api.apps.listRoots({ organizationId: orgId, appId })).roots;
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listReleases(orgId: string, appId: string) {
-  return (await api.apps.listReleases({ organizationId: orgId, appId })).releases;
+  return (await api.apps.listReleases({ organizationId: orgId, appId, pageSize: 200 })).releases;
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listUpdates(orgId: string, appId: string) {
-  return (await api.apps.listUpdates({ organizationId: orgId, appId })).updates;
+  return (await api.apps.listUpdates({ organizationId: orgId, appId, pageSize: 200 })).updates;
 }
 
 export async function getUpdate(orgId: string, appId: string, updateId: string) {
@@ -85,8 +82,9 @@ export async function getUpdate(orgId: string, appId: string, updateId: string) 
   return { update: res.update, files: res.files };
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listDeployments(orgId: string, appId: string) {
-  return (await api.deployments.listDeployments({ organizationId: orgId, appId })).deployments;
+  return (await api.deployments.listDeployments({ organizationId: orgId, appId, pageSize: 200 })).deployments;
 }
 
 export async function getDeployment(orgId: string, appId: string, deploymentId: string) {
@@ -115,30 +113,35 @@ export async function getUsage(orgId: string) {
   return api.billing.getUsage({ organizationId: orgId });
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listDataSchemas(orgId: string, appId: string) {
-  return (await api.data.listSchemas({ organizationId: orgId, appId })).schemas;
+  return (await api.data.listSchemas({ organizationId: orgId, appId, pageSize: 200 })).schemas;
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listDataRevisions(orgId: string, appId: string) {
-  return (await api.data.listRevisions({ organizationId: orgId, appId })).revisions;
+  return (await api.data.listRevisions({ organizationId: orgId, appId, pageSize: 200 })).revisions;
 }
 
 export async function getDataRevision(orgId: string, appId: string, number: number) {
   return api.data.getRevision({ organizationId: orgId, appId, number });
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listDataResources(orgId: string, appId: string) {
-  return (await api.data.listResources({ organizationId: orgId, appId })).resources;
+  return (await api.data.listResources({ organizationId: orgId, appId, pageSize: 200 })).resources;
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listStoreReleases(orgId: string, appId: string) {
-  return (await api.store.listStoreReleases({ organizationId: orgId, appId })).releases;
+  return (await api.store.listStoreReleases({ organizationId: orgId, appId, pageSize: 200 })).releases;
 }
 
 export async function listStoreConnections(orgId: string, appId: string) {
   return api.store.listStoreConnections({ organizationId: orgId, appId });
 }
 
+// shortcut: first 200 only (the API max); page through if an app outgrows it.
 export async function listStoreActions(orgId: string, appId: string) {
-  return (await api.store.listStoreActions({ organizationId: orgId, appId })).actions;
+  return (await api.store.listStoreActions({ organizationId: orgId, appId, pageSize: 200 })).actions;
 }

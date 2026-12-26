@@ -1,27 +1,6 @@
-import { DeploymentState, Platform, type App, type Deployment } from "@patchpilot/api/customer";
+import { DeploymentState, Platform, type Deployment } from "@patchpilot/api/customer";
 
 import { isDataDeployment } from "./apps/[appId]/update-status";
-
-export type PlatformFilter = "all" | "android" | "ios";
-export type AppSort = "name" | "newest" | "activations";
-
-/** Apps matching the search and platform, in the chosen order. */
-export function visibleApps(apps: App[], search: string, platform: PlatformFilter, sort: AppSort, activations: Map<string, bigint>): App[] {
-  const q = search.trim().toLowerCase();
-  const want = platform === "android" ? Platform.ANDROID : platform === "ios" ? Platform.IOS : undefined;
-  const out = apps.filter(
-    (a) => (!q || a.name.toLowerCase().includes(q) || a.slug.includes(q)) && (want === undefined || a.platforms.some((p) => p.platform === want)),
-  );
-  const created = (a: App) => (a.createTime ? Number(a.createTime.seconds) : 0);
-  return out.sort((x, y) => {
-    if (sort === "newest") return created(y) - created(x);
-    if (sort === "activations") {
-      const d = Number((activations.get(y.id) ?? 0n) - (activations.get(x.id) ?? 0n));
-      if (d !== 0) return d;
-    }
-    return x.name.localeCompare(y.name);
-  });
-}
 
 export type ChannelLine = { id: string; channel: string; platform: Platform; updateId: string; basisPoints: number; paused: boolean };
 

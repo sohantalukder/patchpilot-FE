@@ -4,39 +4,57 @@ import type { DataRevision } from "@patchpilot/api/customer";
 import { Badge } from "@patchpilot/ui/components/badge";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading } from "@patchpilot/ui/page";
-import { useQuery } from "@tanstack/react-query";
+import { Pager } from "@patchpilot/ui/pager";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
+import { api } from "../../../../../api";
 import { formatTimestamp } from "../../../../../dates";
 import { routes } from "../../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { platformLabel } from "../../../app-rules";
-import { listDataRevisions, orgKeys } from "../../../queries";
+import { orgKeys } from "../../../queries";
+import { usePagedList } from "../../../use-paged-list";
 import { CliCommand } from "../cli-command";
 import { deployCommand, isDraft, revisionLabel, signCommand } from "./data-rules";
 import { schemaLabel } from "./schema-rules";
 
 /** Revisions, newest first: drafts wait for a signature from the CLI, signed ones can be deployed. */
-export function RevisionList({ orgId, appId }: { orgId: string; appId: string }) {
-  const revisions = useQuery({ queryKey: orgKeys.dataRevisions(orgId, appId), queryFn: () => listDataRevisions(orgId, appId) });
+export function RevisionList({ orgId, appId, search }: { orgId: string; appId: string; search: string }) {
+  const { query, pages, list: revisions } = usePagedList(
+    orgKeys.dataRevisions(orgId, appId),
+    async (req) => {
+      const d = await api.data.listRevisions({ organizationId: orgId, appId, ...req });
+      return { items: d.revisions, next: d.nextPageToken };
+    },
+    undefined,
+    search,
+  );
   useEndSessionOnUnauthenticated(revisions.error);
 
-  if (revisions.isPending) return <Loading label="Loading revisions…" shape="rows" />;
-  if (revisions.isError) return <LoadError what="the revisions" onRetry={() => void revisions.refetch()} retrying={revisions.isFetching} />;
-  if (revisions.data.length === 0) {
-    return (
+  let body;
+  if (revisions.isPending) body = <Loading label="Loading revisions…" shape="rows" />;
+  else if (revisions.isError) body = <LoadError what="the revisions" onRetry={() => void revisions.refetch()} retrying={revisions.isFetching} />;
+  else if (revisions.data.items.length === 0 && query) body = <EmptyState title="Nothing matches.">Try a revision number, a schema name, or “draft” or “signed”.</EmptyState>;
+  else if (revisions.data.items.length === 0)
+    body = (
       <EmptyState title="No revisions yet.">
         A revision is one snapshot of config values, flags and resources for a schema and platform. It reaches devices once you sign and deploy it.
       </EmptyState>
     );
-  }
+  else
+    body = (
+      <div aria-busy={revisions.isFetching}>
+        <ol aria-label="Revisions" className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
+          {revisions.data.items.map((r, i) => (
+            <RevisionRow key={r.number} orgId={orgId} appId={appId} revision={r} open={i === 0 && pages.page === 1 && !query} />
+          ))}
+        </ol>
+        <Pager page={pages.page} nextToken={revisions.data.next} onPrevious={pages.previous} onNext={pages.next} busy={revisions.isFetching} />
+      </div>
+    );
   return (
-    <ol aria-label="Revisions" className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
-      {revisions.data.map((r, i) => (
-        <RevisionRow key={r.number} orgId={orgId} appId={appId} revision={r} open={i === 0} />
-      ))}
-    </ol>
+    <div>{body}</div>
   );
 }
 

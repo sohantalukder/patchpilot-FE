@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { calls, ok, renderWithClient, reply, resetApi } from "../../test-utils";
+import { bodies, calls, choose, ok, renderWithClient, reply, resetApi } from "../../test-utils";
 import { AppsSection } from "./apps-section";
 
 vi.mock("../../api", async () => ({ api: (await import("../../test-utils")).testApi }));
@@ -29,15 +29,25 @@ describe("AppsSection", () => {
     expect(screen.queryByRole("button", { name: "Register app" })).toBeNull();
   });
 
-  it("filters apps by search", async () => {
-    reply("ListApps", ok({ apps: [shop, { ...shop, id: "a2", name: "Notes", slug: "notes" }] }));
+  it("pages with the API's token, and sends only the settled search and the platform", async () => {
+    reply("ListApps", ok({ apps: [shop], nextPageToken: "t2" }), ok({ apps: [{ ...shop, id: "a2", name: "Notes", slug: "notes" }] }), ok({}));
     reply("ListDeployments", ok({}));
     renderWithClient(<AppsSection orgId="o1" canRegister={false} activations={new Map()} registering={false} onRegistering={() => {}} />);
-    fireEvent.change(await screen.findByLabelText("Search apps"), { target: { value: "not" } });
-    expect(screen.queryByRole("link", { name: "Shop" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Notes" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Search apps"), { target: { value: "zzz" } });
-    expect(screen.getByText("No apps match.")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
+    expect(await screen.findByRole("link", { name: "Notes" })).toBeTruthy();
+    expect(screen.getByText("Page 2")).toBeTruthy();
+    expect(bodies.ListApps?.[1]).toMatchObject({ pageToken: "t2", pageSize: 50 });
+
+    const box = screen.getByLabelText("Search apps");
+    fireEvent.change(box, { target: { value: "z" } });
+    fireEvent.change(box, { target: { value: "zzz" } });
+    expect(await screen.findByText("Nothing matches.")).toBeTruthy();
+    await waitFor(() => expect(bodies.ListApps?.at(-1)).toMatchObject({ search: "zzz" }));
+    expect(bodies.ListApps?.some((b) => (b as { search?: string }).search === "z")).toBe(false);
+    expect(bodies.ListApps?.at(-1)).not.toHaveProperty("pageToken", "t2");
+
+    await choose(screen.getByRole("combobox", { name: "Platform" }), "iOS");
+    await waitFor(() => expect(bodies.ListApps?.at(-1)).toMatchObject({ search: "zzz", platform: "PLATFORM_IOS" }));
   });
 
   it("explains the empty state by role", async () => {

@@ -25,7 +25,7 @@ import { useState, type ComponentType } from "react";
 import { ApprovalsInbox } from "./approvals-inbox";
 import { CommandPalette } from "./command-palette";
 import { hasCodeUpdates } from "./framework";
-import { contextTabs } from "./navigation";
+import { contextTabs, settingsPages, type Tab } from "./navigation";
 import { listOrganizations, organizationsKey } from "./organization-list-query";
 import { liveChannels } from "./orgs/[orgId]/overview-rules";
 import { listApps, listDeployments, orgKeys } from "./orgs/[orgId]/queries";
@@ -126,6 +126,9 @@ export function SidebarNav() {
           <SidebarMenu>
             {workspace.map((t) => {
               const Icon = icons[t.label] ?? Settings;
+              if (t.label === "Settings") {
+                return <SettingsBranch key={t.href} tab={t} pages={settingsPages(orgId, pathname, current?.myRole)} />;
+              }
               return (
                 <SidebarMenuItem key={t.href}>
                   <SidebarMenuButton asChild isActive={t.active} className="h-8 data-[active=true]:[&>svg]:text-brand">
@@ -147,6 +150,38 @@ export function SidebarNav() {
         </SidebarGroup>
       ) : null}
     </>
+  );
+}
+
+/** Settings as a branch like an app: its screens nested under it, unfolded while you're in one. */
+function SettingsBranch({ tab, pages }: { tab: Tab; pages: Tab[] }) {
+  const [expanded, setExpanded] = useState(tab.active);
+  const [wasActive, setWasActive] = useState(tab.active);
+  if (tab.active !== wasActive) {
+    setWasActive(tab.active);
+    if (tab.active) setExpanded(true);
+  }
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} isActive={tab.active && !expanded} className="h-8 data-[active=true]:[&>svg]:text-brand">
+        <Settings />
+        <span>Settings</span>
+        <ChevronRight aria-hidden className={`ml-auto !size-3.5 text-sidebar-muted transition-transform ${expanded ? "rotate-90" : ""}`} />
+      </SidebarMenuButton>
+      {expanded ? (
+        <SidebarMenuSub>
+          {pages.map((p) => (
+            <SidebarMenuSubItem key={p.href}>
+              <SidebarMenuSubButton asChild isActive={p.active}>
+                <Link href={p.href} aria-current={p.active ? "page" : undefined}>
+                  {p.label}
+                </Link>
+              </SidebarMenuSubButton>
+            </SidebarMenuSubItem>
+          ))}
+        </SidebarMenuSub>
+      ) : null}
+    </SidebarMenuItem>
   );
 }
 

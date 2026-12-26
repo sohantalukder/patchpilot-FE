@@ -19,6 +19,7 @@ import { formatDateTime } from "./finance-dates";
 import { useMe } from "./session";
 import { canUseSupport, grantStatusLabel } from "./support-rules";
 import { ticketKey, ticketStatusLabel, ticketStatusVariant, ticketsKey } from "./ticket-rules";
+import { pageSize } from "./use-search-pages";
 
 const errors: Partial<Record<string, string>> = {
   already_exists: "You already have an open request or access for this organization.",
@@ -57,8 +58,12 @@ export function TicketView({ ticketId }: { ticketId: string }) {
 function Thread({ ticketId }: { ticketId: string }) {
   const client = useQueryClient();
   const ticket = useQuery({ queryKey: ticketKey(ticketId), queryFn: () => api.tickets.getTicket({ ticketId }) });
-  // The inbox answer carries who can be assigned; share its unfiltered cache entry.
-  const people = useQuery({ queryKey: ticketsKey("all", "all"), queryFn: () => api.tickets.listTickets({ status: "", assignee: "" }), select: (d) => d.assignees });
+  // The inbox answer carries who can be assigned; share its unfiltered first page's cache entry.
+  const people = useQuery({
+    queryKey: [...ticketsKey("all", "all"), "", ""],
+    queryFn: () => api.tickets.listTickets({ status: "", assignee: "", pageSize, pageToken: "", search: "" }),
+    select: (d) => d.assignees,
+  });
   const refresh = () => {
     void client.invalidateQueries({ queryKey: ticketKey(ticketId) });
     void client.invalidateQueries({ queryKey: ["tickets"] });

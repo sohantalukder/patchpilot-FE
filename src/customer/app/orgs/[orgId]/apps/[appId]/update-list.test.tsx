@@ -1,7 +1,7 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ok, renderWithClient, reply, resetApi, unavailable } from "../../../../test-utils";
+import { bodies, ok, renderWithClient, reply, resetApi, unavailable } from "../../../../test-utils";
 import { UpdateList } from "./update-list";
 
 vi.mock("../../../../api", async () => ({ api: (await import("../../../../test-utils")).testApi }));
@@ -39,5 +39,22 @@ describe("UpdateList", () => {
     renderWithClient(<UpdateList orgId="o1" appId="a1" />);
     expect(await screen.findByText("We couldn't load the updates.")).toBeTruthy();
     expect(screen.queryByText(/10\.0\.0\.5/)).toBeNull();
+  });
+
+  it("pages with the API's token and searches once typing stops", async () => {
+    const up = (n: number) => ({ id: `u${n}`, number: n, platform: "PLATFORM_ANDROID", status: "UPDATE_STATUS_SIGNED", createTime: "2026-12-25T10:00:00Z" });
+    reply("ListUpdates", ok({ updates: [up(2)], nextPageToken: "t2" }), ok({ updates: [up(1)] }), ok({}));
+    renderWithClient(<UpdateList orgId="o1" appId="a1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
+    expect(await screen.findByText("Page 2")).toBeTruthy();
+    expect(bodies.ListUpdates?.[1]).toMatchObject({ pageToken: "t2", pageSize: 50 });
+
+    const box = screen.getByLabelText("Search updates");
+    fireEvent.change(box, { target: { value: "s" } });
+    fireEvent.change(box, { target: { value: "signed" } });
+    expect(await screen.findByText("Nothing matches.")).toBeTruthy();
+    await waitFor(() => expect(bodies.ListUpdates?.at(-1)).toMatchObject({ search: "signed" }));
+    expect(bodies.ListUpdates?.some((b) => (b as { search?: string }).search === "s")).toBe(false);
+    expect(bodies.ListUpdates?.at(-1)).not.toHaveProperty("pageToken", "t2");
   });
 });

@@ -1,13 +1,14 @@
 "use client";
 
 import { Badge } from "@patchpilot/ui/components/badge";
-import { buttonClass } from "@patchpilot/ui/buttons";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading, PageHeader, Section } from "@patchpilot/ui/page";
+import { useDebouncedValue } from "@patchpilot/ui/hooks/use-debounced-value";
+import { Pager, usePageTokens } from "@patchpilot/ui/pager";
 import { TextField } from "@patchpilot/ui/text-field";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { api } from "./api";
 import { canReadDebug, services, statusRanges } from "./debug-rules";
@@ -22,17 +23,16 @@ const blank: Filters = { requestId: "", service: "", status: "all", path: "", or
 export function LogsPage({ initialRequestId = "" }: { initialRequestId?: string }) {
   const roles = useMe()?.roles ?? [];
   const [draft, setDraft] = useState({ ...blank, requestId: initialRequestId });
-  const [filters, setFilters] = useState({ ...blank, requestId: initialRequestId });
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    setFilters({ ...draft, requestId: draft.requestId.trim(), path: draft.path.trim(), organizationId: draft.organizationId.trim() });
-  };
+  // Typed filters search once typing stops: every search is audited, so not one per key.
+  const requestId = useDebouncedValue(draft.requestId.trim());
+  const path = useDebouncedValue(draft.path.trim());
+  const organizationId = useDebouncedValue(draft.organizationId.trim());
   return (
     <div className="space-y-10">
       <PageHeader title="Logs" description="Every request to the APIs with its response, newest first, kept 14 days. Secrets were masked before they were stored. Searches are audited." />
       {canReadDebug(roles) ? (
         <>
-          <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Search logs">
+          <form onSubmit={(e) => e.preventDefault()} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Search logs">
             <TextField label="Request ID" value={draft.requestId} onChange={(e) => setDraft({ ...draft, requestId: e.target.value })} className="font-mono" spellCheck={false} />
             <label className="space-y-1.5 text-sm">
               <span className="font-medium">Service</span>
@@ -55,13 +55,8 @@ export function LogsPage({ initialRequestId = "" }: { initialRequestId?: string 
             </label>
             <TextField label="Path contains" value={draft.path} onChange={(e) => setDraft({ ...draft, path: e.target.value })} spellCheck={false} />
             <TextField label="Organization ID" value={draft.organizationId} onChange={(e) => setDraft({ ...draft, organizationId: e.target.value })} className="font-mono" spellCheck={false} />
-            <div className="flex items-end">
-              <button type="submit" className={buttonClass.primary}>
-                Search
-              </button>
-            </div>
           </form>
-          <Results filters={filters} />
+          <Results filters={{ requestId, service: draft.service, status: draft.status, path, organizationId }} />
         </>
       ) : (
         <EmptyState title="Security and operations staff only." />
@@ -70,37 +65,42 @@ export function LogsPage({ initialRequestId = "" }: { initialRequestId?: string 
   );
 }
 
+/** Requests per page. */
+const pageSize = 100;
+
 function Results({ filters }: { filters: Filters }) {
   const range = statusRanges[filters.status] ?? statusRanges.all!;
-  const q = useInfiniteQuery({
-    queryKey: ["debug", "requests", filters],
-    initialPageParam: BigInt(0),
-    queryFn: async ({ pageParam }) =>
+  const { requestId, service, status, path, organizationId } = filters;
+  const pages = usePageTokens(JSON.stringify([requestId, service, status, path, organizationId]));
+  const q = useQuery({
+    queryKey: ["debug", "requests", requestId, service, status, path, organizationId, pages.token],
+    queryFn: async () =>
       (
         await api.debug.searchRequests({
-          requestId: filters.requestId,
-          service: filters.service,
-          pathContains: filters.path,
-          organizationId: filters.organizationId,
+          requestId,
+          service,
+          pathContains: path,
+          organizationId,
           minStatus: range.min,
           maxStatus: range.max,
-          beforeId: pageParam,
-          pageSize: 100,
+          beforeId: pages.token ? BigInt(pages.token) : BigInt(0),
+          pageSize,
         })
       ).requests,
-    getNextPageParam: (last) => (last.length === 100 ? last[last.length - 1]!.id : undefined),
+    placeholderData: keepPreviousData,
   });
-  const rows = q.data?.pages.flat() ?? [];
+  // The API pages by the last ID seen; a full page means there may be older ones.
+  const nextToken = q.data?.length === pageSize ? q.data[pageSize - 1]!.id.toString() : undefined;
   return (
     <Section id="requests" title="Requests">
       {q.isError ? (
         <LoadError what="logs" onRetry={() => void q.refetch()} retrying={q.isFetching} />
       ) : q.isPending ? (
         <Loading label="Searching logs…" shape="rows" />
-      ) : rows.length === 0 ? (
+      ) : q.data.length === 0 ? (
         <EmptyState title="No requests match." />
       ) : (
-        <>
+        <div aria-busy={q.isFetching}>
           <FinanceTable
             minWidth="56rem"
             head={
@@ -113,7 +113,7 @@ function Results({ filters }: { filters: Filters }) {
               </>
             }
           >
-            {rows.map((r) => (
+            {q.data.map((r) => (
               <tr key={r.id.toString()} className="border-b last:border-0">
                 <Td className="whitespace-nowrap">{formatDateTime(r.occurTime)}</Td>
                 <Td>{r.service}</Td>
@@ -129,12 +129,8 @@ function Results({ filters }: { filters: Filters }) {
               </tr>
             ))}
           </FinanceTable>
-          {q.hasNextPage ? (
-            <button type="button" className={`mt-4 ${buttonClass.secondary}`} disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
-              {q.isFetchingNextPage ? "Loading…" : "Older requests"}
-            </button>
-          ) : null}
-        </>
+          <Pager page={pages.page} nextToken={nextToken} onPrevious={pages.previous} onNext={pages.next} busy={q.isFetching} />
+        </div>
       )}
     </Section>
   );

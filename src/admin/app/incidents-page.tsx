@@ -7,8 +7,10 @@ import { buttonClass } from "@patchpilot/ui/buttons";
 import { ConfirmButton } from "@patchpilot/ui/confirm-button";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading, PageHeader, Section } from "@patchpilot/ui/page";
+import { Pager } from "@patchpilot/ui/pager";
+import { SearchField } from "@patchpilot/ui/search-field";
 import { TextField } from "@patchpilot/ui/text-field";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { api } from "./api";
@@ -16,6 +18,7 @@ import { formatDateTime } from "./finance-dates";
 import { FinanceTable, Td, Th } from "./finance-table";
 import { canHold, canReadHolds, canRelease } from "./incident-rules";
 import { useMe } from "./session";
+import { pageSize, useSearchPages } from "./use-search-pages";
 
 const holdsKey = ["incidents", "holds"] as const;
 
@@ -90,35 +93,45 @@ function HoldForm() {
 }
 
 function Holds({ canRelease }: { canRelease: boolean }) {
-  const holds = useQuery({ queryKey: holdsKey, queryFn: async () => (await api.incidents.listHolds({})).holds });
+  const { search, setSearch, query, pages } = useSearchPages();
+  const holds = useQuery({
+    queryKey: [...holdsKey, query, pages.token],
+    queryFn: () => api.incidents.listHolds({ pageSize, pageToken: pages.token, search: query }),
+    placeholderData: keepPreviousData,
+  });
   return (
-    <Section id="holds" title="Holds" description="Open holds first, then the latest released ones.">
-      {holds.isError ? (
-        <LoadError what="holds" onRetry={() => void holds.refetch()} retrying={holds.isFetching} />
-      ) : holds.isPending ? (
-        <Loading label="Loading holds…" shape="rows" />
-      ) : holds.data.length === 0 ? (
-        <EmptyState title="No holds." />
-      ) : (
-        <FinanceTable
-          minWidth="56rem"
-          head={
-            <>
-              <Th>Held</Th>
-              <Th>Organization · deployment</Th>
-              <Th>Reason</Th>
-              <Th>Status</Th>
-              <Th>
-                <span className="sr-only">Release</span>
-              </Th>
-            </>
-          }
-        >
-          {holds.data.map((h) => (
-            <HoldRow key={h.id} hold={h} canRelease={canRelease} />
-          ))}
-        </FinanceTable>
-      )}
+    <Section id="holds" title="Holds" description="Open holds first, then the latest released ones." action={<SearchField label="Search by reason or who held it" value={search} onChange={setSearch} />}>
+      <div>
+        {holds.isError ? (
+          <LoadError what="holds" onRetry={() => void holds.refetch()} retrying={holds.isFetching} />
+        ) : holds.isPending ? (
+          <Loading label="Loading holds…" shape="rows" />
+        ) : holds.data.holds.length === 0 ? (
+          query ? <EmptyState title="Nothing matches.">Try part of a reason or a staff name.</EmptyState> : <EmptyState title="No holds." />
+        ) : (
+          <div aria-busy={holds.isFetching}>
+            <FinanceTable
+              minWidth="56rem"
+              head={
+                <>
+                  <Th>Held</Th>
+                  <Th>Organization · deployment</Th>
+                  <Th>Reason</Th>
+                  <Th>Status</Th>
+                  <Th>
+                    <span className="sr-only">Release</span>
+                  </Th>
+                </>
+              }
+            >
+              {holds.data.holds.map((h) => (
+                <HoldRow key={h.id} hold={h} canRelease={canRelease} />
+              ))}
+            </FinanceTable>
+            <Pager page={pages.page} nextToken={holds.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={holds.isFetching} />
+          </div>
+        )}
+      </div>
     </Section>
   );
 }

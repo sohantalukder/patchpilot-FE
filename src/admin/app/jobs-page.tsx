@@ -6,12 +6,15 @@ import { Badge } from "@patchpilot/ui/components/badge";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading, PageHeader, Section } from "@patchpilot/ui/page";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pager } from "@patchpilot/ui/pager";
+import { SearchField } from "@patchpilot/ui/search-field";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "./api";
 import { formatDateTime } from "./finance-dates";
 import { FinanceTable, Td, Th } from "./finance-table";
 import { useMe } from "./session";
+import { pageSize, useSearchPages } from "./use-search-pages";
 
 const jobsKey = ["jobs", "failed"] as const;
 
@@ -32,35 +35,45 @@ export function JobsPage() {
 }
 
 function Jobs({ canRetry }: { canRetry: boolean }) {
-  const jobs = useQuery({ queryKey: jobsKey, queryFn: async () => (await api.jobs.listFailedJobs({})).jobs });
+  const { search, setSearch, query, pages } = useSearchPages();
+  const jobs = useQuery({
+    queryKey: [...jobsKey, query, pages.token],
+    queryFn: () => api.jobs.listFailedJobs({ pageSize, pageToken: pages.token, search: query }),
+    placeholderData: keepPreviousData,
+  });
   return (
-    <Section id="failed" title="Failed jobs" description="Newest 100.">
-      {jobs.isError ? (
-        <LoadError what="jobs" onRetry={() => void jobs.refetch()} retrying={jobs.isFetching} />
-      ) : jobs.isPending ? (
-        <Loading label="Loading jobs…" shape="rows" />
-      ) : jobs.data.length === 0 ? (
-        <EmptyState title="No failed jobs." />
-      ) : (
-        <FinanceTable
-          minWidth="52rem"
-          head={
-            <>
-              <Th>Queued</Th>
-              <Th>Kind</Th>
-              <Th>State</Th>
-              <Th>Last error</Th>
-              <Th>
-                <span className="sr-only">Retry</span>
-              </Th>
-            </>
-          }
-        >
-          {jobs.data.map((j) => (
-            <JobRow key={j.id.toString()} job={j} canRetry={canRetry} />
-          ))}
-        </FinanceTable>
-      )}
+    <Section id="failed" title="Failed jobs" description="Newest first." action={<SearchField label="Search by kind or error" value={search} onChange={setSearch} />}>
+      <div>
+        {jobs.isError ? (
+          <LoadError what="jobs" onRetry={() => void jobs.refetch()} retrying={jobs.isFetching} />
+        ) : jobs.isPending ? (
+          <Loading label="Loading jobs…" shape="rows" />
+        ) : jobs.data.jobs.length === 0 ? (
+          query ? <EmptyState title="Nothing matches.">Try part of a job kind or an error message.</EmptyState> : <EmptyState title="No failed jobs." />
+        ) : (
+          <div aria-busy={jobs.isFetching}>
+            <FinanceTable
+              minWidth="52rem"
+              head={
+                <>
+                  <Th>Queued</Th>
+                  <Th>Kind</Th>
+                  <Th>State</Th>
+                  <Th>Last error</Th>
+                  <Th>
+                    <span className="sr-only">Retry</span>
+                  </Th>
+                </>
+              }
+            >
+              {jobs.data.jobs.map((j) => (
+                <JobRow key={j.id.toString()} job={j} canRetry={canRetry} />
+              ))}
+            </FinanceTable>
+            <Pager page={pages.page} nextToken={jobs.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={jobs.isFetching} />
+          </div>
+        )}
+      </div>
     </Section>
   );
 }

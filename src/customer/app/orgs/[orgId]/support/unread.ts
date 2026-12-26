@@ -7,7 +7,8 @@ import { orgKeys } from "../queries";
 export function useUnreadReplies(orgId: string | undefined): number {
   const tickets = useQuery({
     queryKey: orgKeys.tickets(orgId ?? ""),
-    queryFn: async () => (await api.tickets.listTickets({ organizationId: orgId! })).tickets,
+    // shortcut: counts the 200 most recently updated tickets only (the API max); page through if that undercounts.
+    queryFn: async () => (await api.tickets.listTickets({ organizationId: orgId!, pageSize: 200 })).tickets,
     enabled: !!orgId,
     refetchInterval: 60_000,
   });

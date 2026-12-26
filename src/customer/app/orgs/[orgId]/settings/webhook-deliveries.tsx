@@ -4,7 +4,11 @@ import type { WebhookDelivery } from "@patchpilot/api/customer";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { Badge } from "@patchpilot/ui/components/badge";
 import { LoadError } from "@patchpilot/ui/load-error";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebouncedValue } from "@patchpilot/ui/hooks/use-debounced-value";
+import { Pager, usePageTokens } from "@patchpilot/ui/pager";
+import { SearchField } from "@patchpilot/ui/search-field";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { actionErrorMessage } from "../../../action-error";
 import { api } from "../../../api";
@@ -13,30 +17,43 @@ import { useEndSessionOnUnauthenticated } from "../../../session";
 import { orgKeys } from "../queries";
 import { deliveryStatus, eventLabel } from "./webhook-rules";
 
-/** An endpoint's 25 newest deliveries, refreshed while any is still on its way. */
+/** Deliveries per page, kept short inside the endpoint card; the API allows up to 200. */
+const pageSize = 25;
+
+/** An endpoint's deliveries, newest first, a page at a time and searchable, refreshed while any is still on its way. */
 export function WebhookDeliveries({ orgId, webhookId }: { orgId: string; webhookId: string }) {
+  const [search, setSearch] = useState("");
+  const query = useDebouncedValue(search.trim());
+  const pages = usePageTokens(JSON.stringify([query]));
   const deliveries = useQuery({
-    queryKey: orgKeys.webhookDeliveries(orgId, webhookId),
-    queryFn: async () => (await api.webhooks.listWebhookDeliveries({ organizationId: orgId, webhookId })).deliveries,
-    refetchInterval: (q) => (q.state.data?.some((d) => d.state === "sending" || (d.state === "pending" && d.attempts === 0)) ? 5000 : false),
+    queryKey: [...orgKeys.webhookDeliveries(orgId, webhookId), query, pages.token],
+    queryFn: () => api.webhooks.listWebhookDeliveries({ organizationId: orgId, webhookId, pageSize, pageToken: pages.token, search: query }),
+    placeholderData: keepPreviousData,
+    refetchInterval: (q) => (q.state.data?.deliveries.some((d) => d.state === "sending" || (d.state === "pending" && d.attempts === 0)) ? 5000 : false),
   });
   useEndSessionOnUnauthenticated(deliveries.error);
   return (
     <details className="mt-4 border-t pt-3">
       <summary className="cursor-pointer text-sm font-medium">Recent deliveries</summary>
-      <div className="mt-3">
+      <div className="mt-3 space-y-2">
+        <div className="flex justify-end">
+          <SearchField label="Search deliveries" value={search} onChange={setSearch} />
+        </div>
         {deliveries.isPending ? (
           <p className="text-sm text-muted-foreground">Loading deliveries…</p>
         ) : deliveries.isError ? (
           <LoadError what="the deliveries" onRetry={() => void deliveries.refetch()} retrying={deliveries.isFetching} />
-        ) : deliveries.data.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing sent yet. Send a test event to try the endpoint.</p>
+        ) : deliveries.data.deliveries.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{query ? "Nothing matches." : "Nothing sent yet. Send a test event to try the endpoint."}</p>
         ) : (
-          <ul aria-label="Recent deliveries" className="divide-y">
-            {deliveries.data.map((d) => (
-              <Delivery key={d.id} orgId={orgId} webhookId={webhookId} delivery={d} />
-            ))}
-          </ul>
+          <div aria-busy={deliveries.isFetching}>
+            <ul aria-label="Recent deliveries" className="divide-y">
+              {deliveries.data.deliveries.map((d) => (
+                <Delivery key={d.id} orgId={orgId} webhookId={webhookId} delivery={d} />
+              ))}
+            </ul>
+            <Pager page={pages.page} nextToken={deliveries.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={deliveries.isFetching} />
+          </div>
         )}
       </div>
     </details>

@@ -5,14 +5,18 @@ import { Badge } from "@patchpilot/ui/components/badge";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading } from "@patchpilot/ui/page";
+import { Pager } from "@patchpilot/ui/pager";
+import { SearchField } from "@patchpilot/ui/search-field";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
+import { api } from "../../../../../api";
 import { formatTimestamp } from "../../../../../dates";
 import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { platformLabel } from "../../../app-rules";
-import { getDataRevision, listDataRevisions, listDataSchemas, orgKeys } from "../../../queries";
+import { getDataRevision, listDataRevisions, orgKeys } from "../../../queries";
+import { usePagedList } from "../../../use-paged-list";
 import { DataTable, Td, Th, Tr } from "../data-table";
 import { isDraft, revisionLabel } from "./data-rules";
 import { SchemaForm } from "./schema-form";
@@ -22,7 +26,10 @@ import { fromJsonText, fromValue, typeLabel } from "./value-rules";
 /** The Config tab: each schema major with its keys and the values of its latest revision, and creating a schema. */
 export function SchemaList({ orgId, appId, canWrite }: { orgId: string; appId: string; canWrite: boolean }) {
   const [creating, setCreating] = useState(false);
-  const schemas = useQuery({ queryKey: orgKeys.dataSchemas(orgId, appId), queryFn: () => listDataSchemas(orgId, appId) });
+  const { search, setSearch, query, pages, list: schemas } = usePagedList(orgKeys.dataSchemas(orgId, appId), async (req) => {
+    const d = await api.data.listSchemas({ organizationId: orgId, appId, ...req });
+    return { items: d.schemas, next: d.nextPageToken };
+  });
   const revisions = useQuery({ queryKey: orgKeys.dataRevisions(orgId, appId), queryFn: () => listDataRevisions(orgId, appId) });
   useEndSessionOnUnauthenticated(schemas.error ?? revisions.error);
 
@@ -40,13 +47,25 @@ export function SchemaList({ orgId, appId, canWrite }: { orgId: string; appId: s
           New schema
         </button>
       ) : null}
-      {schemas.data.length === 0 ? (
-        <EmptyState title="No schemas yet.">
-          A schema lists the config keys a build reads, with their types and defaults. {canWrite ? "Create one to start." : "An owner, admin or developer can create one."}
-        </EmptyState>
-      ) : (
-        schemas.data.map((s) => <SchemaCard key={schemaLabel(s)} orgId={orgId} appId={appId} schema={s} latest={latest(s)} />)
-      )}
+      <div className="space-y-3">
+        <div className="flex justify-end">
+          <SearchField label="Search schemas" value={search} onChange={setSearch} />
+        </div>
+        {schemas.data.items.length === 0 ? (
+          query ? (
+            <EmptyState title="Nothing matches.">Try part of a schema name.</EmptyState>
+          ) : (
+            <EmptyState title="No schemas yet.">
+              A schema lists the config keys a build reads, with their types and defaults. {canWrite ? "Create one to start." : "An owner, admin or developer can create one."}
+            </EmptyState>
+          )
+        ) : (
+          <div aria-busy={schemas.isFetching} className="space-y-8">
+            {schemas.data.items.map((s) => <SchemaCard key={schemaLabel(s)} orgId={orgId} appId={appId} schema={s} latest={latest(s)} />)}
+            <Pager page={pages.page} nextToken={schemas.data.next} onPrevious={pages.previous} onNext={pages.next} busy={schemas.isFetching} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

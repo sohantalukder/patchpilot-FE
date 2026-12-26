@@ -7,7 +7,10 @@ import { buttonClass } from "@patchpilot/ui/buttons";
 import { ConfirmButton } from "@patchpilot/ui/confirm-button";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading, Section } from "@patchpilot/ui/page";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebouncedValue } from "@patchpilot/ui/hooks/use-debounced-value";
+import { Pager, usePageTokens } from "@patchpilot/ui/pager";
+import { SearchField } from "@patchpilot/ui/search-field";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { actionErrorMessage } from "../../../action-error";
@@ -24,6 +27,9 @@ const durations = [
   { hours: 72, label: "72 hours" },
 ];
 
+/** Requests per page; the API allows up to 200. */
+const pageSize = 50;
+
 const statusLabel: Record<string, string> = { requested: "Waiting", active: "Active", expired: "Ended", declined: "Declined", revoked: "Revoked" };
 
 /**
@@ -31,30 +37,43 @@ const statusLabel: Record<string, string> = { requested: "Waiting", active: "Act
  * and owners or admins can end it at any time. Staff never see members, tokens, signing keys or invoices.
  */
 export function SupportAccess({ orgId, isOwner }: { orgId: string; isOwner: boolean }) {
-  const grants = useQuery({ queryKey: orgKeys.supportGrants(orgId), queryFn: async () => (await api.support.listGrants({ organizationId: orgId })).grants });
+  const [search, setSearch] = useState("");
+  const query = useDebouncedValue(search.trim());
+  const pages = usePageTokens(JSON.stringify([query]));
+  const grants = useQuery({
+    queryKey: [...orgKeys.supportGrants(orgId), query, pages.token],
+    queryFn: () => api.support.listGrants({ organizationId: orgId, pageSize, pageToken: pages.token, search: query }),
+    placeholderData: keepPreviousData,
+  });
   return (
     <Section
       id="support-access"
       title="Support access"
       description="PatchPilot support can ask to see this organization's apps, channels, deployments and activity, read-only and only for as long as an owner allows. They never see members, API tokens, signing keys or invoices."
+      action={<SearchField label="Search by who, purpose or status" value={search} onChange={setSearch} />}
     >
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         When support asks which organization this is, share its ID:
         <CopyId id={orgId} what="organization" />
       </div>
-      {grants.isError ? (
-        <LoadError what="support access" onRetry={() => void grants.refetch()} retrying={grants.isFetching} />
-      ) : grants.isPending ? (
-        <Loading label="Loading support access…" shape="rows" />
-      ) : grants.data.length === 0 ? (
-        <EmptyState title="No support requests." />
-      ) : (
-        <ul className="divide-y rounded-md border">
-          {grants.data.map((g) => (
-            <GrantRow key={g.id} orgId={orgId} grant={g} isOwner={isOwner} />
-          ))}
-        </ul>
-      )}
+      <div>
+        {grants.isError ? (
+          <LoadError what="support access" onRetry={() => void grants.refetch()} retrying={grants.isFetching} />
+        ) : grants.isPending ? (
+          <Loading label="Loading support access…" shape="rows" />
+        ) : grants.data.grants.length === 0 ? (
+          query ? <EmptyState title="Nothing matches.">Try part of a name, the purpose, or a word like “active”.</EmptyState> : <EmptyState title="No support requests." />
+        ) : (
+          <div aria-busy={grants.isFetching}>
+            <ul className="divide-y rounded-md border">
+              {grants.data.grants.map((g) => (
+                <GrantRow key={g.id} orgId={orgId} grant={g} isOwner={isOwner} />
+              ))}
+            </ul>
+            <Pager page={pages.page} nextToken={grants.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={grants.isFetching} />
+          </div>
+        )}
+      </div>
     </Section>
   );
 }

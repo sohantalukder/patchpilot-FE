@@ -1,20 +1,30 @@
 "use client";
 
+import { Platform } from "@patchpilot/api/customer";
+import { useDebouncedValue } from "@patchpilot/ui/hooks/use-debounced-value";
 import { EmptyState, Section, Loading } from "@patchpilot/ui/page";
+import { Pager, usePageTokens } from "@patchpilot/ui/pager";
 import { SearchField } from "@patchpilot/ui/search-field";
 import { SelectField } from "@patchpilot/ui/select-field";
 import { LoadError } from "@patchpilot/ui/load-error";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { api } from "../../api";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { AppTableRow } from "./app-table-row";
 import { DataTable, Th } from "./apps/[appId]/data-table";
-import { visibleApps, type AppSort, type PlatformFilter } from "./overview-rules";
-import { listApps, orgKeys } from "./queries";
+import { orgKeys } from "./queries";
 import { RegisterAppForm } from "./register-app-form";
 
-/** The organization's apps as a dense list with search, a platform filter and sorting; the registration form opens above it. */
+type PlatformFilter = "all" | "android" | "ios";
+
+const platformValue: Record<PlatformFilter, Platform> = { all: Platform.UNSPECIFIED, android: Platform.ANDROID, ios: Platform.IOS };
+
+/** Apps per page; the API allows up to 200. */
+const pageSize = 50;
+
+/** The organization's apps by name, a page at a time, with search and a platform filter; the registration form opens above it. */
 export function AppsSection(props: {
   orgId: string;
   canRegister: boolean;
@@ -24,18 +34,24 @@ export function AppsSection(props: {
   onRegistering: (open: boolean) => void;
 }) {
   const { orgId, canRegister, activations, registering, onRegistering: setRegistering } = props;
-  const apps = useQuery({ queryKey: orgKeys.apps(orgId), queryFn: () => listApps(orgId) });
-  useEndSessionOnUnauthenticated(apps.error);
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState<PlatformFilter>("all");
-  const [sort, setSort] = useState<AppSort>("name");
+  const query = useDebouncedValue(search.trim());
+  const pages = usePageTokens(JSON.stringify([query, platform]));
+  const apps = useQuery({
+    queryKey: [...orgKeys.apps(orgId), query, platform, pages.token],
+    queryFn: () => api.apps.listApps({ organizationId: orgId, pageSize, pageToken: pages.token, search: query, platform: platformValue[platform] }),
+    placeholderData: keepPreviousData,
+  });
+  useEndSessionOnUnauthenticated(apps.error);
+  const filtered = query !== "" || platform !== "all";
 
   let body;
   if (apps.isPending) {
     body = <Loading label="Loading apps…" shape="cards" />;
   } else if (apps.isError) {
     body = <LoadError what="the apps" onRetry={() => void apps.refetch()} retrying={apps.isFetching} />;
-  } else if (apps.data.length === 0) {
+  } else if (apps.data.apps.length === 0 && !filtered) {
     body = (
       <EmptyState title="No apps yet.">
         {canRegister
@@ -44,38 +60,33 @@ export function AppsSection(props: {
       </EmptyState>
     );
   } else {
-    const shown = visibleApps(apps.data, search, platform, sort, activations);
     body = (
       <>
-        <div className="flex flex-wrap items-center gap-2">
-          <SearchField label="Search apps" value={search} onChange={setSearch} />
-          <SelectField label="Platform" hideLabel value={platform} onValueChange={(v) => setPlatform(v as PlatformFilter)} triggerClassName="h-8 w-36 text-[13px]"
-            options={[{ value: "all", label: "All platforms" }, { value: "android", label: "Android" }, { value: "ios", label: "iOS" }]} />
-          <SelectField label="Sort" hideLabel value={sort} onValueChange={(v) => setSort(v as AppSort)} triggerClassName="h-8 w-44 text-[13px]"
-            options={[{ value: "name", label: "Sort by name" }, { value: "newest", label: "Newest first" }, { value: "activations", label: "Most activations" }]} />
-        </div>
-        {shown.length === 0 ? (
-          <EmptyState title="No apps match.">Clear the search or pick another platform.</EmptyState>
+        {apps.data.apps.length === 0 ? (
+          <EmptyState title="Nothing matches.">Clear the search or pick another platform.</EmptyState>
         ) : (
-          <DataTable
-            minWidth="44rem"
-            head={
-              <>
-                <Th>App</Th>
-                <Th>Platforms</Th>
-                <Th>Production</Th>
-                <Th>Staging</Th>
-                <Th className="text-right">Activations this month</Th>
-                <Th>
-                  <span className="sr-only">Open</span>
-                </Th>
-              </>
-            }
-          >
-            {shown.map((app) => (
-              <AppTableRow key={app.id} orgId={orgId} app={app} activations={activations.get(app.id) ?? 0n} />
-            ))}
-          </DataTable>
+          <div aria-busy={apps.isFetching}>
+            <DataTable
+              minWidth="44rem"
+              head={
+                <>
+                  <Th>App</Th>
+                  <Th>Platforms</Th>
+                  <Th>Production</Th>
+                  <Th>Staging</Th>
+                  <Th className="text-right">Activations this month</Th>
+                  <Th>
+                    <span className="sr-only">Open</span>
+                  </Th>
+                </>
+              }
+            >
+              {apps.data.apps.map((app) => (
+                <AppTableRow key={app.id} orgId={orgId} app={app} activations={activations.get(app.id) ?? 0n} />
+              ))}
+            </DataTable>
+            <Pager page={pages.page} nextToken={apps.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={apps.isFetching} />
+          </div>
         )}
       </>
     );
@@ -86,6 +97,13 @@ export function AppsSection(props: {
       id="apps"
       title="Apps"
       description="What production and staging serve now, as a share of devices. Open an app for its channels, releases and health."
+      action={
+        <>
+          <SelectField label="Platform" hideLabel value={platform} onValueChange={(v) => setPlatform(v as PlatformFilter)} triggerClassName="h-8 w-36 text-[13px]"
+            options={[{ value: "all", label: "All platforms" }, { value: "android", label: "Android" }, { value: "ios", label: "iOS" }]} />
+          <SearchField label="Search apps" value={search} onChange={setSearch} />
+        </>
+      }
     >
       <div className="space-y-4">
         {registering ? <RegisterAppForm orgId={orgId} onClose={() => setRegistering(false)} /> : null}

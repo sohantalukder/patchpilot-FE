@@ -1,20 +1,9 @@
-import { DeploymentState, DeploymentTrack, Platform, type App, type Deployment } from "@patchpilot/api/customer";
+import { DeploymentState, DeploymentTrack, Platform, type Deployment } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
-import { channelChips, compact, liveChannels, nearQuota, visibleApps } from "./overview-rules";
-
-const app = (id: string, name: string, platforms: Platform[], seconds: number) =>
-  ({ id, name, slug: name.toLowerCase(), platforms: platforms.map((platform) => ({ platform })), createTime: { seconds: BigInt(seconds) } }) as unknown as App;
-const apps = [app("a", "Beta", [Platform.ANDROID], 1), app("b", "Alpha", [Platform.IOS], 3), app("c", "Gamma", [Platform.ANDROID, Platform.IOS], 2)];
+import { channelChips, compact, liveChannels, nearQuota } from "./overview-rules";
 
 describe("org overview rules", () => {
-  it("filters by search and platform and sorts", () => {
-    expect(visibleApps(apps, "", "all", "name", new Map()).map((a) => a.name)).toEqual(["Alpha", "Beta", "Gamma"]);
-    expect(visibleApps(apps, "", "android", "newest", new Map()).map((a) => a.name)).toEqual(["Gamma", "Beta"]);
-    expect(visibleApps(apps, "GAM", "all", "name", new Map()).map((a) => a.name)).toEqual(["Gamma"]);
-    expect(visibleApps(apps, "", "all", "activations", new Map([["c", 9n], ["a", 2n]])).map((a) => a.name)).toEqual(["Gamma", "Beta", "Alpha"]);
-  });
-
   it("lists live and paused channels, production first", () => {
     const dep = (channel: string, platform: Platform, state: DeploymentState, bp = 10000) =>
       ({ id: `${channel}-${state}`, channel, platform, state, updateId: `u-${channel}`, currentBasisPoints: bp }) as unknown as Deployment;
