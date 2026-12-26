@@ -34,7 +34,7 @@ describe("LogsPage", () => {
   it("pages by the last request's ID and searches a typed path once typing stops", async () => {
     const row = (id: number) => ({ id: String(id), occurTime: "2026-12-25T10:00:00Z", service: "customer-api", requestId: `r${id}`, method: "GET", path: `/p/${id}`, status: 200, durationMs: 1 });
     render(["STAFF_ROLE_OPERATIONS"], "", ok({ requests: Array.from({ length: 100 }, (_, i) => row(200 - i)) }), ok({ requests: [row(50)] }));
-    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
     expect(await screen.findByText("Page 2")).toBeTruthy();
     expect(bodies.SearchRequests?.at(-1)).toMatchObject({ beforeId: "101", pageSize: 100 });
     const box = screen.getByLabelText("Path contains");

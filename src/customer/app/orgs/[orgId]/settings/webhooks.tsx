@@ -42,48 +42,48 @@ export function Webhooks({ orgId }: { orgId: string }) {
     placeholderData: keepPreviousData,
   });
   useEndSessionOnUnauthenticated(hooks.error);
+  if (hooks.isPending) return <Loading label="Loading webhooks…" shape="rows" />;
+  if (hooks.isError) return <LoadError what="the webhooks" onRetry={() => void hooks.refetch()} retrying={hooks.isFetching} />;
+  if (!hooks.data.enabled) return <EmptyState title="Webhooks aren't switched on for this PatchPilot server." />;
+  const none = hooks.data.webhooks.length === 0;
   return (
-    <Section
-      id="webhooks"
-      title="Webhooks"
-      description="PatchPilot posts a signed JSON request to your HTTPS endpoint when a deployment changes state, a guardrail pauses a rollout, or this month's activations reach 80% or 100% of your plan. Slack incoming-webhook URLs work too, with our JSON."
-      action={hooks.data?.enabled ? <SearchField label="Search by URL" value={search} onChange={setSearch} /> : undefined}
-    >
-      <p className="mb-4 text-sm">
-        <a href={guide} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">
-          How to verify the signature
-        </a>
-      </p>
-      {hooks.isPending ? (
-        <Loading label="Loading webhooks…" shape="rows" />
-      ) : hooks.isError ? (
-        <LoadError what="the webhooks" onRetry={() => void hooks.refetch()} retrying={hooks.isFetching} />
-      ) : !hooks.data.enabled ? (
-        <EmptyState title="Webhooks aren't switched on for this PatchPilot server." />
-      ) : (
-        <div className="space-y-6">
-          <WebhookForm orgId={orgId} eventTypes={hooks.data.eventTypes} />
-          {hooks.data.webhooks.length === 0 && !query ? (
-            <EmptyState title="No endpoints yet.">Add one above to get alerts outside the console.</EmptyState>
-          ) : (
-            <div className="space-y-3">
-              {hooks.data.webhooks.length === 0 ? (
-                <EmptyState title="Nothing matches.">Try part of the endpoint&apos;s address.</EmptyState>
-              ) : (
-                <div aria-busy={hooks.isFetching}>
-                  <ul aria-label="Webhook endpoints" className="space-y-4">
-                    {hooks.data.webhooks.map((w) => (
-                      <Endpoint key={w.id} orgId={orgId} hook={w} />
-                    ))}
-                  </ul>
-                  <Pager page={pages.page} nextToken={hooks.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={hooks.isFetching} />
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-    </Section>
+    <div className="space-y-10">
+      <Section
+        id="add-webhook"
+        title="Add an endpoint"
+        description={
+          <>
+            PatchPilot posts a signed JSON request to your HTTPS endpoint for the events you pick. Slack incoming-webhook URLs
+            work too.{" "}
+            <a href={guide} target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-4">
+              How to verify the signature
+            </a>
+          </>
+        }
+      >
+        <WebhookForm orgId={orgId} eventTypes={hooks.data.eventTypes} />
+      </Section>
+      <Section
+        id="webhooks"
+        title="Endpoints"
+        action={!none || query ? <SearchField label="Search by URL" value={search} onChange={setSearch} /> : undefined}
+      >
+        {none && !query ? (
+          <EmptyState title="No endpoints yet.">Add one above to get alerts outside the console.</EmptyState>
+        ) : none ? (
+          <EmptyState title="Nothing matches.">Try part of the endpoint&apos;s address.</EmptyState>
+        ) : (
+          <div aria-busy={hooks.isFetching}>
+            <ul aria-label="Webhook endpoints" className="space-y-4">
+              {hooks.data.webhooks.map((w) => (
+                <Endpoint key={w.id} orgId={orgId} hook={w} />
+              ))}
+            </ul>
+            <Pager page={pages.page} nextToken={hooks.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={hooks.isFetching} />
+          </div>
+        )}
+      </Section>
+    </div>
   );
 }
 

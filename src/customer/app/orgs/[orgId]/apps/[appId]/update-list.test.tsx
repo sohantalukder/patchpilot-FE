@@ -45,7 +45,7 @@ describe("UpdateList", () => {
     const up = (n: number) => ({ id: `u${n}`, number: n, platform: "PLATFORM_ANDROID", status: "UPDATE_STATUS_SIGNED", createTime: "2026-12-25T10:00:00Z" });
     reply("ListUpdates", ok({ updates: [up(2)], nextPageToken: "t2" }), ok({ updates: [up(1)] }), ok({}));
     renderWithClient(<UpdateList orgId="o1" appId="a1" />);
-    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
     expect(await screen.findByText("Page 2")).toBeTruthy();
     expect(bodies.ListUpdates?.[1]).toMatchObject({ pageToken: "t2", pageSize: 50 });
 

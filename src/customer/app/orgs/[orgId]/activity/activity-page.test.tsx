@@ -38,10 +38,10 @@ describe("ActivityPage", () => {
     const ev = (id: string) => ({ id, occurTime: "2026-12-25T11:00:00Z", action: "deployment.hold", outcome: "success", actorType: "system", actorName: "PatchPilot" });
     reply("ListAuditEvents", ok({ events: [ev("e1")], nextPageToken: "t2" }), ok({ events: [ev("e2")] }), ok({ events: [] }));
     render("ROLE_OWNER");
-    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
-    expect(await screen.findByText("Page 2")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
+    expect(await screen.findByText(/Page 2/)).toBeTruthy();
     expect(bodies.ListAuditEvents?.[1]).toMatchObject({ pageToken: "t2", pageSize: 50 });
-    expect((screen.getByRole("button", { name: /Next/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Next page" }) as HTMLButtonElement).disabled).toBe(true);
 
     const box = screen.getByLabelText("Search by who or what");
     fireEvent.change(box, { target: { value: "o" } });

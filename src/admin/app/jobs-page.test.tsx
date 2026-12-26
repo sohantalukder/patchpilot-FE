@@ -43,10 +43,10 @@ describe("JobsPage", () => {
   it("pages with the API's token and searches once typing stops", async () => {
     const job = (id: string) => ({ id, kind: "telemetry_rollup", state: "discarded", attempt: 1, maxAttempts: 1, lastError: `error ${id}`, createTime: "2026-12-25T10:00:00Z" });
     render(["STAFF_ROLE_SECURITY"], ok({ jobs: [job("1")], nextPageToken: "t2" }), ok({ jobs: [job("2")] }), ok({ jobs: [] }));
-    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
     expect(await screen.findByText("Page 2")).toBeTruthy();
     expect(bodies.ListFailedJobs?.at(-1)).toMatchObject({ pageToken: "t2", pageSize: 50 });
-    expect((screen.getByRole("button", { name: /Next/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Next page" }) as HTMLButtonElement).disabled).toBe(true);
 
     const box = screen.getByLabelText("Search by kind or error");
     fireEvent.change(box, { target: { value: "d" } });

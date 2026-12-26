@@ -80,7 +80,7 @@ function Events({ orgId }: { orgId: string }) {
                 );
               })}
             </DataTable>
-            <Pager page={pages.page} nextToken={events.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={events.isFetching} />
+            <Pager page={pages.page} nextToken={events.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={events.isFetching} count={events.data.events.length} pageSize={pageSize} />
           </div>
         )}
       </div>

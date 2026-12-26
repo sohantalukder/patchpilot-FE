@@ -33,7 +33,7 @@ describe("AppsSection", () => {
     reply("ListApps", ok({ apps: [shop], nextPageToken: "t2" }), ok({ apps: [{ ...shop, id: "a2", name: "Notes", slug: "notes" }] }), ok({}));
     reply("ListDeployments", ok({}));
     renderWithClient(<AppsSection orgId="o1" canRegister={false} activations={new Map()} registering={false} onRegistering={() => {}} />);
-    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
     expect(await screen.findByRole("link", { name: "Notes" })).toBeTruthy();
     expect(screen.getByText("Page 2")).toBeTruthy();
     expect(bodies.ListApps?.[1]).toMatchObject({ pageToken: "t2", pageSize: 50 });

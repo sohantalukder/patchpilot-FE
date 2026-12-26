@@ -13,7 +13,7 @@ import { cliForApp } from "../lib/ship";
 const dir = process.env.SHOTS_DIR ?? path.join(stateDir, "shots");
 const widths = [1440, 390];
 
-test.use({ colorScheme: "light" });
+test.use({ colorScheme: process.env.SHOTS_SCHEME === "dark" ? "dark" : "light" });
 
 async function shoot(page: Page, name: string) {
   for (const width of widths) {
@@ -39,8 +39,16 @@ test("customer pages", async ({ browser }) => {
   const f = fixtures();
   const org = `${urls.customer}/orgs/${f.gate.id}`;
   const page = await visit(browser, "owner", [
+    ["customer-home", org],
     ["customer-settings", `${org}/settings`],
+    ["customer-settings-security", `${org}/settings/security`],
+    ["customer-settings-webhooks", `${org}/settings/webhooks`],
+    ["customer-settings-support-access", `${org}/settings/support-access`],
+    ["customer-settings-export", `${org}/settings/export`],
     ["customer-activity", `${org}/activity`],
+    ["customer-members", `${org}/members`],
+    ["customer-tokens", `${org}/tokens`],
+    ["customer-deployments", `${org}/apps/${f.app.id}/deployments`],
     ["customer-support", `${org}/support`],
     ["customer-support-new", `${org}/support/new`],
     ["customer-keys", `${org}/apps/${f.app.id}/keys`],
