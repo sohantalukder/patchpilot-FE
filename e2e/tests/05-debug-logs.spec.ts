@@ -12,7 +12,7 @@ test("security finds a customer action's request ID in Logs, with no cookie or t
 
   await owner.goto(`${urls.customer}/orgs/${f.gate.id}/settings`);
   const name = `Gate ${f.stamp} renamed`;
-  await owner.getByLabel("Organization name").fill(name);
+  await owner.getByRole("region", { name: "Display name" }).getByLabel("Organization name").fill(name);
   const [res] = await Promise.all([owner.waitForResponse(/RenameOrganization/), owner.getByRole("button", { name: "Save name" }).click()]);
   expect(res.status()).toBe(200);
   const requestId = res.headers()["x-request-id"]!;

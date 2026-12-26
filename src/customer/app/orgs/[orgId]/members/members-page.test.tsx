@@ -35,7 +35,8 @@ describe("MembersPage", () => {
     signedInAs("i1", "ROLE_OWNER");
     expect(await screen.findByRole("heading", { level: 1, name: "Members" })).toBeTruthy();
     expect(await screen.findByLabelText("Role for Bo")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Invitations" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Pending invitations" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Invite people" }).getAttribute("href")).toBe("#invite");
     expect(screen.getByRole("button", { name: "Leave" })).toBeTruthy();
   });
 
@@ -44,7 +45,8 @@ describe("MembersPage", () => {
     expect(await screen.findByText("Ana")).toBeTruthy();
     expect(screen.queryByLabelText("Role for Ana")).toBeNull();
     expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Invitations" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Pending invitations" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Invite people" })).toBeNull();
     expect(calls).not.toContain("ListInvitations");
   });
 

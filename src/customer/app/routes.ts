@@ -4,7 +4,7 @@ const seg = encodeURIComponent;
 export const routes = {
   home: "/",
   org: (orgId: string) => `/orgs/${seg(orgId)}`,
-  members: (orgId: string) => `/orgs/${seg(orgId)}/members`,
+  members: (orgId: string) => `/orgs/${seg(orgId)}/settings/members`,
   tokens: (orgId: string) => `/orgs/${seg(orgId)}/tokens`,
   settings: (orgId: string) => `/orgs/${seg(orgId)}/settings`,
   settingsAccount: (orgId: string) => `/orgs/${seg(orgId)}/settings/account`,
@@ -13,7 +13,7 @@ export const routes = {
   settingsSupport: (orgId: string) => `/orgs/${seg(orgId)}/settings/support-access`,
   settingsExport: (orgId: string) => `/orgs/${seg(orgId)}/settings/export`,
   activity: (orgId: string) => `/orgs/${seg(orgId)}/activity`,
-  billing: (orgId: string) => `/orgs/${seg(orgId)}/billing`,
+  billing: (orgId: string) => `/orgs/${seg(orgId)}/settings/billing`,
   support: (orgId: string) => `/orgs/${seg(orgId)}/support`,
   newTicket: (orgId: string) => `/orgs/${seg(orgId)}/support/new`,
   ticket: (orgId: string, number: number) => `/orgs/${seg(orgId)}/support/${number}`,

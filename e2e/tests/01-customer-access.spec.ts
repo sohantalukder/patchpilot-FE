@@ -29,7 +29,7 @@ test("a customer outside an organization gets not found, in the console and from
 test("a developer sees no owner settings or activity, and the API refuses the owner-only calls", async ({ browser }) => {
   const f = fixtures();
   const member = await as(browser, "member");
-  await member.goto(`${urls.customer}/orgs/${f.gate.id}/settings`);
+  await member.goto(`${urls.customer}/orgs/${f.gate.id}/settings/webhooks`);
   await expect(member.getByText("Only owners and admins change organization settings.")).toBeVisible();
   for (const control of ["Save name", "Add endpoint", "Download export"]) await expect(member.getByRole("button", { name: control })).toHaveCount(0);
   await member.goto(`${urls.customer}/orgs/${f.gate.id}/activity`);

@@ -8,21 +8,22 @@ const app = { id: "a1", name: "Field Notes" } as App;
 
 describe("navigation", () => {
   it("gives an organization's pages to roles that can use them", () => {
-    expect(contextTabs("o1", undefined, "/orgs/o1/billing", Role.OWNER).map((t) => `${t.label}${t.active ? "*" : ""}`)).toEqual([
-      "Overview", "Members", "Billing*", "API tokens", "Activity", "Settings", "Support",
+    expect(contextTabs("o1", undefined, "/orgs/o1/settings/billing", Role.OWNER).map((t) => `${t.label}${t.active ? "*" : ""}`)).toEqual([
+      "Overview", "API tokens", "Activity", "Settings*", "Support",
     ]);
-    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Overview", "Members", "Settings", "Support"]);
+    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Overview", "Settings", "Support"]);
     expect(contextTabs("o1", undefined, "/orgs/o1/support/12", Role.DEVELOPER).find((t) => t.active)?.label).toBe("Support");
     expect(contextTabs(undefined, undefined, "/", Role.OWNER)).toEqual([]);
-    expect(contextTabs("o1", undefined, "/orgs/o1/settings/webhooks", Role.OWNER).find((t) => t.label === "Settings")).toMatchObject({ href: "/orgs/o1/settings/account", active: true });
-    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).find((t) => t.label === "Settings")?.href).toBe("/orgs/o1/settings/account");
+    expect(contextTabs("o1", undefined, "/orgs/o1/settings/webhooks", Role.OWNER).find((t) => t.label === "Settings")).toMatchObject({ href: "/orgs/o1/settings", active: true });
+    expect(contextTabs("o1", undefined, "/orgs/o1", Role.DEVELOPER).find((t) => t.label === "Settings")?.href).toBe("/orgs/o1/settings");
   });
 
-  it("nests the Settings screens, with only Security for members who can't manage", () => {
+  it("nests the Settings screens: the organization's first, Billing for billing readers, your own last", () => {
     expect(settingsPages("o1", "/orgs/o1/settings/webhooks", Role.ADMIN).map((t) => `${t.label}${t.active ? "*" : ""}`)).toEqual([
-      "Account", "Security", "General", "Webhooks*", "Support access", "Data export",
+      "General", "Members", "Billing", "Webhooks*", "Support access", "Data export", "Account", "Security",
     ]);
-    expect(settingsPages("o1", "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["Account", "Security"]);
+    expect(settingsPages("o1", "/orgs/o1", Role.DEVELOPER).map((t) => t.label)).toEqual(["General", "Members", "Account", "Security"]);
+    expect(settingsPages("o1", "/orgs/o1", Role.BILLING).map((t) => t.label)).toEqual(["General", "Members", "Billing", "Account", "Security"]);
   });
 
   it("keeps an app section active on its detail pages", () => {
@@ -49,6 +50,6 @@ describe("navigation", () => {
     const all = destinations([org, { id: "o2", name: "Globex" } as Organization], org, [app]);
     expect(all.filter((d) => d.group === "Organizations").map((d) => d.label)).toEqual(["Acme", "Globex"]);
     expect(matching(all, "field dep").map((d) => d.href)).toEqual(["/orgs/o1/apps/a1/deployments"]);
-    expect(matching(all, "acme billing")[0]?.href).toBe("/orgs/o1/billing");
+    expect(matching(all, "acme billing")[0]?.href).toBe("/orgs/o1/settings/billing");
   });
 });

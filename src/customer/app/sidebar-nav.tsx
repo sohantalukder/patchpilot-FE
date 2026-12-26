@@ -17,7 +17,7 @@ import {
 } from "@patchpilot/ui/components/sidebar";
 import { Initial } from "@patchpilot/ui/initial";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Building2, ChevronRight, CreditCard, History, House, KeyRound, LifeBuoy, Plus, Settings, Users } from "lucide-react";
+import { Building2, ChevronRight, History, House, KeyRound, LifeBuoy, Plus, Settings } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useState, type ComponentType } from "react";
@@ -32,7 +32,7 @@ import { listApps, listDeployments, orgKeys } from "./orgs/[orgId]/queries";
 import { useUnreadReplies } from "./orgs/[orgId]/support/unread";
 import { routes } from "./routes";
 
-const icons: Record<string, ComponentType<{ className?: string }>> = { Members: Users, Billing: CreditCard, "API tokens": KeyRound, Activity: History, Settings, Support: LifeBuoy };
+const icons: Record<string, ComponentType<{ className?: string }>> = { "API tokens": KeyRound, Activity: History, Settings, Support: LifeBuoy };
 
 /** Top of the sidebar: search and, for approvers, the approvals inbox. Outside an organization, the brand. */
 export function SidebarTop() {

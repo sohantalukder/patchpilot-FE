@@ -37,7 +37,7 @@ describe("OrganizationDetail", () => {
       </SessionGate>,
     );
     expect(await screen.findByText("4,200 of 5,000 activations")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Plan and usage" }).getAttribute("href")).toBe("/orgs/o1/billing");
+    expect(screen.getByRole("link", { name: "Plan and usage" }).getAttribute("href")).toBe("/orgs/o1/settings/billing");
     expect(screen.queryByRole("meter")).toBeNull();
   });
 
@@ -47,7 +47,7 @@ describe("OrganizationDetail", () => {
     expect(await screen.findByText("Owner · 0 apps · 2 members")).toBeTruthy();
     expect(await screen.findByRole("button", { name: "Register app" })).toBeTruthy();
     expect(screen.getByText("New updates are on hold until next month.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Change plan" }).getAttribute("href")).toBe("/orgs/o1/billing");
+    expect(screen.getByRole("link", { name: "Change plan" }).getAttribute("href")).toBe("/orgs/o1/settings/billing");
   });
 
   it("gives a developer the apps without admin tools or their data", async () => {

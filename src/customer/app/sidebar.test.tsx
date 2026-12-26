@@ -69,8 +69,8 @@ describe("customer sidebar", () => {
 
   it("gives workspace pages by role", async () => {
     show({ orgId: "o2" }, "/orgs/o2", <SidebarNav />);
-    expect(await screen.findByRole("link", { name: "Members" })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Billing" })).toBeNull();
+    expect(await screen.findByRole("button", { name: "Settings" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "API tokens" })).toBeNull();
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
   });
 

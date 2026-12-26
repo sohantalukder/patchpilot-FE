@@ -12,16 +12,18 @@ import { InviteForm } from "./invite-form";
 export function Invitations({ orgId, myRole }: { orgId: string; myRole: Role }) {
   const [search, setSearch] = useState("");
   return (
-    <Section
-      id="invitations"
-      title="Invitations"
-      description="Each link works once, for 7 days, and only for the address it was sent to."
-      action={<SearchField label="Search by email or role" value={search} onChange={setSearch} />}
-    >
-      <div className="space-y-4">
+    <>
+      <Section id="invite" title="Invite people" description="They get a link that works once, for 7 days, and only for the address you enter. Pick the smallest role that lets them do their job.">
         <InviteForm orgId={orgId} myRole={myRole} />
+      </Section>
+      <Section
+        id="invitations"
+        title="Pending invitations"
+        description="Invitations nobody has accepted yet. Revoke one to stop its link working."
+        action={<SearchField label="Search by email or role" value={search} onChange={setSearch} />}
+      >
         <InvitationList orgId={orgId} search={search} />
-      </div>
-    </Section>
+      </Section>
+    </>
   );
 }

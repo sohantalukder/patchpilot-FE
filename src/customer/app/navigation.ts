@@ -31,28 +31,31 @@ export function contextTabs(orgId: string | undefined, appId: string | undefined
   const tab = (href: string, label: string, show = true): Tab[] => (show ? [{ href, label, active: pathname === href }] : []);
   return [
     ...tab(routes.org(orgId), "Overview"),
-    ...tab(routes.members(orgId), "Members"),
-    ...tab(routes.billing(orgId), "Billing", !!role && canReadBilling(role)),
     ...tab(routes.tokens(orgId), "API tokens", !!role && canManage(role)),
     ...tab(routes.activity(orgId), "Activity", !!role && canManage(role)),
-    // Settings opens on your own Account, which every member has.
-    ...(role ? [{ href: routes.settingsAccount(orgId), label: "Settings", active: under(routes.settings(orgId)) }] : []),
+    // Settings opens on General, which every member has; Members and Billing live inside it.
+    ...(role ? [{ href: routes.settings(orgId), label: "Settings", active: under(routes.settings(orgId)) }] : []),
     // Every member can ask for help; tickets open below the list, so the tab stays active there.
     { href: routes.support(orgId), label: "Support", active: under(routes.support(orgId)) },
   ];
 }
 
-/** The Settings screens, nested under Settings in the sidebar: your own Account and Security for everyone, the organization's for owners and admins. */
+/**
+ * The Settings screens, nested under Settings in the sidebar: the organization first (General and Members for
+ * everyone, Billing for those who read it, the rest for owners and admins), then your own Account and Security.
+ */
 export function settingsPages(orgId: string, pathname: string, role: Role | undefined): Tab[] {
   const manage = !!role && canManage(role);
   const page = (href: string, label: string, show: boolean): Tab[] => (show ? [{ href, label, active: pathname === href }] : []);
   return [
-    ...page(routes.settingsAccount(orgId), "Account", !!role),
-    ...page(routes.settingsSecurity(orgId), "Security", !!role),
-    ...page(routes.settings(orgId), "General", manage),
+    ...page(routes.settings(orgId), "General", !!role),
+    ...page(routes.members(orgId), "Members", !!role),
+    ...page(routes.billing(orgId), "Billing", !!role && canReadBilling(role)),
     ...page(routes.settingsWebhooks(orgId), "Webhooks", manage),
     ...page(routes.settingsSupport(orgId), "Support access", manage),
     ...page(routes.settingsExport(orgId), "Data export", manage),
+    ...page(routes.settingsAccount(orgId), "Account", !!role),
+    ...page(routes.settingsSecurity(orgId), "Security", !!role),
   ];
 }
 

@@ -1,11 +1,8 @@
-import { SessionGate } from "../../../session-gate";
-import { MembersPage } from "./members-page";
+import { redirect } from "next/navigation";
 
+import { routes } from "../../../routes";
+
+/** Members moved under Settings; old links and bookmarks land there. */
 export default async function Page({ params }: { params: Promise<{ orgId: string }> }) {
-  const { orgId } = await params;
-  return (
-    <SessionGate returnTo={`/orgs/${encodeURIComponent(orgId)}/members`}>
-      <MembersPage orgId={orgId} />
-    </SessionGate>
-  );
+  redirect(routes.members((await params).orgId));
 }

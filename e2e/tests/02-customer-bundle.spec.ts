@@ -33,7 +33,7 @@ test("the customer console's JavaScript has no admin clients or staff routes", a
     if (r.request().resourceType() === "script" && new URL(r.url()).origin === urls.customer) scripts.add(r.url());
   });
   const org = `/orgs/${f.gate.id}`;
-  for (const route of ["/", org, `${org}/settings`, `${org}/activity`, `${org}/members`, `${org}/tokens`, `${org}/support`, `${org}/support/new`, `${org}/billing`, `${org}/apps/${f.app.id}`, `${org}/apps/${f.app.id}/keys`, `${org}/apps/${f.app.id}/deployments/${f.deploymentId}`]) {
+  for (const route of ["/", org, `${org}/settings`, `${org}/activity`, `${org}/settings/members`, `${org}/tokens`, `${org}/support`, `${org}/support/new`, `${org}/settings/billing`, `${org}/apps/${f.app.id}`, `${org}/apps/${f.app.id}/keys`, `${org}/apps/${f.app.id}/deployments/${f.deploymentId}`]) {
     await page.goto(`${urls.customer}${route}`);
     await page.waitForLoadState("networkidle");
   }
