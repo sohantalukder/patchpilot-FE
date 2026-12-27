@@ -26,12 +26,12 @@ export function CommandPalette({ wide = false }: { wide?: boolean }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
-        className={`flex h-8 cursor-pointer items-center gap-2 rounded-md border bg-background px-2.5 text-[13px] text-muted-foreground hover:text-foreground ${wide ? "w-full" : "sm:w-56"}`}
+        className={`flex h-8 cursor-pointer items-center gap-2 rounded-md border bg-background px-2.5 text-[13px] text-muted-foreground hover:text-foreground ${wide ? "w-full group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0" : "sm:w-56"}`}
       >
         <Search aria-hidden className="size-4" />
-        <span className={`truncate whitespace-nowrap ${wide ? "" : "hidden sm:inline"}`}>Search…</span>
+        <span className={`truncate whitespace-nowrap ${wide ? "group-data-[collapsible=icon]:sr-only" : "hidden sm:inline"}`}>Search…</span>
         <span className="sr-only">or jump to</span>
-        <kbd className="ml-auto rounded border px-1 font-sans text-[11px]">⌘K</kbd>
+        <kbd className="ml-auto rounded border px-1 font-sans text-[11px] group-data-[collapsible=icon]:hidden">⌘K</kbd>
       </DialogTrigger>
       <DialogPortal>
         <DialogOverlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" />

@@ -49,7 +49,7 @@ export function OrgAccountMenu({ me }: { me: Me }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label="Organization and account"
-          className="flex w-full cursor-pointer items-center gap-2.5 rounded-md p-2 text-left hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent"
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-md p-2 text-left hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span:not(:first-child)]:sr-only group-data-[collapsible=icon]:[&>svg]:hidden"
         >
           <Initial name={current?.name ?? person} shape="square" className="size-8 rounded-md text-xs" />
           <span className="grid min-w-0 flex-1 leading-tight">

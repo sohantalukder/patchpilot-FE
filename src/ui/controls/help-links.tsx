@@ -22,7 +22,7 @@ export function HelpLinks() {
               href={l.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring"
+              className="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:sr-only group-data-[collapsible=icon]:[&>svg:not(:first-child)]:hidden"
             >
               <l.icon aria-hidden className="size-4" />
               <span>{l.label}</span>

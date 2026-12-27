@@ -34,7 +34,7 @@ export function ApiStatusPanel({ service, check, refetchIntervalMs = 30_000, com
   const { label, dot } = statusCopy[state];
   return (
     <Popover>
-      <PopoverTrigger className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent">
+      <PopoverTrigger className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span:not(:first-child)]:sr-only">
         <span aria-hidden className={`size-2 shrink-0 rounded-full ${dot}`} />
         <span className="min-w-0 flex-1 truncate">{service}</span>
         <span className="text-xs text-sidebar-muted">{label}</span>

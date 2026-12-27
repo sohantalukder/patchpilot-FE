@@ -46,6 +46,21 @@ describe("customer sidebar", () => {
     expect(field.getAttribute("aria-expanded")).toBe("false"); // the open app folds too
   });
 
+  it("opens the sidebar on an app clicked in the collapsed icon rail", async () => {
+    nav.params = { orgId: "o1" };
+    nav.pathname = "/orgs/o1";
+    const changes: boolean[] = [];
+    renderWithClient(
+      <SidebarProvider open={false} onOpenChange={(o) => changes.push(o)}>
+        <SidebarNav />
+      </SidebarProvider>,
+    );
+    const shop = await screen.findByRole("button", { name: /Shop/ });
+    expect(shop.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(shop);
+    expect(changes).toEqual([true]);
+  });
+
   it("leaves Updates, Releases and Runtimes out of an app that isn't React Native", async () => {
     reply("ListApps", ok({ apps: [{ id: "a2", name: "Shop", slug: "shop", framework: "FRAMEWORK_FLUTTER" }] }));
     show({ orgId: "o1", appId: "a2" }, "/orgs/o1/apps/a2", <SidebarNav />);

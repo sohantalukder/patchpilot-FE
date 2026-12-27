@@ -56,8 +56,8 @@ export function ConsoleShell({ tone, chrome = true, sidebarHeader, sidebar, side
       <a href="#main" className={skip}>
         Skip to content
       </a>
-      <Sidebar collapsible="offcanvas" className={cn(staff && "border-t-2 border-t-staff")}>
-        <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-2 py-0">{sidebarHeader}</SidebarHeader>
+      <Sidebar collapsible="icon" className={cn(staff && "border-t-2 border-t-staff")}>
+        <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-2 py-0 group-data-[collapsible=icon]:px-1">{sidebarHeader}</SidebarHeader>
         <SidebarContent className="pt-2">
           <nav aria-label="Main" className="contents">
             {sidebar}

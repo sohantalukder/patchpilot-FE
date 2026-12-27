@@ -23,9 +23,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
       tone="staff"
       chrome={me.isSuccess}
       sidebarHeader={
-        <Link href="/" className="flex items-center gap-2 rounded-md px-2 py-1.5 font-semibold tracking-tight">
+        <Link href="/" className="flex items-center gap-2 rounded-md px-2 py-1.5 font-semibold tracking-tight group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <LogoMark />
-          <span className="grid leading-tight">
+          <span className="grid leading-tight group-data-[collapsible=icon]:sr-only">
             PatchPilot
             <span className="text-xs font-normal text-sidebar-muted">Staff console</span>
           </span>

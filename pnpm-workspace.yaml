@@ -4,3 +4,10 @@ packages:
 # released from patchpilot-BE and installed right after, so they are exempt.
 minimumReleaseAgeExclude:
   - '@sohantalukder/patchpilot-rpc'
+# shortcut: eslint-config-next's react, jsx-a11y and import plugins still declare
+# eslint <=9 but lint cleanly on 10; drop this once they declare ^10.
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-import>eslint: '10'
+    eslint-plugin-jsx-a11y>eslint: '10'
+    eslint-plugin-react>eslint: '10'

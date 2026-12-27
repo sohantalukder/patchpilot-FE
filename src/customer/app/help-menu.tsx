@@ -15,9 +15,9 @@ export function HelpMenu() {
   const { orgId } = useParams<{ orgId?: string }>();
   return (
     <Popover>
-      <PopoverTrigger className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-foreground hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent">
+      <PopoverTrigger className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-foreground hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:sr-only">
         <CircleHelp aria-hidden className="size-4 text-sidebar-muted" />
-        Help
+        <span>Help</span>
         <span className="ml-auto text-[11px] text-sidebar-muted">{orgId ? "Docs · Support · Discord" : "Docs · Discord"}</span>
       </PopoverTrigger>
       <PopoverContent side="top" align="start" className="w-72 p-1.5">

@@ -14,6 +14,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@patchpilot/ui/components/sidebar";
 import { Initial } from "@patchpilot/ui/initial";
 import { useQueries, useQuery } from "@tanstack/react-query";
@@ -39,14 +40,14 @@ export function SidebarTop() {
   const { orgId } = useParams<{ orgId?: string }>();
   if (!orgId) {
     return (
-      <Link href={routes.home} className="flex items-center gap-2 rounded-md px-2 py-1.5 font-semibold tracking-tight">
+      <Link href={routes.home} className="flex items-center gap-2 rounded-md px-2 py-1.5 font-semibold tracking-tight group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
         <LogoMark />
-        PatchPilot
+        <span className="group-data-[collapsible=icon]:sr-only">PatchPilot</span>
       </Link>
     );
   }
   return (
-    <div className="flex items-center gap-1.5 px-1">
+    <div className="flex items-center gap-1.5 px-1 group-data-[collapsible=icon]:gap-1 group-data-[collapsible=icon]:px-0">
       <CommandPalette wide />
       <ApprovalsInbox />
     </div>
@@ -153,20 +154,37 @@ export function SidebarNav() {
   );
 }
 
+/**
+ * Fold state for a sidebar branch. Becoming active (by link or search) unfolds it; folding it afterwards is the
+ * person's choice. In the collapsed icon rail the nested pages have no room, so a click opens the sidebar on the branch.
+ */
+function useBranch(active: boolean) {
+  const { state, isMobile, setOpen } = useSidebar();
+  const [expanded, setExpanded] = useState(active);
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) setExpanded(true);
+  }
+  const railed = state === "collapsed" && !isMobile;
+  const toggle = () => {
+    if (railed) {
+      setOpen(true);
+      setExpanded(true);
+    } else setExpanded((e) => !e);
+  };
+  return [expanded, toggle, railed] as const;
+}
+
 /** Settings as a branch like an app: its screens nested under it, unfolded while you're in one. */
 function SettingsBranch({ tab, pages }: { tab: Tab; pages: Tab[] }) {
-  const [expanded, setExpanded] = useState(tab.active);
-  const [wasActive, setWasActive] = useState(tab.active);
-  if (tab.active !== wasActive) {
-    setWasActive(tab.active);
-    if (tab.active) setExpanded(true);
-  }
+  const [expanded, toggle, railed] = useBranch(tab.active);
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} isActive={tab.active && !expanded} className="h-8 data-[active=true]:[&>svg]:text-brand">
+      <SidebarMenuButton onClick={toggle} aria-expanded={expanded && !railed} isActive={tab.active && (!expanded || railed)} className="h-8 data-[active=true]:[&>svg]:text-brand">
         <Settings />
-        <span>Settings</span>
-        <ChevronRight aria-hidden className={`ml-auto !size-3.5 text-sidebar-muted transition-transform ${expanded ? "rotate-90" : ""}`} />
+        <span className="group-data-[collapsible=icon]:line-clamp-2 group-data-[collapsible=icon]:whitespace-normal">Settings</span>
+        <ChevronRight aria-hidden className={`ml-auto !size-3.5 text-sidebar-muted transition-transform group-data-[collapsible=icon]:hidden ${expanded ? "rotate-90" : ""}`} />
       </SidebarMenuButton>
       {expanded ? (
         <SidebarMenuSub>
@@ -186,22 +204,15 @@ function SettingsBranch({ tab, pages }: { tab: Tab; pages: Tab[] }) {
 }
 
 function AppBranch({ orgId, app, open, pathname, live }: { orgId: string; app: App; open: boolean; pathname: string; live: boolean }) {
-  const [expanded, setExpanded] = useState(open);
-  const [wasOpen, setWasOpen] = useState(open);
-  // Opening an app (by link or search) unfolds its branch; folding it afterwards is the person's choice.
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) setExpanded(true);
-  }
-  const shown = expanded;
+  const [shown, toggle, railed] = useBranch(open);
   const pages = contextTabs(orgId, app.id, pathname, undefined, hasCodeUpdates(app));
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton onClick={() => setExpanded((e) => !e)} aria-expanded={shown} className="h-8">
-        <ChevronRight aria-hidden className={`!size-3.5 text-sidebar-muted transition-transform ${shown ? "rotate-90" : ""}`} />
+      <SidebarMenuButton onClick={toggle} aria-expanded={shown && !railed} isActive={open && (!shown || railed)} className="h-8">
+        <ChevronRight aria-hidden className={`!size-3.5 text-sidebar-muted transition-transform group-data-[collapsible=icon]:hidden ${shown ? "rotate-90" : ""}`} />
         <Initial name={app.name} shape="square" className="size-5 rounded-[5px] text-[10px]" />
-        <span className="truncate">{app.name}</span>
-        {live ? <span role="img" aria-label="Live update" className="ml-auto size-1.5 shrink-0 rounded-full bg-brand" /> : null}
+        <span className="truncate group-data-[collapsible=icon]:line-clamp-2 group-data-[collapsible=icon]:whitespace-normal">{app.name}</span>
+        {live ? <span role="img" aria-label="Live update" className="ml-auto size-1.5 shrink-0 rounded-full bg-brand group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-2 group-data-[collapsible=icon]:right-3" /> : null}
       </SidebarMenuButton>
       {shown ? (
         <SidebarMenuSub>
