@@ -41,29 +41,29 @@ colors:
   night-error-red: "#f2726a"
 typography:
   display:
-    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "4.5rem"
     fontWeight: 700
     lineHeight: 1.05
     letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "28px"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.025em"
   title:
-    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 700
     lineHeight: 1.5
   body:
-    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: "24px"
   label:
-    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1.33
@@ -219,11 +219,11 @@ Each state is text on its own soft ground.
 
 ## Typography
 
-**Display Font:** Public Sans (with ui-sans-serif, system-ui)
-**Body Font:** Public Sans
+**Display Font:** Space Grotesk, for headings (h1 to h6) and large display numbers (with Inter, ui-sans-serif, system-ui)
+**Body Font:** Inter, for descriptions, body text, labels and buttons
 **Label/Mono Font:** JetBrains Mono (with ui-monospace, SFMono-Regular), tabular numerals on
 
-**Character:** Public Sans is a plain civic grotesque that reads like government documentation, which suits a standards document. JetBrains Mono marks every fact a machine produced, so identifiers and hashes read as exact values next to human prose.
+**Character:** Space Grotesk gives headings a technical, engineered edge; Inter keeps long text and dense UI calm and legible. JetBrains Mono marks every fact a machine produced, so identifiers and hashes read as exact values next to human prose.
 
 ### Hierarchy
 - **Display** (700, 40px rising to 60px and 72px on the public site, line-height 1.05, -0.03em): The public site's hero headline only, capped at 19ch.
@@ -234,7 +234,7 @@ Each state is text on its own soft ground.
 - **Mono** (400, 13px, 24px line-height, tabular): The header block, IDs, slugs, digests, counts, sizes, dates, rollout percentages.
 
 ### Named Rules
-**The Machine Facts Rule.** JetBrains Mono is for identifiers, hashes, sizes, timestamps, percentages and the header block, nothing else. Names, titles, descriptions and buttons stay in Public Sans.
+**The Machine Facts Rule.** JetBrains Mono is for identifiers, hashes, sizes, timestamps, percentages and the header block, nothing else. Names, descriptions and buttons stay in Inter; titles use Space Grotesk.
 
 **The Silent Number Rule.** Section numbers are aria-hidden. The order is visual scaffolding; a screen reader hears the section title, not "one period".
 
@@ -267,7 +267,7 @@ Gently squared. The base radius is 6px, used on buttons, inputs, panels, tables 
 
 ### Buttons
 Quiet and solid. Three roles map from the shadcn variants.
-- **Shape:** 6px radius, 40px tall (primary controls meet the 40px target), 16px side padding, 14px medium Public Sans.
+- **Shape:** 6px radius, 40px tall (primary controls meet the 40px target), 16px side padding, 14px medium Inter.
 - **Primary:** Ink Blue fill, white text; 90% fill on hover. In dark theme it inverts to #dbe4f7 with #10192e text.
 - **Secondary:** Sheet fill, Field Rule border, Ink text; Hover Wash on hover.
 - **Danger:** Paper fill, 60% Error Red border, Error Red text; Error Red Soft on hover. A solid red destructive variant exists for confirm steps.
