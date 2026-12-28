@@ -29,10 +29,45 @@ type Props = {
   below?: ReactNode;
   /** A second way in under the button, e.g. creating an account. */
   secondary?: { href: string; label: string; lead: string };
+  /**
+   * A brand panel beside the form from lg up. With it, the page splits in two and the form sits unboxed on the page,
+   * with `secondary` as a full button; without it, the form is the centred card.
+   */
+  aside?: ReactNode;
 };
 
 /** Shown when the API reports no valid session: logo, one line, one sign-in action. */
-export function SignInCard({ href, title = "Sign in to PatchPilot", children, badge, below, secondary }: Props) {
+export function SignInCard({ href, title = "Sign in to PatchPilot", children, badge, below, secondary, aside }: Props) {
+  if (aside) {
+    return (
+      <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="sticky top-0 hidden h-dvh border-r bg-card lg:block">{aside}</div>
+        <div className="flex min-h-dvh flex-col px-4 py-10 sm:px-8">
+          <section aria-labelledby="sign-in-heading" className="m-auto w-full max-w-sm">
+            <LogoMark className="size-10 lg:hidden" />
+            {badge ? <div className="mt-5">{badge}</div> : null}
+            <h1 id="sign-in-heading" className="mt-6 text-[28px] leading-tight font-semibold tracking-tight lg:mt-0">
+              {title}
+            </h1>
+            <div className="mt-2 text-sm leading-6 text-pretty text-muted-foreground">{children}</div>
+            <a href={href} className={`mt-8 h-11 w-full ${buttonClass.primary}`}>
+              Sign in
+              <ArrowRight aria-hidden />
+            </a>
+            {secondary ? (
+              <>
+                <p className="mt-6 text-sm text-muted-foreground">{secondary.lead}</p>
+                <a href={secondary.href} className={`mt-2 h-11 w-full ${buttonClass.secondary}`}>
+                  {secondary.label}
+                </a>
+              </>
+            ) : null}
+          </section>
+          {below ? <div className="mx-auto mt-10 w-full max-w-sm border-t pt-4 text-muted-foreground">{below}</div> : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <AuthScreen>
       <section aria-labelledby="sign-in-heading" className="rounded-xl border bg-card p-6 shadow-sm sm:p-8">
