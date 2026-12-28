@@ -43,6 +43,11 @@ export const docGroups: { title: string; pages: DocLink[] }[] = [
     pages: [
       { href: "/docs/billing", title: "Plans and billing", summary: "Plans, limits, what counts as a healthy activation, and what happens over a limit." },
       { href: "/docs/support", title: "Support", summary: "Where to ask questions and report problems." },
+      {
+        href: "/docs/security",
+        title: "Report a vulnerability",
+        summary: "How to report a security problem, what is in scope, and what happens after you report.",
+      },
     ],
   },
 ];

@@ -25,6 +25,7 @@ const columns = [
     links: [
       { href: "/#security", label: "Security model" },
       { href: "/docs/signing", label: "Signing and keys" },
+      { href: "/docs/security", label: "Report a vulnerability" },
       { href: "#top", label: "Back to top" },
     ],
   },

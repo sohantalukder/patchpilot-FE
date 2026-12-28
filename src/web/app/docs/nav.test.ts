@@ -21,6 +21,7 @@ const expected = [
   "/docs/webhooks",
   "/docs/billing",
   "/docs/support",
+  "/docs/security",
 ];
 
 describe("docs navigation", () => {
@@ -39,7 +40,7 @@ describe("docs navigation", () => {
 
   it("has no previous page at the start and no next page at the end", () => {
     expect(docNeighbors("/docs").prev).toBeUndefined();
-    expect(docNeighbors("/docs/support").next).toBeUndefined();
+    expect(docNeighbors("/docs/security").next).toBeUndefined();
   });
 
   it("refuses an unknown page", () => {

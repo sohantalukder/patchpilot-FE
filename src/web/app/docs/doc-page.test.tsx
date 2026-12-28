@@ -23,8 +23,8 @@ describe("DocPage", () => {
     expect(screen.queryByRole("link", { name: /Previous/ })).toBeNull();
     expect(screen.getByRole("link", { name: /Next:\s*Quickstart/ })).toBeTruthy();
     cleanup();
-    render(<DocPage href="/docs/support">x</DocPage>);
+    render(<DocPage href="/docs/security">x</DocPage>);
     expect(screen.queryByRole("link", { name: /Next/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Previous:\s*Plans and billing/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Previous:\s*Support/ })).toBeTruthy();
   });
 });
