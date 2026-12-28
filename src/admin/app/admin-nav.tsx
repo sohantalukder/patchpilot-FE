@@ -2,7 +2,7 @@
 
 import { StaffRole } from "@patchpilot/api/admin";
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@patchpilot/ui/components/sidebar";
-import { Bug, FileSearch, Inbox, LayoutDashboard, LifeBuoy, ListRestart, ReceiptText, ScrollText, ShieldCheck, Siren } from "lucide-react";
+import { Bug, FileSearch, Inbox, LayoutDashboard, LifeBuoy, ListRestart, Mail, ReceiptText, ScrollText, ShieldCheck, Siren } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,7 +13,7 @@ import { canReadHolds } from "./incident-rules";
 import { canReadJobs } from "./jobs-page";
 import { canUseSupport } from "./support-rules";
 
-/** Staff sidebar: the overview, incidents, failed jobs, logs and crashes for security and operations, tickets and support access for support staff, finance for billing staff and staff admins, the audit log for staff admins and security, staff roles for staff admins. */
+/** Staff sidebar: the overview, incidents, failed jobs, logs and crashes for security and operations, tickets, contact requests and support access for support staff, finance for billing staff and staff admins, the audit log for staff admins and security, staff roles for staff admins. */
 export function AdminNav({ roles }: { roles: StaffRole[] }) {
   const path = usePathname();
   const home = path === "/";
@@ -21,6 +21,7 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
   const finance = path === "/finance";
   const support = path.startsWith("/support");
   const tickets = path.startsWith("/tickets");
+  const contact = path.startsWith("/contact");
   const incidents = path === "/incidents";
   const audit = path === "/audit";
   const jobs = path === "/jobs";
@@ -83,6 +84,16 @@ export function AdminNav({ roles }: { roles: StaffRole[] }) {
               <Link href="/tickets" aria-current={tickets ? "page" : undefined}>
                 <Inbox />
                 <span>Tickets</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
+        {canUseSupport(roles) ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={contact} className="h-9">
+              <Link href="/contact" aria-current={contact ? "page" : undefined}>
+                <Mail />
+                <span>Contact requests</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

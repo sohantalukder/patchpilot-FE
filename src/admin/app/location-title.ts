@@ -4,6 +4,7 @@ const titles: Record<string, string> = {
   logs: "Logs",
   crashes: "Crashes",
   tickets: "Tickets",
+  contact: "Contact requests",
   support: "Support access",
   finance: "Finance",
   audit: "Audit log",

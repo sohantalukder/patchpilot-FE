@@ -7,6 +7,7 @@ describe("locationTitle", () => {
     expect(locationTitle("/logs")).toBe("Logs");
     expect(locationTitle("/logs/42")).toBe("Logs");
     expect(locationTitle("/tickets/t1")).toBe("Tickets");
+    expect(locationTitle("/contact/c1")).toBe("Contact requests");
     expect(locationTitle("/support/o1")).toBe("Support access");
     expect(locationTitle("/staff")).toBe("Staff roles");
   });
