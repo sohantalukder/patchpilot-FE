@@ -1,121 +1,177 @@
+import { buttonVariants } from "@patchpilot/ui/components/button";
+import { ArrowRight, Check, Minus } from "lucide-react";
 import Link from "next/link";
 
+import { ArchitectureDiagram } from "../visuals/architecture-diagram";
 import { DocPage } from "./doc-page";
 import { DocSection } from "./doc-section";
-import { ArchitectureDiagram } from "../visuals/architecture-diagram";
-import { AtAGlance } from "./at-a-glance";
-import { docPages } from "./nav";
 import { docMetadata } from "./doc-metadata";
+import { docGroups, docPages } from "./nav";
+import { OverviewShowcase } from "./overview-showcase";
 
 export const metadata = docMetadata("/docs", "How PatchPilot ships signed over-the-air updates to bare React Native apps on Android and iOS.");
 
+const startHere = ["/docs/get-started", "/docs/quickstart", "/docs/rollouts"].map((href) => docPages.find((p) => p.href === href)!);
+
 const pieces = [
   {
-    name: "The console",
-    body: "The web dashboard. You create organizations and apps there, invite members, create API tokens, approve deployments to production, watch rollouts, set guardrails and read usage and health charts. It never holds a signing key.",
+    name: "The CLI",
+    body: "Links a project to an app, registers store builds, builds and uploads update bundles, and signs updates and rollout steps with keys that stay on your machine or in your CI.",
   },
   {
-    name: "The CLI",
-    body: "The patchpilot command. It links a React Native project to an app, registers store builds, builds and uploads update bundles, and signs updates and rollout steps with keys that stay on your machine or in your CI.",
+    name: "The console",
+    body: "Where you create apps, invite members, make API tokens, approve production deployments and watch rollouts and health. It never holds a signing key.",
   },
   {
     name: "The React Native SDK",
-    body: "Native code in your app (Kotlin and Swift, with a small TypeScript API). It asks for updates, verifies both signatures against the root in the store build, downloads and hashes every file, starts the update on the next cold start and falls back when an update does not report health.",
+    body: "Native code in your app. It checks for updates, verifies both signatures against the root in the store build, hashes every file and falls back when an update does not report health.",
   },
   {
     name: "The delivery API",
-    body: "The public service devices call. It answers update checks with signed documents and short-lived download links, and receives telemetry events when you have turned them on. Only signed documents change what a device runs.",
+    body: "The service devices call. It answers with signed documents and short-lived download links. Only signed documents change what a device runs.",
   },
 ];
 
+const supported = [
+  "React Native 0.89.x on the New Architecture, with Hermes",
+  "Android 7.0 (API 24) and later",
+  "iOS 15.1 and later, tested on the simulator so far",
+  "JavaScript and assets, signed with your content key",
+  "Rollouts by channel and percentage, each step signed with your deployment key",
+];
+
+const notSupported = [
+  "Expo projects or the Expo update protocol",
+  "Native code, native modules, permissions or React Native itself",
+  "Getting around app store review or the stores' rules",
+  "Apps built without the PatchPilot SDK",
+  "Hiding update content: it is tamper-proof, not secret",
+];
+
+function FactList({ items, yes }: { items: string[]; yes: boolean }) {
+  const Icon = yes ? Check : Minus;
+  return (
+    <ul className="divide-y rounded-xl border bg-card text-sm">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-3 px-4 py-3 leading-6">
+          <Icon aria-hidden className={`mt-1 size-4 shrink-0 ${yes ? "text-success" : "text-muted-foreground"}`} strokeWidth={2.5} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Header() {
+  return (
+    <header>
+      <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">PatchPilot documentation</h1>
+      <p className="mt-4 max-w-[34em] text-lg leading-8 text-pretty text-muted-foreground">
+        Ship signed over-the-air updates to bare React Native apps. You hold both keys, and every device checks both signatures before it
+        runs an update.
+      </p>
+      <div className="mt-7 flex flex-wrap gap-3">
+        <Link href="/docs/quickstart" className={buttonVariants({ size: "lg", className: "h-11 px-5" })}>
+          Start the quickstart <ArrowRight aria-hidden className="size-4" />
+        </Link>
+        <Link href="/docs/get-started" className={buttonVariants({ size: "lg", variant: "outline", className: "h-11 px-5" })}>
+          Create an account
+        </Link>
+      </div>
+    </header>
+  );
+}
+
 export default function DocsOverviewPage() {
   return (
-    <DocPage href="/docs">
-      <AtAGlance
-        items={[
-          "You sign every update and every rollout step with your own keys. PatchPilot never holds them.",
-          "A device installs an update only when both signatures check out against the root in its store build.",
-          "Updates change JavaScript and assets only. Native code ships through the app stores.",
-          "React Native 0.89.x on the New Architecture with Hermes, Android 7.0 and iOS 15.1 and later. No Expo.",
-          "If an update starts and does not report that it works, the app goes back to the last good bundle.",
-        ]}
-      />
+    <DocPage href="/docs" header={<Header />}>
+      <OverviewShowcase />
 
-      <DocSection id="what-it-is" title="What PatchPilot is">
-        <p>
-          PatchPilot sends signed over-the-air updates of the JavaScript and assets of a bare React Native app, on Android and iOS. You
-          build an update with your own tools, sign it with your own key, and roll it out to a share of installations that grows step by
-          step. Every rollout step is signed too, with a second key that is also yours.
-        </p>
-        <p>
-          A device installs an update only when both signatures check out against the trust root that shipped inside its store build, and
-          only when the update was built for exactly that build&apos;s native runtime. If an update starts and does not report that it
-          works, the app goes back to the last good bundle.
-        </p>
-        <h3>Supported today</h3>
-        <ul>
-          <li>React Native 0.89.x only, on the New Architecture, with Hermes.</li>
-          <li>Android 7.0 (API 24) and later.</li>
-          <li>iOS 15.1 and later. Tested on the iOS simulator, not on a physical iPhone.</li>
-        </ul>
-      </DocSection>
+      <div className="mt-20">
+        <DocSection id="start" title="Start here" plain>
+          <ol className="grid gap-3 sm:grid-cols-3">
+            {startHere.map((p, i) => (
+              <li key={p.href}>
+                <Link
+                  href={p.href}
+                  className="group flex h-full flex-col rounded-xl border bg-card p-5 transition-colors duration-150 hover:border-foreground/25 hover:bg-muted/40"
+                >
+                  <span aria-hidden className="grid size-7 place-items-center rounded-full border font-mono text-xs font-semibold tabular-nums">
+                    {i + 1}
+                  </span>
+                  <span className="mt-4 font-semibold">{p.title}</span>
+                  <span className="mt-1.5 text-sm leading-6 text-pretty text-muted-foreground">{p.summary}</span>
+                  <ArrowRight
+                    aria-hidden
+                    className="mt-auto size-4 translate-y-3 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </DocSection>
 
-      <DocSection id="limits" title="What it does not do">
-        <ul>
-          <li>It does not support Expo. The CLI refuses Expo projects, and PatchPilot does not speak the Expo update protocol.</li>
-          <li>
-            It never replaces native code. Native code, native modules, permissions and React Native itself ship through the app stores.
-            A native change gives the build a new runtime, and old updates are never offered to it.
-          </li>
-          <li>It does not get around app store review or the stores&apos; rules on downloaded code.</li>
-          <li>It only reaches apps built with the PatchPilot SDK.</li>
-          <li>
-            Update content is protected against tampering, not hidden. Anyone who knows an app&apos;s organization and app IDs can call the
-            check and download its signed content, as with other over-the-air services.
-          </li>
-        </ul>
-      </DocSection>
-
-      <DocSection id="how-it-fits" title="How the pieces fit">
-        <ArchitectureDiagram />
-        <dl>
-          {pieces.map((p) => (
-            <div key={p.name}>
-              <dt>{p.name}</dt>
-              <dd>{p.body}</dd>
-            </div>
-          ))}
-        </dl>
-        <p>A release goes through them in this order:</p>
-        <ol>
-          <li>
-            Before each store build, <code>patchpilot embed</code> registers the build&apos;s native runtime and writes a small file into
-            the app with its IDs, its channel, the delivery address and your trust root.
-          </li>
-          <li>
-            For an update, <code>patchpilot bundle</code> compiles Hermes bytecode and assets, and <code>patchpilot update create</code>{" "}
-            uploads them and signs the manifest with your content key.
-          </li>
-          <li>
-            <code>patchpilot deploy create</code> puts the update on a channel. Production waits for another member to approve it in the
-            console.
-          </li>
-          <li>
-            Each rollout step, from a few percent to everyone, is signed with your deployment key using <code>patchpilot deploy step</code>.
-          </li>
-          <li>Devices check, verify both signatures, download, and switch to the update on their next cold start.</li>
-        </ol>
-      </DocSection>
-
-      <DocSection id="next" title="Where to go next">
-        <ul>
-          {docPages.slice(1).map((p) => (
-            <li key={p.href}>
-              <Link href={p.href}>{p.title}</Link>: {p.summary}
+        <DocSection id="how-it-fits" title="How the pieces fit">
+          <ArchitectureDiagram />
+          <dl className="mt-8! grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            {pieces.map((p) => (
+              <div key={p.name}>
+                <dt className="font-semibold text-foreground">{p.name}</dt>
+                <dd className="mt-1 text-sm leading-6 text-muted-foreground">{p.body}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3>A release, in order</h3>
+          <ol>
+            <li>
+              Before each store build, <code>patchpilot embed</code> registers the build&apos;s native runtime and writes its IDs, channel,
+              delivery address and your trust root into the app.
             </li>
-          ))}
-        </ul>
-      </DocSection>
+            <li>
+              <code>patchpilot bundle</code> compiles Hermes bytecode and assets, and <code>patchpilot update create</code> uploads them and
+              signs the manifest with your content key.
+            </li>
+            <li>
+              <code>patchpilot deploy create</code> puts the update on a channel. Production waits for another member to approve it.
+            </li>
+            <li>
+              Each rollout step, from a few percent to everyone, is signed with your deployment key by <code>patchpilot deploy step</code>.
+            </li>
+            <li>Devices check, verify both signatures, download, and switch on their next cold start.</li>
+          </ol>
+        </DocSection>
+
+        <div className="mt-14 grid gap-x-8 lg:grid-cols-2 [&>section]:mt-0 max-lg:[&>section+section]:mt-14">
+          <DocSection id="what-it-is" title="What it supports" plain>
+            <FactList items={supported} yes />
+          </DocSection>
+          <DocSection id="limits" title="What it does not do" plain>
+            <FactList items={notSupported} yes={false} />
+          </DocSection>
+        </div>
+
+        <DocSection id="next" title="Browse the docs" plain>
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+            {docGroups.map((g) => (
+              <nav key={g.title} aria-label={g.title}>
+                <h3 className="text-sm font-semibold text-foreground">{g.title}</h3>
+                <ul className="mt-3 space-y-1">
+                  {g.pages
+                    .filter((p) => p.href !== "/docs")
+                    .map((p) => (
+                      <li key={p.href}>
+                        <Link href={p.href} className="group -mx-2 block rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-muted">
+                          <span className="font-medium text-foreground group-hover:underline group-hover:underline-offset-4">{p.title}</span>
+                          <span className="mt-0.5 block text-sm leading-6 text-pretty text-muted-foreground">{p.summary}</span>
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        </DocSection>
+      </div>
     </DocPage>
   );
 }

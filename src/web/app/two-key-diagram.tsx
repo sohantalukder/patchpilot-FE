@@ -1,7 +1,7 @@
 const box = "fill-card stroke-input";
-const label = "fill-foreground font-sans text-[15px] font-semibold";
-const note = "fill-muted-foreground font-sans text-[12px]";
-const step = "fill-info font-mono text-[12px] font-medium";
+const label = "fill-foreground font-sans text-[length:calc(var(--dg,1)*15px)] font-semibold";
+const note = "fill-muted-foreground font-sans text-[length:calc(var(--dg,1)*13.5px)]";
+const step = "fill-info font-mono text-[length:calc(var(--dg,1)*12.5px)] font-medium";
 const line = "draw stroke-info fill-none";
 
 function Arrowhead({ id }: { id: string }) {
@@ -15,7 +15,7 @@ function Arrowhead({ id }: { id: string }) {
 /** Wide layout: machine, PatchPilot and device side by side. */
 function Wide() {
   return (
-    <svg viewBox="0 0 960 300" className="hidden w-full md:block" aria-hidden>
+    <svg viewBox="0 0 960 300" className="hidden w-full [--dg:var(--dg-wide,1)] @min-[44rem]:block" aria-hidden>
       <defs>
         <Arrowhead id="head-wide" />
       </defs>
@@ -23,9 +23,9 @@ function Wide() {
       <text x="20" y="62" className={label}>Your machine</text>
       <text x="20" y="84" className={note}>PatchPilot CLI</text>
       <rect x="20" y="104" width="220" height="40" rx="4" className="fill-info-soft stroke-none" />
-      <text x="34" y="129" className="fill-info font-mono text-[13px]">content key</text>
+      <text x="34" y="129" className="fill-info font-mono text-[length:calc(var(--dg,1)*13px)]">content key</text>
       <rect x="20" y="186" width="220" height="40" rx="4" className="fill-info-soft stroke-none" />
-      <text x="34" y="211" className="fill-info font-mono text-[13px]">deployment key</text>
+      <text x="34" y="211" className="fill-info font-mono text-[length:calc(var(--dg,1)*13px)]">deployment key</text>
 
       <rect x="351" y="30" width="258" height="240" rx="10" className={box} />
       <text x="370" y="62" className={label}>PatchPilot</text>
@@ -36,10 +36,10 @@ function Wide() {
       <rect x="701" y="30" width="258" height="240" rx="10" className={box} />
       <text x="720" y="62" className={label}>Device</text>
       <text x="720" y="84" className={note}>your app with the SDK</text>
-      <text x="720" y="150" className="fill-foreground font-sans text-[13px] font-semibold">verifies both</text>
-      <text x="720" y="170" className="fill-foreground font-sans text-[13px] font-semibold">signatures</text>
-      <text x="720" y="216" className={note}>activates on next launch</text>
-      <text x="720" y="236" className={note}>or falls back to the</text>
+      <text x="720" y="150" className="fill-foreground font-sans text-[length:calc(var(--dg,1)*13px)] font-semibold">verifies both</text>
+      <text x="720" y="170" className="fill-foreground font-sans text-[length:calc(var(--dg,1)*13px)] font-semibold">signatures</text>
+      <text x="720" y="212" className={note}>activates on next launch</text>
+      <text x="720" y="232" className={note}>or falls back to the</text>
       <text x="720" y="252" className={note}>store build</text>
 
       <path d="M244 124H346" className={line} style={{ ["--len" as string]: "110" }} markerEnd="url(#head-wide)" />
@@ -55,16 +55,16 @@ function Wide() {
 /** Narrow layout: the same flow stacked top to bottom. */
 function Narrow() {
   return (
-    <svg viewBox="0 0 360 560" className="w-full md:hidden" aria-hidden>
+    <svg viewBox="0 0 360 560" className="mx-auto w-full max-w-[400px] @min-[44rem]:hidden" aria-hidden>
       <defs>
         <Arrowhead id="head-narrow" />
       </defs>
       <rect x="1" y="1" width="358" height="150" rx="10" className={box} />
       <text x="18" y="32" className={label}>Your machine</text>
       <rect x="18" y="50" width="150" height="36" rx="4" className="fill-info-soft" />
-      <text x="28" y="73" className="fill-info font-mono text-[12px]">content key</text>
+      <text x="28" y="73" className="fill-info font-mono text-[length:calc(var(--dg,1)*12px)]">content key</text>
       <rect x="190" y="50" width="152" height="36" rx="4" className="fill-info-soft" />
-      <text x="200" y="73" className="fill-info font-mono text-[12px]">deployment key</text>
+      <text x="200" y="73" className="fill-info font-mono text-[length:calc(var(--dg,1)*12px)]">deployment key</text>
       <text x="18" y="126" className={note}>signs the bundle, then each step</text>
 
       <path d="M180 156V222" className={line} style={{ ["--len" as string]: "70" }} markerEnd="url(#head-narrow)" />
@@ -81,7 +81,7 @@ function Narrow() {
 
       <rect x="1" y="424" width="358" height="134" rx="10" className={box} />
       <text x="18" y="456" className={label}>Device</text>
-      <text x="18" y="482" className="fill-foreground font-sans text-[12px] font-semibold">verifies both signatures</text>
+      <text x="18" y="482" className="fill-foreground font-sans text-[length:calc(var(--dg,1)*14px)] font-semibold">verifies both signatures</text>
       <text x="18" y="508" className={note}>activates on next launch,</text>
       <text x="18" y="528" className={note}>or falls back to the store build</text>
     </svg>
@@ -91,10 +91,10 @@ function Narrow() {
 /** The two-key flow, drawn in the page's hairline style. The figure caption carries the meaning for screen readers. */
 export function TwoKeyDiagram() {
   return (
-    <figure className="rounded-xl border bg-card p-4 shadow-xs sm:p-8">
+    <figure className="@container rounded-xl border bg-card p-4 shadow-xs sm:p-6">
       <Wide />
       <Narrow />
-      <figcaption className="mt-4 max-w-[75ch] text-sm leading-6 text-muted-foreground">
+      <figcaption className="mt-4 max-w-[38em] text-pretty text-sm leading-6 text-muted-foreground">
         Your machine signs the bundle with the content key (1) and each rollout step with the deployment key (2). PatchPilot stores and
         serves both (3). The device installs the update only when both signatures check out.
       </figcaption>

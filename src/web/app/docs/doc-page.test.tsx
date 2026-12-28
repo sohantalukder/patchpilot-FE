@@ -27,4 +27,14 @@ describe("DocPage", () => {
     expect(screen.queryByRole("link", { name: /Next/ })).toBeNull();
     expect(screen.getByRole("link", { name: /Previous:\s*Support/ })).toBeTruthy();
   });
+
+  it("uses a custom header in place of the nav title and summary", () => {
+    render(
+      <DocPage href="/docs" header={<h1>Custom title</h1>}>
+        x
+      </DocPage>,
+    );
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Custom title"]);
+    expect(screen.queryByText("What PatchPilot does, what it does not do, and how the pieces fit together.")).toBeNull();
+  });
 });

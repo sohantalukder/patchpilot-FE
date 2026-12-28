@@ -163,7 +163,7 @@ export default function Page() {
           <code>t=1767225600</code>, the signature is{" "}
           <code className="break-all">a152e94b45357d6429f979f46b452a170100fff4611b1de5bf234ceb5e510436</code>.
         </p>
-        <Note title="Parse after verifying">
+        <Note tone="caution" title="Parse after verifying">
           Frameworks that parse JSON before your handler runs change the bytes. Verify the raw body, then parse it.
         </Note>
       </DocSection>

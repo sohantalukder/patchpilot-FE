@@ -134,6 +134,13 @@
 .doc-prose {
   @apply leading-7 text-foreground/90;
 }
+/* About 70 characters of Inter; `ch` measures its wide digits and would allow far more. */
+.doc-prose p,
+.doc-prose li,
+.doc-prose dd {
+  max-width: 36em;
+  text-wrap: pretty;
+}
 .doc-prose > * + * {
   @apply mt-4;
 }
@@ -158,6 +165,10 @@
 .doc-prose strong {
   @apply font-semibold text-foreground;
 }
+/* Wide diagrams render at about 0.75-0.85 scale in the docs column; this keeps their labels at 12px or more. */
+.doc-prose figure {
+  --dg-wide: 1.15;
+}
 .doc-prose .table-wrap {
   @apply mt-6 overflow-x-auto rounded-xl border;
 }
@@ -181,4 +192,101 @@
 }
 .doc-prose dd {
   @apply mt-1 text-foreground/90;
+}
+
+/*
+ * The hero's update scenario (update-scenario.tsx): four stages share one 12s loop, each shown for a quarter of it
+ * (`--at` is its start). Without motion only the last stage and the update chip show: the verified end state.
+ */
+.scn-stage {
+  opacity: 0;
+}
+.scn-stage.scn-last {
+  opacity: 1;
+}
+.scn-first {
+  opacity: 0;
+}
+.scn-fill {
+  width: 100%;
+}
+.scn-toggle {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scn-toggle {
+    display: inline-flex;
+  }
+  @keyframes scn-window {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    4%,
+    22% {
+      opacity: 1;
+      transform: none;
+    }
+    26%,
+    100% {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes scn-first {
+    0%,
+    73% {
+      opacity: 1;
+    }
+    76%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes scn-fill {
+    0%,
+    3% {
+      width: 4%;
+    }
+    20%,
+    100% {
+      width: 100%;
+    }
+  }
+  @keyframes scn-tick {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    3%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes scn-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .scn .scn-stage,
+  .scn .scn-stage.scn-last {
+    animation: scn-window 12s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) infinite both;
+  }
+  .scn .scn-first {
+    animation: scn-first 12s linear infinite both;
+  }
+  .scn .scn-fill {
+    animation: scn-fill 12s cubic-bezier(0.65, 0, 0.35, 1) var(--at, 0s) infinite both;
+  }
+  .scn .scn-tick {
+    animation: scn-tick 12s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) infinite both;
+  }
+  .scn .scn-spin {
+    animation: scn-spin 0.9s linear infinite;
+  }
+  .scn[data-paused] *,
+  .scn[data-paused] {
+    animation-play-state: paused !important;
+  }
 }

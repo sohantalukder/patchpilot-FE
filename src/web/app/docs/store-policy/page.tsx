@@ -29,7 +29,7 @@ const changes = [
 export default function StorePolicyPage() {
   return (
     <DocPage href="/docs/store-policy">
-      <Note title="This is not legal advice">
+      <Note tone="caution" title="This is not legal advice">
         This page explains how we read the store rules. Apple and Google decide what their rules mean and can reject or remove an app.
         Read the rules yourself, and ask your own counsel if you are unsure.
       </Note>

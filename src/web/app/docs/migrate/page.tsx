@@ -144,7 +144,7 @@ patchpilot deploy step <deployment id> --percent 10 --key .keys/deployment.pem`;
 export default function MigratePage() {
   return (
     <DocPage href="/docs/migrate">
-      <Note title="Use test keys first">
+      <Note tone="caution" title="Use test keys first">
         Try the move on a test build with test keys before you switch an app your users run.
       </Note>
 
@@ -255,7 +255,7 @@ export default function MigratePage() {
           </li>
         </ol>
         <p>The cut-over works the same way: devices on the old store build keep their Expo update until they install the new build.</p>
-        <Note title="Expo managed and CNG apps are not supported">
+        <Note tone="caution" title="Expo managed and CNG apps are not supported">
           Apps that use Expo&apos;s managed workflow or Continuous Native Generation can&apos;t use PatchPilot. Expo is out of scope for
           PatchPilot.
         </Note>

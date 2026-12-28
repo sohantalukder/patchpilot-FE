@@ -160,7 +160,7 @@ export function RolloutSimulator() {
         <p>{text}</p>
       </div>
 
-      <figcaption className="mt-4 max-w-[75ch] text-sm leading-6 text-muted-foreground">
+      <figcaption className="mt-4 max-w-[38em] text-pretty text-sm leading-6 text-muted-foreground">
         Illustration with 200 made-up devices, not real data. Each device keeps its place in the rollout, so raising the percentage only adds
         devices. The guardrail here pauses when more than {limit} % of started devices roll back, once {sample} have started; a real guardrail
         needs a minimum sample of at least 100. A guardrail only pauses the rollout. Rollback happens on each device, which goes back to the

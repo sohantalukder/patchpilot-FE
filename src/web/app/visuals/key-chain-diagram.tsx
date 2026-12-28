@@ -5,12 +5,13 @@ function Wide(head: string) {
     <>
       <rect x="1" y="40" width="220" height="150" rx="10" className={box} />
       <text x="17" y="72" className={label}>Root v1</text>
-      <text x="17" y="96" className={note}>embedded in your store build</text>
-      <rect x="17" y="130" width="110" height="30" rx="4" className={chip} />
-      <text x="29" y="150" className={chipText}>root keys</text>
+      <text x="17" y="96" className={note}>embedded in your</text>
+      <text x="17" y="114" className={note}>store build</text>
+      <rect x="17" y="136" width="110" height="30" rx="4" className={chip} />
+      <text x="29" y="156" className={chipText}>root keys</text>
 
-      <text x="263" y="94" textAnchor="middle" className={tag}>signed by a</text>
-      <text x="263" y="107" textAnchor="middle" className={tag}>threshold</text>
+      <text x="263" y="90" textAnchor="middle" className={tag}>threshold</text>
+      <text x="263" y="107" textAnchor="middle" className={tag}>signed</text>
       <Arrow d="M224 115H300" len={80} head={head} />
 
       <rect x="305" y="40" width="220" height="150" rx="10" className={box} />

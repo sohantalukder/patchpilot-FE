@@ -37,7 +37,8 @@ function Wide(head: string) {
       <rect x="1" y="1" width="700" height="280" rx="10" className="fill-none stroke-input" />
       <text x="17" y="28" className={label}>GitHub Actions</text>
       <Job x={17} y={44} w={300} env="patchpilot-content" name="Job: update" lines={update} />
-      <text x="351" y="144" textAnchor="middle" className={tag}>update ID</text>
+      <text x="351" y="128" textAnchor="middle" className={tag}>update</text>
+      <text x="351" y="145" textAnchor="middle" className={tag}>ID</text>
       <Arrow d="M320 154H381" len={64} head={head} />
       <Job x={385} y={44} w={300} env="patchpilot-deploy" name="Job: deploy" lines={deploy} wait />
 
@@ -48,8 +49,8 @@ function Wide(head: string) {
       <text x="777" y="142" className={note}>refuses any request</text>
       <text x="777" y="160" className={note}>with a private key</text>
 
-      <text x="724" y="134" textAnchor="middle" className={tag}>signed</text>
-      <text x="724" y="147" textAnchor="middle" className={tag}>step</text>
+      <text x="731" y="128" textAnchor="middle" className={tag}>signed</text>
+      <text x="731" y="145" textAnchor="middle" className={tag}>step</text>
       <Arrow d="M688 154H757" len={72} head={head} delay={0.35} />
       <text x="480" y="297" textAnchor="middle" className={tag}>signed update</text>
       <Arrow d="M167 268V302H860V268" len={760} head={head} delay={0.7} />

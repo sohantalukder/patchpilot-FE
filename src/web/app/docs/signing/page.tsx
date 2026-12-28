@@ -40,7 +40,7 @@ export default function SigningPage() {
   return (
     <DocPage href="/docs/signing">
       <Note title="Primitives">
-        The protocol uses standard primitives: ECDSA P-256 with SHA-256, DSSE envelopes and roles in the style of TUF.
+        The protocol uses standard primitives: ECDSA P‑256 with SHA-256, DSSE envelopes and roles in the style of TUF.
       </Note>
       <AtAGlance
         items={[
@@ -82,7 +82,7 @@ export default function SigningPage() {
           </table>
         </div>
         <p>
-          Keys are ECDSA P-256. <code>patchpilot keys generate --out &lt;file&gt;</code> writes the private key with mode 0600 and the public
+          Keys are ECDSA P‑256. <code>patchpilot keys generate --out &lt;file&gt;</code> writes the private key with mode 0600 and the public
           key next to it as <code>&lt;file&gt;.pub</code>. A key&apos;s ID is the SHA-256 of its public key.
         </p>
       </DocSection>

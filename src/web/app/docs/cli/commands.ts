@@ -78,7 +78,7 @@ export const commands: Command[] = [
     id: "keys",
     usage: "patchpilot keys generate --out <file>\npatchpilot keys show --key <file>",
     about:
-      "generate makes a P-256 signing key on this machine: the private key at <file> (mode 0600) and the public key at <file>.pub. show prints a key's ID. No command sends a private key anywhere.",
+      "generate makes a P‑256 signing key on this machine: the private key at <file> (mode 0600) and the public key at <file>.pub. show prints a key's ID. No command sends a private key anywhere.",
     flags: [
       { name: "--out <file>", about: "generate: where to write the new private key." },
       { name: "--key <file>", about: "show: a private or public key PEM file." },

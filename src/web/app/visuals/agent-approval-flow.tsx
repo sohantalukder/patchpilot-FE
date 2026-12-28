@@ -7,12 +7,13 @@ const device = "fill-success-soft stroke-success";
 function Wide(head: string) {
   return (
     <>
-      <rect x="1" y="20" width="250" height="150" rx="10" className={agent} />
+      <rect x="1" y="20" width="250" height="168" rx="10" className={agent} />
       <text x="17" y="50" className={label}>AI agent</text>
-      <text x="17" y="70" className={note}>Claude Code, Codex, any MCP client</text>
-      <text x="17" y="104" className={strong}>reads status</text>
-      <text x="17" y="122" className={strong}>requests a deployment</text>
-      <text x="17" y="154" className={note}>holds no signing key</text>
+      <text x="17" y="70" className={note}>Claude Code, Codex</text>
+      <text x="17" y="88" className={note}>or any MCP client</text>
+      <text x="17" y="120" className={strong}>reads status</text>
+      <text x="17" y="138" className={strong}>requests a deployment</text>
+      <text x="17" y="170" className={note}>holds no signing key</text>
 
       <rect x="355" y="20" width="250" height="150" rx="10" className={box} />
       <text x="371" y="50" className={label}>PatchPilot</text>
@@ -28,9 +29,10 @@ function Wide(head: string) {
 
       <rect x="250" y="240" width="220" height="130" rx="10" className={person} />
       <text x="266" y="270" className={label}>Approver</text>
-      <text x="266" y="290" className={note}>another member, in the console</text>
-      <text x="266" y="324" className={strong}>approves deployments</text>
-      <text x="266" y="342" className={strong}>on protected channels</text>
+      <text x="266" y="290" className={note}>another member,</text>
+      <text x="266" y="307" className={note}>in the console</text>
+      <text x="266" y="332" className={strong}>approves deployments</text>
+      <text x="266" y="350" className={strong}>on protected channels</text>
 
       <rect x="490" y="240" width="220" height="130" rx="10" className={person} />
       <text x="506" y="270" className={label}>You, with the CLI</text>

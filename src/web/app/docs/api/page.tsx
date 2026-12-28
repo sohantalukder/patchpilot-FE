@@ -377,7 +377,7 @@ export default function ApiPage() {
       </DocSection>
 
       <DocSection id="dashboard-rpc" title="The dashboard API">
-        <Note title="Not a public contract">
+        <Note tone="caution" title="Not a public contract">
           The customer console talks to PatchPilot over a separate Connect RPC API. It is first-party only: it can change with any console
           release and has no compatibility promise. Build your tools on the REST API above.
         </Note>

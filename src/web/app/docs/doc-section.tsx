@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 
-type Props = { id: string; title: string; children: ReactNode };
+type Props = { id: string; title: string; children: ReactNode; plain?: boolean };
 
 /**
  * One section of a docs page. The `id` is the anchor other pages and the console link to, and the heading carries a
- * link to it so readers can copy the address.
+ * link to it so readers can copy the address. `plain` skips the prose styles, for sections that lay out their own
+ * lists and grids.
  */
-export function DocSection({ id, title, children }: Props) {
+export function DocSection({ id, title, children, plain = false }: Props) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="mt-14 scroll-mt-24 first:mt-0">
       <h2 id={`${id}-heading`} className="group text-2xl font-semibold tracking-tight text-balance">
@@ -19,7 +20,7 @@ export function DocSection({ id, title, children }: Props) {
           <span className="sr-only">Link to {title}</span>
         </a>
       </h2>
-      <div className="doc-prose">{children}</div>
+      <div className={plain ? "mt-5" : "doc-prose"}>{children}</div>
     </section>
   );
 }

@@ -11,7 +11,7 @@ function State({ x, y, w, name, tone }: { x: number; y: number; w: number; name:
   return (
     <g>
       <rect x={x} y={y} width={w} height={48} rx={8} className={tones[tone]} strokeWidth={1.5} />
-      <text x={x + 14} y={y + 29} className="fill-foreground font-mono text-[13px] font-medium">
+      <text x={x + 14} y={y + 29} className="fill-foreground font-mono text-[length:calc(var(--dg,1)*13px)] font-medium">
         {name}
       </text>
     </g>
@@ -30,8 +30,9 @@ const wide = {
       <Arrow d="M360 6V56" len={50} head={head} delay={0.1} />
       <text x={370} y={26} className={tag}>start: unprotected channel</text>
 
-      <rect x={500} y={40} width={440} height={110} rx={12} className={zone} />
-      <text x={516} y={138} className={note}>held by staff during an incident: acts as paused, resume blocked</text>
+      <rect x={500} y={40} width={440} height={128} rx={12} className={zone} />
+      <text x={516} y={143} className={note}>held by staff during an incident:</text>
+      <text x={516} y={160} className={note}>acts as paused, resume blocked</text>
 
       <State x={20} y={60} w={190} name="awaiting_approval" tone="warning" />
       <State x={290} y={60} w={140} name="approved" tone="info" />
@@ -51,10 +52,11 @@ const wide = {
       <text x={672} y={68} className={tag}>pause, guardrail</text>
       <Arrow d="M776 96H654" len={122} head={head} delay={0.6} />
       <text x={672} y={116} className={tag}>resume</text>
-      <Arrow d="M585 152V246" len={94} head={head} delay={0.7} />
+      <Arrow d="M585 170V246" len={76} head={head} delay={0.7} />
       <text x={595} y={204} className={tag}>signed withdraw</text>
-      <Arrow d="M850 152V246" len={94} head={head} delay={0.8} />
-      <text x={840} y={204} textAnchor="end" className={tag}>newer deployment</text>
+      <Arrow d="M850 170V246" len={76} head={head} delay={0.8} />
+      <text x={840} y={196} textAnchor="end" className={tag}>newer</text>
+      <text x={840} y={213} textAnchor="end" className={tag}>deployment</text>
     </>
   ),
 };
@@ -90,7 +92,8 @@ const narrow = {
       <Arrow d="M90 412V466" len={54} head={head} delay={0.7} />
       <text x={100} y={444} className={tag}>withdraw</text>
       <Arrow d="M270 412V466" len={54} head={head} delay={0.8} />
-      <text x={262} y={444} textAnchor="end" className={tag}>newer deployment</text>
+      <text x={262} y={436} textAnchor="end" className={tag}>newer</text>
+      <text x={262} y={453} textAnchor="end" className={tag}>deployment</text>
       <State x={14} y={470} w={150} name="withdrawn" tone="neutral" />
       <State x={196} y={470} w={150} name="superseded" tone="neutral" />
     </>

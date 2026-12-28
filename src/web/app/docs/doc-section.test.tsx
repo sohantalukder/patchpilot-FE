@@ -16,5 +16,15 @@ describe("DocSection", () => {
     expect(section.id).toBe("keys");
     expect(screen.getByRole("link", { name: "Link to Keys" }).getAttribute("href")).toBe("#keys");
     expect(screen.getByText("Body")).toBeTruthy();
+    expect(screen.getByText("Body").parentElement?.className).toBe("doc-prose");
+  });
+
+  it("leaves out the prose styles when plain", () => {
+    render(
+      <DocSection id="grid" title="Grid" plain>
+        <p>Cards</p>
+      </DocSection>,
+    );
+    expect(screen.getByText("Cards").parentElement?.className).not.toContain("doc-prose");
   });
 });

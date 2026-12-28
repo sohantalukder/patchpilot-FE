@@ -112,7 +112,7 @@ export default function Page() {
             Download the <code>.p8</code> file. Apple offers it only once. Note the key ID and the issuer ID shown on the same page.
           </li>
         </ol>
-        <Note title="Version and build are required">
+        <Note tone="caution" title="Version and build are required">
           The CLI doesn&apos;t read the version from the <code>.ipa</code>, so <code>upload</code> and <code>submit</code> always take{" "}
           <code>--version</code> and <code>--build</code>, the same values as <code>CFBundleShortVersionString</code> and{" "}
           <code>CFBundleVersion</code>.
@@ -168,7 +168,7 @@ export default function Page() {
           on demand, and runs the rollout actions members queue from the console. If saving keys is off on the server, the Store page says
           so and the CLI keeps working.
         </p>
-        <Note title="Syncing opens a Play edit">
+        <Note tone="caution" title="Syncing opens a Play edit">
           To read Play&apos;s tracks, a sync opens an edit and deletes it without committing anything. Play allows one open edit per account,
           so a sync that runs while another tool has an edit open can end that tool&apos;s edit, and its next call fails. The CLI retries an
           ended edit once.

@@ -25,7 +25,7 @@ function Wide(head: string) {
       {["API", "console", "worker"].map((s, i) => (
         <g key={s}>
           <rect x="277" y={104 + i * 38} width="146" height="30" rx="4" className="fill-muted" />
-          <text x="289" y={124 + i * 38} className="fill-foreground font-mono text-[12px]">{s}</text>
+          <text x="289" y={124 + i * 38} className="fill-foreground font-mono text-[length:calc(var(--dg,1)*13.5px)]">{s}</text>
         </g>
       ))}
       <text x="277" y="262" className={note}>holds no signing key</text>
@@ -45,11 +45,11 @@ function Wide(head: string) {
       <text x="797" y="262" className={note}>falls back to the</text>
       <text x="797" y="280" className={note}>store build</text>
 
-      <text x="220" y="128" textAnchor="middle" className={tag}>signed</text>
-      <text x="220" y="141" textAnchor="middle" className={tag}>update</text>
+      <text x="220" y="125" textAnchor="middle" className={tag}>signed</text>
+      <text x="220" y="142" textAnchor="middle" className={tag}>update</text>
       <Arrow d="M182 150H256" len={80} head={head} />
-      <text x="220" y="208" textAnchor="middle" className={tag}>signed</text>
-      <text x="220" y="221" textAnchor="middle" className={tag}>step</text>
+      <text x="220" y="205" textAnchor="middle" className={tag}>signed</text>
+      <text x="220" y="222" textAnchor="middle" className={tag}>step</text>
       <Arrow d="M182 230H256" len={80} head={head} delay={0.3} />
       <text x="480" y="170" textAnchor="middle" className={tag}>stores</text>
       <Arrow d="M442 180H516" len={80} head={head} delay={0.6} />
@@ -85,7 +85,7 @@ function Narrow(head: string) {
       ].map(([s, x, w]) => (
         <g key={s}>
           <rect x={x} y="244" width={w} height="28" rx="4" className="fill-muted" />
-          <text x={Number(x) + 10} y="263" className="fill-foreground font-mono text-[12px]">{s}</text>
+          <text x={Number(x) + 10} y="263" className="fill-foreground font-mono text-[length:calc(var(--dg,1)*13.5px)]">{s}</text>
         </g>
       ))}
       <text x="17" y="302" className={note}>holds no signing key</text>
