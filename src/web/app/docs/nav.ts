@@ -7,14 +7,17 @@ export const docGroups: { title: string; pages: DocLink[] }[] = [
     title: "Get started",
     pages: [
       { href: "/docs", title: "Overview", summary: "What PatchPilot does, what it does not do, and how the pieces fit together." },
+      { href: "/docs/get-started", title: "Get started", summary: "Create an account and an organization, invite your team and make the API token the CLI needs." },
       { href: "/docs/quickstart", title: "Quickstart", summary: "From an empty account to a signed update running on a test device." },
       { href: "/docs/concepts", title: "Concepts", summary: "The words the console, the CLI and these docs use, and what each one means." },
+      { href: "/docs/faq", title: "FAQ", summary: "Short answers about store rules, offline devices, cost, data, Expo and Flutter." },
     ],
   },
   {
     title: "Reference",
     pages: [
       { href: "/docs/cli", title: "CLI", summary: "Every patchpilot command and flag in the current build." },
+      { href: "/docs/api", title: "API", summary: "The REST API for the CLI and CI, the device delivery protocol, tokens, scopes and rate limits." },
       { href: "/docs/react-native-sdk", title: "React Native SDK", summary: "Native setup, the JavaScript API, health checks, fallback and telemetry." },
       { href: "/docs/sdk/kotlin", title: "Kotlin SDK", summary: "Signed config, flags and resources in an Android or JVM app." },
       { href: "/docs/sdk/swift", title: "Swift SDK", summary: "Signed config, flags and resources in a native iOS app." },
@@ -36,12 +39,17 @@ export const docGroups: { title: string; pages: DocLink[] }[] = [
       { href: "/docs/store-releases", title: "Store releases", summary: "Upload, promote and roll out store builds on Google Play and App Store Connect, with production approvals." },
       { href: "/docs/ci", title: "GitHub Actions", summary: "Ship updates from CI with least-scope tokens and your keys in protected environments." },
       { href: "/docs/webhooks", title: "Webhooks", summary: "Signed alerts to your own HTTPS endpoint for deployments, guardrails and quota." },
+      { href: "/docs/ai", title: "AI agents and MCP", summary: "Read status and request deployments from Claude Code, Codex or any MCP client, while people keep signing and approving." },
+      { href: "/docs/migrate", title: "Migrate from CodePush or Expo", summary: "Move an app from App Center CodePush or expo-updates to PatchPilot, step by step." },
+      { href: "/docs/store-policy", title: "App Store and Google Play rules", summary: "What Apple and Google allow an over-the-air update to change, and what needs a store release." },
+      { href: "/docs/troubleshooting", title: "Troubleshooting", summary: "Why an update didn't arrive or didn't stick, and how to find out from the device, the CLI and the console." },
     ],
   },
   {
     title: "Account",
     pages: [
       { href: "/docs/billing", title: "Plans and billing", summary: "Plans, limits, what counts as a healthy activation, and what happens over a limit." },
+      { href: "/docs/changelog", title: "Changelog", summary: "SDK and CLI versions, what changed in each, and which are published." },
       { href: "/docs/support", title: "Support", summary: "Where to ask questions and report problems." },
       {
         href: "/docs/security",

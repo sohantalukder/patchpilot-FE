@@ -1,10 +1,11 @@
 import { buttonVariants } from "@patchpilot/ui/components/button";
 import { ArrowRight, KeyRound } from "lucide-react";
 
+import { signUpUrl } from "./console-url";
 import { delay } from "./motion";
 import { ProductPreview } from "./product-preview";
 
-/** First viewport: a dark band with the status pill, headline, CTAs and the console illustration. Dark in both themes. */
+/** First viewport: a dark band with the pill, headline, CTAs and the console illustration. Dark in both themes. */
 export function Hero() {
   return (
     <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-zinc-950 text-zinc-50">
@@ -17,7 +18,7 @@ export function Hero() {
         <div className="mx-auto max-w-4xl text-center">
           <p className="fade-up shimmer relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm text-zinc-300">
             <span aria-hidden className="size-1.5 rounded-full bg-amber-400" />
-            In development · not available yet
+            Customer-held signing keys
           </p>
           <h1
             id="hero-heading"
@@ -31,15 +32,15 @@ export function Hero() {
             they switch, and go back to the store build when something fails.
           </p>
           <div style={delay(240)} className="fade-up mt-10 flex flex-wrap items-center justify-center gap-3">
-            <a href="#how-it-works" className={buttonVariants({ size: "lg", className: "h-11 bg-white px-6 text-zinc-950 hover:bg-zinc-200" })}>
-              See how an update ships
+            <a href={signUpUrl} className={buttonVariants({ size: "lg", className: "h-11 bg-white px-6 text-zinc-950 hover:bg-zinc-200" })}>
+              Create an account
               <ArrowRight aria-hidden />
             </a>
             <a
-              href="#security"
+              href="/docs/quickstart"
               className={buttonVariants({ size: "lg", variant: "outline", className: "h-11 border-white/20 bg-transparent px-6 text-zinc-50 hover:bg-white/10 hover:text-white dark:bg-transparent" })}
             >
-              Read the security model
+              Read the quickstart
             </a>
           </div>
           <p style={delay(320)} className="fade-up mx-auto mt-7 flex max-w-md items-start justify-center gap-2 text-left text-sm text-zinc-400 sm:items-center">

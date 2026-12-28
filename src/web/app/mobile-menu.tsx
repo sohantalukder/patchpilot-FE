@@ -9,7 +9,7 @@ import {
 } from "@patchpilot/ui/components/dropdown-menu";
 import { Menu } from "lucide-react";
 
-import { consoleUrl } from "./console-url";
+import { signInUrl, signUpUrl } from "./console-url";
 
 type Link = { href: string; label: string };
 
@@ -27,14 +27,13 @@ export function MobileMenu({ links }: { links: Link[] }) {
             <a href={l.href}>{l.label}</a>
           </DropdownMenuItem>
         ))}
-        {consoleUrl ? (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild className="h-10">
-              <a href={consoleUrl}>Open console</a>
-            </DropdownMenuItem>
-          </>
-        ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="h-10">
+          <a href={signInUrl}>Sign in</a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="h-10 font-medium">
+          <a href={signUpUrl}>Sign up</a>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

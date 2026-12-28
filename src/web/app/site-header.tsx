@@ -2,36 +2,34 @@ import { buttonVariants } from "@patchpilot/ui/components/button";
 import { LogoMark } from "@patchpilot/ui/brand";
 import Link from "next/link";
 
-import { consoleUrl } from "./console-url";
+import { signInUrl, signUpUrl } from "./console-url";
 import { MobileMenu } from "./mobile-menu";
 
 const links = [
   { href: "/#features", label: "Features" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#security", label: "Security" },
+  { href: "/compare", label: "Compare" },
   { href: "/docs", label: "Docs" },
+  { href: "/support", label: "Support" },
 ];
 
 const light = "bg-white text-zinc-950 shadow-xs hover:bg-zinc-200";
 
 function Actions() {
-  return consoleUrl ? (
+  return (
     <>
-      <a href={consoleUrl} className={buttonVariants({ variant: "ghost", className: "text-zinc-200 hover:bg-white/10 hover:text-white" })}>
+      <a href={signInUrl} className={buttonVariants({ variant: "ghost", className: "text-zinc-200 hover:bg-white/10 hover:text-white" })}>
         Sign in
       </a>
-      <a href={consoleUrl} className={buttonVariants({ className: light })}>
-        Open console
+      <a href={signUpUrl} className={buttonVariants({ className: light })}>
+        Sign up
       </a>
     </>
-  ) : (
-    <Link href="/#how-it-works" className={buttonVariants({ className: light })}>
-      See how it works
-    </Link>
   );
 }
 
-/** Sticky dark top bar on every page: logo, links to the home page sections and the docs, and the console entry when one is configured. */
+/** Sticky dark top bar on every page: logo, links to the home page sections, the comparison and the docs, and Sign in / Sign up. */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/90 text-zinc-50 backdrop-blur-md">

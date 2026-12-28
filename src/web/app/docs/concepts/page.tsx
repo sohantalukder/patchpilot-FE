@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EntityMap } from "../../visuals/entity-map";
+import { AtAGlance } from "../at-a-glance";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Concepts · PatchPilot docs",
-  description: "Organizations, roles, apps, runtimes, releases, updates, channels, deployments, approvals and rollback in PatchPilot.",
-};
+export const metadata = docMetadata("/docs/concepts", "Organizations, roles, apps, runtimes, releases, updates, channels, deployments, approvals and rollback in PatchPilot.");
 
 const roles = [
   { role: "owner", can: "Everything, including managing billing and giving or taking away the owner role." },
@@ -23,6 +22,16 @@ const roles = [
 export default function ConceptsPage() {
   return (
     <DocPage href="/docs/concepts">
+      <AtAGlance
+        items={[
+          "An organization owns apps, members, API tokens, the audit log and the subscription.",
+          "An update is built for exactly one runtime. A mismatch means no update, never the closest match.",
+          "A deployment puts one signed update on one target, up to a maximum rollout you choose.",
+          "production starts protected: every deployment to it needs a second member's approval.",
+          "A rollback is a new deployment of an older signed update.",
+        ]}
+      />
+      <EntityMap />
       <DocSection id="organizations" title="Organizations">
         <p>
           An organization owns apps, members, API tokens, the audit log and the subscription. Everything you do in PatchPilot happens

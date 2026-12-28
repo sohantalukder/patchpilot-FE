@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
 import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Store releases · PatchPilot docs",
-  description: "Upload, promote and roll out store builds on Google Play and App Store Connect from the PatchPilot CLI, with a second approver for production.",
-};
+export const metadata = docMetadata("/docs/store-releases", "Upload, promote and roll out store builds on Google Play and App Store Connect from the PatchPilot CLI, with a second approver for production.");
 
 const android = `export PATCHPILOT_PLAY_KEY_FILE=~/keys/play-service-account.json
 

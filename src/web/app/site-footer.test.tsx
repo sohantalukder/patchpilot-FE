@@ -6,11 +6,11 @@ import { SiteFooter } from "./site-footer";
 describe("SiteFooter", () => {
   afterEach(cleanup);
 
-  it("links to the docs and their support page", () => {
+  it("links to the docs and the support page", () => {
     render(<SiteFooter />);
     const docs = within(screen.getByRole("navigation", { name: "Docs" }));
     expect(docs.getByRole("link", { name: "Overview" }).getAttribute("href")).toBe("/docs");
-    expect(docs.getByRole("link", { name: "Support" }).getAttribute("href")).toBe("/docs/support");
+    expect(docs.getByRole("link", { name: "Support" }).getAttribute("href")).toBe("/support");
   });
 
   it("links to the vulnerability disclosure page", () => {

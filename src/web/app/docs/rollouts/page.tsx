@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
+import { DeploymentStates } from "../../visuals/deployment-states";
+import { RolloutSimulator } from "../../visuals/rollout-simulator";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
 import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Rollouts and health · PatchPilot docs",
-  description: "How PatchPilot rollouts work: channels, approvals, signed steps, guardrails and the release health numbers.",
-};
+export const metadata = docMetadata("/docs/rollouts", "How PatchPilot rollouts work: channels, approvals, signed steps, guardrails and the release health numbers.");
 
 const numbers = [
   { name: "Active installations", def: "Installations that started the app on a day. Each counts once that day, under the update its last session ran." },
@@ -69,6 +68,7 @@ export default function RolloutsPage() {
           </li>
         </ul>
         <p>Preparing a step also works from the console&apos;s deployment page. Signing it always happens in the CLI, where your key is.</p>
+        <RolloutSimulator />
       </DocSection>
 
       <DocSection id="pause-withdraw" title="Pause, resume and withdraw">
@@ -80,6 +80,7 @@ export default function RolloutsPage() {
           Withdraw is a signed step. It reaches every installation of the target, in the rollout or not, and sends it back to its store
           bundle. A withdrawal needs no approval, even on production.
         </p>
+        <DeploymentStates />
       </DocSection>
 
       <DocSection id="rollback" title="Rollback">
@@ -110,7 +111,11 @@ export default function RolloutsPage() {
           events come from devices and can be faked by anyone with an app&apos;s IDs, the worst a forged report can do is pause a rollout,
           which a member can resume.
         </p>
-        <Note title="No alerts yet">Email, Slack and webhook alerts are not built. Check the deployment page or the audit log.</Note>
+        <Note title="Getting told about a pause">
+          A guardrail pause can reach you as a signed <Link href="/docs/webhooks">webhook</Link> or as an email (choose which in the
+          console under Settings, Notifications). There is no Slack integration; point a webhook at your own relay. The deployment page
+          and the audit log always show it.
+        </Note>
       </DocSection>
 
       <DocSection id="health" title="Release health numbers">

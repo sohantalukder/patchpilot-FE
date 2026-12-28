@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CiBoundary } from "../../visuals/ci-boundary";
+import { AtAGlance } from "../at-a-glance";
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
 import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "GitHub Actions · PatchPilot docs",
-  description:
-    "Ship PatchPilot updates from GitHub Actions with least-scope API tokens, protected environments for your signing keys, and pinned actions.",
-};
+export const metadata = docMetadata("/docs/ci", "Ship PatchPilot updates from GitHub Actions with least-scope API tokens, protected environments for your signing keys, and pinned actions.");
 
 const tokens = [
   {
@@ -74,7 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # No packaged CLI yet: build it from source at a pinned commit.
+      # Build the CLI from source at a pinned commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: <owner>/<patchpilot source repository>
@@ -151,10 +149,19 @@ jobs:
 export default function CiPage() {
   return (
     <DocPage href="/docs/ci">
-      <Note title="No packaged CLI yet">
-        There is no downloadable build of the <code>patchpilot</code> CLI, so the workflow below builds it from the PatchPilot source with
-        Go at a commit you pin. When a release exists, replace those steps with a download and a checksum check.
+      <Note title="Getting the CLI">
+        The workflow below builds the <code>patchpilot</code> CLI from the PatchPilot source with Go at a commit you pin. Ask{" "}
+        <Link href="/support">Support</Link> for access to the CLI.
       </Note>
+      <AtAGlance
+        items={[
+          "Two jobs, each with its own API token and its own key, so neither can do the other's work.",
+          "The update job signs with the content key. The deploy job signs rollout steps with the deployment key.",
+          "The deploy job waits for a reviewer, and the person who pushed cannot approve it.",
+          "Leave roots:write out of CI. Pushing a trust root belongs on the machine with your root keys.",
+          "Pin every action and the CLI source to a full commit SHA.",
+        ]}
+      />
 
       <DocSection id="how-it-works" title="How the pipeline is split">
         <p>
@@ -163,6 +170,7 @@ export default function CiPage() {
           the deployment and signs the rollout step with the deployment key. Each job gets its own API token with only the scopes it uses,
           so neither token can do the other job&apos;s work.
         </p>
+        <CiBoundary />
         <p>
           The CLI reads <code>PATCHPILOT_API_URL</code> and <code>PATCHPILOT_TOKEN</code> from the environment, so CI never runs{" "}
           <code>patchpilot login</code>. It needs <code>patchpilot.json</code> from your repository, which <code>patchpilot init</code>{" "}
@@ -234,7 +242,7 @@ export default function CiPage() {
         <CodeBlock code={workflow} label="patchpilot.yml" />
         <p>
           Every action is pinned to a full commit SHA, with its tag in a comment. Replace the two placeholders: the commit of the PatchPilot
-          source to build the CLI from, and its repository. The CLI has no <code>--json</code> output yet, so the workflow reads the update
+          source to build the CLI from, and its repository. The CLI has no <code>--json</code> output, so the workflow reads the update
           and deployment IDs from its printed lines and fails if it finds none.
         </p>
         <p>

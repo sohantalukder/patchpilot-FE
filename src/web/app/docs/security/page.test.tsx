@@ -17,11 +17,11 @@ describe("Report a vulnerability docs page", () => {
     }
   });
 
-  it("says plainly that no address is published when none is configured", () => {
+  it("sends reports to the support form when no address is configured", () => {
     vi.stubEnv("SECURITY_CONTACT", "");
     render(<Page />);
-    expect(document.getElementById("report")?.textContent).toContain("not published yet");
-    expect(screen.queryByRole("link", { name: "security.txt" })).toBeNull();
+    expect(screen.getByRole("link", { name: "support form" }).getAttribute("href")).toBe("/support?topic=security");
+    expect(document.getElementById("report")?.textContent).not.toMatch(/not published|not open/);
   });
 
   it("shows the configured address and links to security.txt", () => {

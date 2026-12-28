@@ -189,6 +189,13 @@ export const commands: Command[] = [
     ],
   },
   {
+    id: "mcp",
+    usage: "patchpilot mcp [--console-url <url>]",
+    about:
+      "Runs an MCP server on standard input and output for AI agents such as Claude Code and Codex, with the saved token. It offers read tools and two drafts (validate an update, request a deployment) and only those the token's scopes allow. It has no tool that signs, publishes or approves. See AI agents and MCP.",
+    flags: [{ name: "--console-url <url>", about: "The console origin, so results can link to it. Defaults to PATCHPILOT_CONSOLE_URL." }],
+  },
+  {
     id: "version",
     usage: "patchpilot version",
     about: "Prints the CLI version, the fingerprint schema and the supported React Native line.",

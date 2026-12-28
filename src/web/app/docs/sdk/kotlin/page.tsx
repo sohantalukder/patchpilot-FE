@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../../code-block";
@@ -6,11 +5,9 @@ import { DocPage } from "../../doc-page";
 import { DocSection } from "../../doc-section";
 import { Note } from "../../note";
 import { EmbeddedFile } from "../embedded-file";
+import { docMetadata } from "../../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Kotlin SDK · PatchPilot docs",
-  description: "Read signed remote config, feature flags and resource files in an Android or JVM app with the PatchPilot Kotlin data SDK.",
-};
+export const metadata = docMetadata("/docs/sdk/kotlin", "Read signed remote config, feature flags and resource files in an Android or JVM app with the PatchPilot Kotlin data SDK.");
 
 const install = `// settings.gradle.kts: either the local Maven repository...
 dependencyResolutionManagement {
@@ -59,9 +56,8 @@ export default function KotlinSdkPage() {
           to an Android app (minSdk 24) or a JVM program. It runs no downloaded code. The same library has iOS targets for{" "}
           <Link href="/docs/sdk/kmp">Kotlin Multiplatform</Link>.
         </p>
-        <Note title="Not published yet">
-          The library isn&apos;t on a public Maven repository, and the data protocol hasn&apos;t had its independent security review. Don&apos;t
-          ship it to production users before that review.
+        <Note title="Getting the SDK">
+          Ask <Link href="/support">Support</Link> for access to the SDK packages and the CLI.
         </Note>
       </DocSection>
 

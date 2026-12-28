@@ -12,9 +12,10 @@ describe("Flutter SDK docs page", () => {
     for (const id of ["status", "install", "embedded-file", "api", "values", "refresh", "update-prompts", "limits"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
   });
 
-  it("is marked provisional and uses the shared instance", () => {
+  it("points to Support for the plugin and uses the shared instance", () => {
     render(<Page />);
-    expect(screen.getByText("Provisional")).toBeTruthy();
+    expect(screen.getByText("Getting the plugin")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Support" }).getAttribute("href")).toBe("/support");
     expect(document.getElementById("api")?.textContent).toContain("PatchPilotData.instance");
     expect(document.getElementById("install")?.textContent).toContain("path: ../patchpilot-BE/sdk/flutter/patchpilot_data");
   });

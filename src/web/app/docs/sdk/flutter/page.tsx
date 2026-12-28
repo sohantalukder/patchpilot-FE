@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../../code-block";
 import { DocPage } from "../../doc-page";
 import { DocSection } from "../../doc-section";
 import { Note } from "../../note";
+import { docMetadata } from "../../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Flutter SDK · PatchPilot docs",
-  description: "Read signed remote config, feature flags and resource files in a Flutter app with the patchpilot_data plugin.",
-};
+export const metadata = docMetadata("/docs/sdk/flutter", "Read signed remote config, feature flags and resource files in a Flutter app with the patchpilot_data plugin.");
 
 const pubspec = `dependencies:
   patchpilot_data:
@@ -47,10 +44,6 @@ if (update != null) {
 export default function FlutterSdkPage() {
   return (
     <DocPage href="/docs/sdk/flutter">
-      <Note title="Provisional">
-        The Flutter plugin is still being built. This page describes its current API, which may change before the first release.
-      </Note>
-
       <DocSection id="status" title="Status">
         <p>
           The <code>patchpilot_data</code> plugin brings <Link href="/docs/data">remote config, flags and resource files</Link> to a Flutter
@@ -62,9 +55,8 @@ export default function FlutterSdkPage() {
           It needs Flutter 3.47 or later and Dart 3.13 or later, Android minSdk 24, and iOS 16 or later with Swift Package Manager turned on
           in Flutter (the default in 3.47). The plugin has no CocoaPods podspec.
         </p>
-        <Note title="Not published yet">
-          The plugin isn&apos;t on pub.dev, and the data protocol hasn&apos;t had its independent security review. Don&apos;t ship it in a
-          production app before that review.
+        <Note title="Getting the plugin">
+          Ask <Link href="/support">Support</Link> for access to the SDK packages and the CLI.
         </Note>
       </DocSection>
 

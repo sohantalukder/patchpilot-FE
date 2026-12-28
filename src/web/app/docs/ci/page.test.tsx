@@ -23,4 +23,10 @@ describe("GitHub Actions docs page", () => {
     expect(yaml).not.toContain("pull_request_target");
     expect(yaml).toContain("${{ secrets.PATCHPILOT_BUILD_TOKEN }}");
   });
+
+  it("renders its diagrams and summary", () => {
+    render(<Page />);
+    expect(screen.getAllByRole("img", { name: "The CI pipeline, split by key" })).toHaveLength(2);
+    expect(screen.getByRole("complementary", { name: "At a glance" })).toBeTruthy();
+  });
 });

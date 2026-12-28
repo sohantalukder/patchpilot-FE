@@ -15,13 +15,13 @@ describe("DocPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Concepts" })).toBeTruthy();
     const pager = within(screen.getByRole("navigation", { name: "Previous and next page" }));
     expect(pager.getByRole("link", { name: /Previous:\s*Quickstart/ }).getAttribute("href")).toBe("/docs/quickstart");
-    expect(pager.getByRole("link", { name: /Next:\s*CLI/ }).getAttribute("href")).toBe("/docs/cli");
+    expect(pager.getByRole("link", { name: /Next:\s*FAQ/ }).getAttribute("href")).toBe("/docs/faq");
   });
 
   it("has only a next link on the first page and only a previous link on the last", () => {
     render(<DocPage href="/docs">x</DocPage>);
     expect(screen.queryByRole("link", { name: /Previous/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Next:\s*Quickstart/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Next:\s*Get started/ })).toBeTruthy();
     cleanup();
     render(<DocPage href="/docs/security">x</DocPage>);
     expect(screen.queryByRole("link", { name: /Next/ })).toBeNull();

@@ -44,7 +44,7 @@ export function SecurityModel() {
         <TwoKeyDiagram />
       </div>
       <p className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground">
-        The protocol is a composition of standard signature primitives and will be reviewed independently before the first device release.
+        Built from standard primitives: ECDSA P-256 signatures over SHA-256, DSSE envelopes and roles in the style of The Update Framework.
       </p>
     </section>
   );

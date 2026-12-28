@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
 
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
 import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Plans and billing · PatchPilot docs",
-  description: "PatchPilot plans and limits, what a healthy activation is, and what happens when you go over a limit or a payment fails.",
-};
+export const metadata = docMetadata("/docs/billing", "PatchPilot plans and limits, what a healthy activation is, and what happens when you go over a limit or a payment fails.");
 
 const plans = [
   { name: "Free", price: "$0", apps: "2", activations: "500", seats: "3", analytics: "7 days" },
@@ -19,9 +16,8 @@ const plans = [
 export default function BillingPage() {
   return (
     <DocPage href="/docs/billing">
-      <Note title="Paid plans are not on sale yet">
-        The plans below are in the product, but checkout has not run against the payment provider yet. Prices may change before launch; a
-        subscription keeps the plan version it bought.
+      <Note title="Plan versions">
+        Prices can change. A subscription keeps the plan version it bought.
       </Note>
 
       <DocSection id="plans" title="Plans and limits">

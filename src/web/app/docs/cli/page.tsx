@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../code-block";
@@ -6,11 +5,9 @@ import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
 import { Note } from "../note";
 import { commands } from "./commands";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "CLI · PatchPilot docs",
-  description: "Every patchpilot CLI command and flag: login, init, doctor, release, embed, bundle, keys, root, sign, update, deploy and data.",
-};
+export const metadata = docMetadata("/docs/cli", "Every patchpilot CLI command and flag: login, init, doctor, release, embed, bundle, keys, root, sign, update, deploy, data and store.");
 
 export default function CliPage() {
   return (
@@ -21,9 +18,9 @@ export default function CliPage() {
           keys from files on your machine and only ever sends public keys and signatures. Run <code>patchpilot help</code> for the summary
           below.
         </p>
-        <Note title="No packaged release yet">
-          The CLI is built from the PatchPilot source with Go (<code>go build -o bin/patchpilot ./cmd/patchpilot</code>). A downloadable
-          build will be listed here once one exists.
+        <Note title="Getting the CLI">
+          Ask <Link href="/support">Support</Link> for access to the CLI. To build it from the PatchPilot source, use
+          Go: <code>go build -o bin/patchpilot ./cmd/patchpilot</code>.
         </Note>
       </DocSection>
 
@@ -102,7 +99,7 @@ export default function CliPage() {
         </ul>
       </DocSection>
 
-      <DocSection id="not-yet" title="Not available yet">
+      <DocSection id="not-supported" title="What the CLI does not do">
         <p>
           There is no <code>--json</code> output, no <code>--dry-run</code>, and no CLI command for approvals or guardrails. Approvals are
           given in the console by a signed-in member, never by a token. Guardrails are set on the deployment page in the console.

@@ -1,39 +1,45 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
+import { StepStrip, quickstartSteps } from "../../visuals/step-strip";
+import { AtAGlance } from "../at-a-glance";
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
-import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Quickstart · PatchPilot docs",
-  description: "Set up PatchPilot in a bare React Native app and ship a first signed update to a test device.",
-};
+export const metadata = docMetadata("/docs/quickstart", "Set up PatchPilot in a bare React Native app and ship a first signed update to a test device.");
 
 export default function QuickstartPage() {
   return (
     <DocPage href="/docs/quickstart">
-      <Note title="Use test keys and test devices">
-        PatchPilot is in development and its signing design has not had its independent review yet. Follow this guide with throwaway
-        keys on your own devices, not in an app your users run.
-      </Note>
+      <StepStrip steps={quickstartSteps} label="From account to first update" />
+      <AtAGlance
+        items={[
+          "You need a bare React Native 0.89.x app on the New Architecture with Hermes. Expo projects are refused.",
+          "You also need an account, an organization and an API token.",
+          "The examples use placeholder addresses. Replace them with the API addresses for your account.",
+          "At the end, an update starts on a test device after a cold start.",
+        ]}
+      />
 
       <DocSection id="requirements" title="Before you start">
         <ul>
           <li>A bare React Native 0.89.x app on the New Architecture with Hermes. Expo projects are refused.</li>
-          <li>A PatchPilot console account. The service is not open for sign-ups yet.</li>
           <li>
-            The address of the customer API (for the CLI) and of the delivery API (for devices). There is no public hosted service yet, so
-            the examples below use placeholders.
+            A PatchPilot account, an organization and an API token: <Link href="/docs/get-started">Get started</Link> walks through all
+            three.
+          </li>
+          <li>
+            The address of the customer API (for the CLI) and of the delivery API (for devices). The examples below use placeholders for
+            both.
           </li>
         </ul>
       </DocSection>
 
       <DocSection id="install-cli" title="1. Get the CLI">
         <p>
-          There is no packaged release of the CLI yet. During development it is built from the PatchPilot source with Go, which produces
-          a single <code>patchpilot</code> binary:
+          Ask <Link href="/support">Support</Link> for access to the CLI. To build it from the PatchPilot source, use
+          Go, which produces a single <code>patchpilot</code> binary:
         </p>
         <CodeBlock code="go build -o bin/patchpilot ./cmd/patchpilot" />
         <p>
@@ -100,8 +106,8 @@ patchpilot root push .keys/root-v1.signed.json`}
 
       <DocSection id="sdk" title="6. Add the SDK">
         <p>
-          The React Native SDK is not published to npm yet. Its package name is <code>@sohantalukder/patchpilot-react-native</code>;
-          during development the sample app installs a packed copy of it. Once installed, run <code>pod install</code> and make the small
+          The React Native SDK&apos;s package name is <code>@sohantalukder/patchpilot-react-native</code>. Ask{" "}
+          <Link href="/support">Support</Link> for access to the SDK packages. Once it is installed, run <code>pod install</code> and make the small
           native changes on the <Link href="/docs/react-native-sdk#native-setup">React Native SDK</Link> page, then call{" "}
           <code>markHealthy()</code> once your first screen works and <code>checkForUpdate()</code> at launch.
         </p>

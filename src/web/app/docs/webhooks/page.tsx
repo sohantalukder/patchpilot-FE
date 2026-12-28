@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
+import { docMetadata } from "../doc-metadata";
 import { Note } from "../note";
 
-export const metadata: Metadata = {
-  title: "Webhooks · PatchPilot docs",
-  description: "Get signed HTTPS alerts when deployments change state, a guardrail pauses a rollout or your activations near the plan's limit, and verify them.",
-};
+export const metadata = docMetadata("/docs/webhooks", "Get signed HTTPS alerts when deployments change state, a guardrail pauses a rollout or your activations near the plan's limit, and verify them.");
 
 const events = [
   { type: "deployment.approved", when: "A member approved a deployment, or turning a channel's approval off released one that was waiting." },

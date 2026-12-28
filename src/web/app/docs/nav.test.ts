@@ -4,9 +4,12 @@ import { docNeighbors, docPages } from "./nav";
 
 const expected = [
   "/docs",
+  "/docs/get-started",
   "/docs/quickstart",
   "/docs/concepts",
+  "/docs/faq",
   "/docs/cli",
+  "/docs/api",
   "/docs/react-native-sdk",
   "/docs/sdk/kotlin",
   "/docs/sdk/swift",
@@ -19,7 +22,12 @@ const expected = [
   "/docs/store-releases",
   "/docs/ci",
   "/docs/webhooks",
+  "/docs/ai",
+  "/docs/migrate",
+  "/docs/store-policy",
+  "/docs/troubleshooting",
   "/docs/billing",
+  "/docs/changelog",
   "/docs/support",
   "/docs/security",
 ];

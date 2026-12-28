@@ -33,8 +33,8 @@ Two independent authorization layers: content is signed with a key that never le
 
 - Built today (customer): organizations, members and invitations, API tokens with scopes, apps with a register wizard, channels, release history, runtimes, updates list and detail, deploy to channel, deployment detail with rollout steps, pause/resume, approve/reject.
 - Built today (admin): staff sign-in, staff roles and role management.
-- Built today (public site): a minimal landing page.
-- Planned, not built: overview metrics, analytics, installations, issues, config, flags, integrations, billing. Do not show placeholder numbers for these.
+- Built today (public site): the landing page, a comparison section (/compare, named competitors, no prices, dated sources), and the docs (get started, quickstart, concepts, FAQ, CLI and API reference, SDKs, guides, troubleshooting, migration, store rules, billing, changelog, support, disclosure). Sign in and Sign up link to the console when NEXT_PUBLIC_CONSOLE_URL is set at build time.
+- Built since the first redesign (customer): analytics and insights, installations and failed devices, remote config and flags, webhooks and email alerts, billing, store releases. Show real data or an honest empty state.
 - Three independent Next.js 16 apps (customer, admin, web) sharing `@patchpilot/ui`; Tailwind 4. The redesign uses shadcn/ui as the component base (user requirement).
 - Dark and light themes, keyboard navigation, searchable tables, consistent status badges, visible organization and role (plan section 7).
 

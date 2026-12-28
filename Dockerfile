@@ -4,7 +4,8 @@
 #     --build-arg API_ENV=CUSTOMER_API_ORIGIN=http://127.0.0.1:8080 \
 #     --secret id=npm_token,env=NPM_TOKEN .
 # APP is customer, admin or web. API_ENV is the app's API origin; the app runs in its
-# API's network namespace, so the origin is loopback. The web app has no API_ENV.
+# API's network namespace, so the origin is loopback. For the web app, API_ENV carries its
+# build-time public values instead (NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_CONSOLE_URL).
 # NPM_TOKEN (read:packages) is a build secret: it never reaches a layer or the image.
 # The runtime image is distroless: no shell, no package manager, non-root user.
 ARG NODE_IMAGE=node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9

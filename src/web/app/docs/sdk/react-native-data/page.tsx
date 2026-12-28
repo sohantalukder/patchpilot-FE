@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../../code-block";
 import { DocPage } from "../../doc-page";
 import { DocSection } from "../../doc-section";
 import { Note } from "../../note";
+import { docMetadata } from "../../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "React Native data SDK · PatchPilot docs",
-  description: "Read signed remote config, feature flags and resource files in a bare React Native app with the PatchPilot data TurboModule.",
-};
+export const metadata = docMetadata("/docs/sdk/react-native-data", "Read signed remote config, feature flags and resource files in a bare React Native app with the PatchPilot data TurboModule.");
 
 const npm = `npm install ../patchpilot-BE/sdk/react-native-data`;
 
@@ -75,9 +72,8 @@ export default function ReactNativeDataSdkPage() {
           can use either one without the other. It needs React Native 0.89.x on the New Architecture, Android minSdk 24, and iOS 16 or later
           through CocoaPods. Expo isn&apos;t supported.
         </p>
-        <Note title="Not published yet">
-          The package and the native SDKs aren&apos;t on npm, Maven Central or the CocoaPods trunk, and the data protocol hasn&apos;t had its
-          independent security review. Don&apos;t ship it in a production app before that review.
+        <Note title="Getting the package">
+          Ask <Link href="/support">Support</Link> for access to the SDK packages and the CLI.
         </Note>
       </DocSection>
 
@@ -161,7 +157,7 @@ export default function ReactNativeDataSdkPage() {
           </li>
           <li>SVG resources are files. Show them with an image component, never a web view.</li>
           <li>
-            The module has run in the bare React Native sample on the Android emulator and the iOS simulator, but not yet on a physical
+            The module has run in the bare React Native sample on the Android emulator and the iOS simulator, not on a physical
             device.
           </li>
         </ul>

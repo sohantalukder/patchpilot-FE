@@ -2,17 +2,30 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { JsonLd } from "../json-ld";
+import { siteUrl } from "../site";
 import { docGroups, docNeighbors } from "./nav";
 
 /**
  * A docs page: group eyebrow, the page title as its only h1, the summary, the body, then links to the previous and
- * next page. Title and summary come from the nav, so the sidebar and the page always agree.
+ * next page. Title and summary come from the nav, so the sidebar and the page always agree. Adds breadcrumb structured data.
  */
 export function DocPage({ href, children }: { href: string; children: ReactNode }) {
   const { page, prev, next } = docNeighbors(href);
   const group = docGroups.find((g) => g.pages.includes(page))?.title;
+  const crumbs = [
+    { name: "Docs", path: "/docs" },
+    ...(href === "/docs" ? [] : [{ name: page.title, path: href }]),
+  ];
   return (
     <article className="max-w-3xl">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${siteUrl}${c.path}` })),
+        }}
+      />
       <p className="text-sm font-medium text-info">{group}</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{page.title}</h1>
       <p className="mt-4 text-lg leading-8 text-pretty text-muted-foreground">{page.summary}</p>

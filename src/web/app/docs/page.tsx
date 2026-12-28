@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DocPage } from "./doc-page";
 import { DocSection } from "./doc-section";
+import { ArchitectureDiagram } from "../visuals/architecture-diagram";
+import { AtAGlance } from "./at-a-glance";
 import { docPages } from "./nav";
-import { Note } from "./note";
+import { docMetadata } from "./doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Docs · PatchPilot",
-  description: "How PatchPilot ships signed over-the-air updates to bare React Native apps on Android and iOS.",
-};
+export const metadata = docMetadata("/docs", "How PatchPilot ships signed over-the-air updates to bare React Native apps on Android and iOS.");
 
 const pieces = [
   {
@@ -33,10 +31,15 @@ const pieces = [
 export default function DocsOverviewPage() {
   return (
     <DocPage href="/docs">
-      <Note title="PatchPilot is in development">
-        It is not open for sign-ups, and the signing design still needs its independent security review. Until that review is done, do
-        not turn updates on in a customer app. These docs describe the current build; anything not built yet is marked.
-      </Note>
+      <AtAGlance
+        items={[
+          "You sign every update and every rollout step with your own keys. PatchPilot never holds them.",
+          "A device installs an update only when both signatures check out against the root in its store build.",
+          "Updates change JavaScript and assets only. Native code ships through the app stores.",
+          "React Native 0.89.x on the New Architecture with Hermes, Android 7.0 and iOS 15.1 and later. No Expo.",
+          "If an update starts and does not report that it works, the app goes back to the last good bundle.",
+        ]}
+      />
 
       <DocSection id="what-it-is" title="What PatchPilot is">
         <p>
@@ -53,7 +56,7 @@ export default function DocsOverviewPage() {
         <ul>
           <li>React Native 0.89.x only, on the New Architecture, with Hermes.</li>
           <li>Android 7.0 (API 24) and later.</li>
-          <li>iOS 15.1 and later. So far tested on the iOS simulator, not yet on a physical iPhone.</li>
+          <li>iOS 15.1 and later. Tested on the iOS simulator, not on a physical iPhone.</li>
         </ul>
       </DocSection>
 
@@ -74,6 +77,7 @@ export default function DocsOverviewPage() {
       </DocSection>
 
       <DocSection id="how-it-fits" title="How the pieces fit">
+        <ArchitectureDiagram />
         <dl>
           {pieces.map((p) => (
             <div key={p.name}>

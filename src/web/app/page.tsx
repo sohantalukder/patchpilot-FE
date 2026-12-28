@@ -1,17 +1,37 @@
+import { ArchitectureSection } from "./architecture-section";
 import { FeatureRows } from "./feature-rows";
 import { Features } from "./features";
 import { Hero } from "./hero";
+import { JsonLd } from "./json-ld";
 import { HowItWorks } from "./how-it-works";
 import { Limits } from "./limits";
 import { Platforms } from "./platforms";
+import { RolloutSection } from "./rollout-section";
 import { SecurityModel } from "./security-model";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { siteDescription, siteName, siteUrl } from "./site";
 import { SkipLink } from "./skip-link";
 
 export default function HomePage() {
   return (
     <div id="top" className="min-h-dvh bg-background">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Organization", name: siteName, url: siteUrl, logo: `${siteUrl}/icon.svg` },
+            {
+              "@type": "SoftwareApplication",
+              name: siteName,
+              url: siteUrl,
+              applicationCategory: "DeveloperApplication",
+              operatingSystem: "Android, iOS",
+              description: siteDescription,
+            },
+          ],
+        }}
+      />
       <SkipLink />
       <SiteHeader />
       <main id="main">
@@ -20,7 +40,9 @@ export default function HomePage() {
           <FeatureRows />
           <Features />
           <HowItWorks />
+          <ArchitectureSection />
           <SecurityModel />
+          <RolloutSection />
           <Platforms />
           <Limits />
         </div>

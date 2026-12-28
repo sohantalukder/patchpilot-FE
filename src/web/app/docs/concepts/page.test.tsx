@@ -11,4 +11,10 @@ describe("Concepts docs page", () => {
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Concepts"]);
     for (const id of ["organizations", "roles", "apps", "runtimes", "releases", "updates", "channels", "deployments", "rollout-percentages", "approvals", "pause-resume-withdraw", "rollback"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
   });
+
+  it("renders its diagrams and summary", () => {
+    render(<Page />);
+    expect(screen.getAllByRole("img", { name: "How PatchPilot's records relate" })).toHaveLength(2);
+    expect(screen.getByRole("complementary", { name: "At a glance" })).toBeTruthy();
+  });
 });

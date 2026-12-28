@@ -11,4 +11,10 @@ describe("Overview docs page", () => {
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Overview"]);
     for (const id of ["what-it-is", "limits", "how-it-fits", "next"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
   });
+
+  it("renders its diagrams and summary", () => {
+    render(<Page />);
+    expect(screen.getAllByRole("img", { name: "How PatchPilot fits together" })).toHaveLength(2);
+    expect(screen.getByRole("complementary", { name: "At a glance" })).toBeTruthy();
+  });
 });

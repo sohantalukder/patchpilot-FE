@@ -1,22 +1,27 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Support · PatchPilot docs",
-  description: "How to get help with PatchPilot: support tickets in the console, Discord, and what to include in a report.",
-};
+export const metadata = docMetadata("/docs/support", "How to get help with PatchPilot: support tickets in the console, the contact form if you have no account, and what to include in a report.");
 
 export default function SupportPage() {
   return (
     <DocPage href="/docs/support">
-      <DocSection id="status" title="Where things stand">
+      <DocSection id="status" title="Where to get help">
         <p>
-          PatchPilot is in development and not open for sign-ups. If you have an account, open a support ticket from the console. These
-          docs cover everything else.
+          If you have an account, open a support ticket from the console. If you don&apos;t, use the{" "}
+          <Link href="/support#contact-form">contact form</Link>. These docs cover everything else.
+        </p>
+      </DocSection>
+
+      <DocSection id="no-account" title="Without an account">
+        <p>
+          The <Link href="/support#contact-form">contact form</Link> takes questions about sales, support and security from anyone. We email you a link
+          to confirm your address, and your message reaches the team only after you click it. Replies come by email. For a security
+          problem, see <Link href="/docs/security">Report a vulnerability</Link>.
         </p>
       </DocSection>
 
@@ -39,7 +44,7 @@ export default function SupportPage() {
 
       <DocSection id="discord" title="Discord">
         <p>
-          <strong>Coming soon.</strong> There is no PatchPilot Discord server yet. When there is, the invite will be posted here.
+          There is no PatchPilot Discord server. If one opens, we&apos;ll post the invite here.
         </p>
       </DocSection>
 

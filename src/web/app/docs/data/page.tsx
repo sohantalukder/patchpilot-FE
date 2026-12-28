@@ -1,15 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
-import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Remote config and flags · PatchPilot docs",
-  description: "Typed remote config, feature flags and resource files, signed with your own keys and rolled out like an update.",
-};
+export const metadata = docMetadata("/docs/data", "Typed remote config, feature flags and resource files, signed with your own keys and rolled out like an update.");
 
 const keyTypes = [
   { t: "bool", rules: "true or false." },
@@ -78,11 +74,6 @@ patchpilot deploy step <deployment id> --percent 25 --key keys/deployment.pem`;
 export default function DataPage() {
   return (
     <DocPage href="/docs/data">
-      <Note title="New and not yet reviewed">
-        The data protocol hasn&apos;t had its independent security review yet, and the SDKs aren&apos;t published. Don&apos;t ship data to
-        customer apps until that review is done.
-      </Note>
-
       <DocSection id="overview" title="How it works">
         <p>
           Data is typed config values, feature flags and non-executable files that an app reads at run time. It works with the{" "}
@@ -251,17 +242,16 @@ export default function DataPage() {
         </div>
       </DocSection>
 
-      <DocSection id="not-yet" title="What isn't supported">
+      <DocSection id="not-supported" title="What isn't supported">
         <ul>
           <li>
             Data is signed, not secret. Anyone who knows your organization and app IDs can read it, so never put secrets in config.
           </li>
           <li>Adding a key needs a new schema major, and builds embedded with the old major stop getting new data.</li>
-          <li>Resources can&apos;t be removed yet.</li>
-          <li>Schemas and revisions aren&apos;t in the organization export yet. Data deployments are.</li>
+          <li>Resources can&apos;t be removed.</li>
+          <li>Schemas and revisions aren&apos;t in the organization export. Data deployments are.</li>
           <li>Guardrails work for updates only. Data sends no device events.</li>
-          <li>Data isn&apos;t billed during this phase and doesn&apos;t count toward activations.</li>
-          <li>The protocol hasn&apos;t had its independent security review yet.</li>
+          <li>Data isn&apos;t billed and doesn&apos;t count toward activations.</li>
         </ul>
       </DocSection>
     </DocPage>

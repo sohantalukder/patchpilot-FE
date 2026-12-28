@@ -1,15 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
-import { securityContact } from "../../security-contact";
+import { securityContact, securityFormPath } from "../../security-contact";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
-import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Report a vulnerability · PatchPilot docs",
-  description: "How to report a security problem in PatchPilot, what is in scope, and what happens after you report.",
-};
+export const metadata = docMetadata("/docs/security", "How to report a security problem in PatchPilot, what is in scope, and what happens after you report.");
 
 /** The reporting address is set per deployment, so it is read at request time. */
 export const dynamic = "force-dynamic";
@@ -29,16 +25,18 @@ export default function SecurityPage() {
   return (
     <DocPage href="/docs/security">
       <DocSection id="report" title="How to report">
-        {reporting ? (
+        {reporting?.email ? (
           <p>
             Send the report to <a href={reporting.contact}>{address}</a>. The same address is in our{" "}
-            <a href="/.well-known/security.txt">security.txt</a>.
+            <a href="/.well-known/security.txt">security.txt</a>. You can also use the{" "}
+            <Link href={securityFormPath}>support form</Link> with the Security topic.
           </p>
         ) : (
-          <Note title="The reporting address is not published yet">
-            PatchPilot is not open for sign-ups and has no public address for security reports yet. If you have an account, open a support
-            ticket in the console, say it is a security report and leave the details out until we reply.
-          </Note>
+          <p>
+            Use the <Link href={securityFormPath}>support form</Link> and choose Security. You don&apos;t need an account; we confirm your
+            email address and reply by email. If you have an account, you can also open a support ticket in the console. The same
+            channel is in our <a href="/.well-known/security.txt">security.txt</a>.
+          </p>
         )}
         <p>Include:</p>
         <ul>
@@ -48,9 +46,9 @@ export default function SecurityPage() {
           <li>whether you have told anyone else.</li>
         </ul>
         <p>
-          Don&apos;t put customer data, keys or tokens in the report. If you came across any, say so and delete your copy. There is no
-          encryption key for reports yet; for a sensitive report, send a first message without the details and we will agree on a way to share
-          them.
+          Don&apos;t put customer data, keys or tokens in the report. If you came across any, say so and delete your copy. We don&apos;t
+          publish an encryption key for reports; for a sensitive report, send a first message without the details and we will agree on a way to
+          share them.
         </p>
       </DocSection>
 
@@ -120,7 +118,6 @@ export default function SecurityPage() {
       </DocSection>
 
       <DocSection id="safe-harbour" title="Safe harbour">
-        <Note title="Not reviewed by a lawyer yet">This section is a draft and may change after legal review.</Note>
         <p>
           If you act in good faith and follow this policy, we will not take legal action against you for your research, and we will not ask
           anyone else to. If someone else brings a claim over research that followed this policy, we will say that it was authorised. This

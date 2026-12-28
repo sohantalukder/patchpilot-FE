@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
+import { DeviceLifecycle } from "../../visuals/device-lifecycle";
+import { AtAGlance } from "../at-a-glance";
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
-import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "React Native SDK · PatchPilot docs",
-  description: "Install and wire the PatchPilot SDK into a bare React Native 0.89 app, and use its JavaScript API.",
-};
+export const metadata = docMetadata("/docs/react-native-sdk", "Install and wire the PatchPilot SDK into a bare React Native 0.89 app, and use its JavaScript API.");
 
 const statuses = [
   { s: "update_available", m: "An update was downloaded, verified and waits for the next cold start." },
@@ -47,6 +45,15 @@ if (update) {
 export default function ReactNativeSdkPage() {
   return (
     <DocPage href="/docs/react-native-sdk">
+      <AtAGlance
+        items={[
+          "React Native 0.89.x only, on the New Architecture.",
+          "A downloaded update starts on the next cold start. The running app never changes under the user.",
+          "After a new update starts, markHealthy() opens a 5-second health window.",
+          "An update that starts twice without being confirmed healthy is quarantined, and the app goes back to the last good bundle.",
+          "With no network, or any error, the app keeps running what it has.",
+        ]}
+      />
       <DocSection id="support" title="What it supports">
         <div className="table-wrap">
           <table>
@@ -69,7 +76,7 @@ export default function ReactNativeSdkPage() {
               </tr>
               <tr>
                 <th scope="row">iOS</th>
-                <td>15.1 and later; tested on the simulator, not yet on a physical iPhone</td>
+                <td>15.1 and later; tested on the simulator, not on a physical iPhone</td>
               </tr>
               <tr>
                 <th scope="row">Expo</th>
@@ -85,10 +92,10 @@ export default function ReactNativeSdkPage() {
       </DocSection>
 
       <DocSection id="install" title="Install">
-        <Note title="Not published yet">
-          The SDK (version 0.1.0) is not on npm yet. Its package name is <code>@sohantalukder/patchpilot-react-native</code>. During
-          development the sample app installs a packed copy of the package. Once it is published, installing it will look like this:
-        </Note>
+        <p>
+          The package is <code>@sohantalukder/patchpilot-react-native</code>, version 0.1.0. Ask{" "}
+          <Link href="/support">Support</Link> for access to the SDK packages and the CLI. Install the package, then the pods:
+        </p>
         <CodeBlock code={"npm install @sohantalukder/patchpilot-react-native\ncd ios && pod install"} />
       </DocSection>
 
@@ -241,6 +248,7 @@ const result = await checkForUpdate(); // { status, updateId, error }`}
       </DocSection>
 
       <DocSection id="health-window" title="The health window">
+        <DeviceLifecycle />
         <p>
           After a new update starts, <code>markHealthy()</code> opens a 5-second window. If the app is still running at the end of it, the
           update becomes the last known good one and older updates are deleted.

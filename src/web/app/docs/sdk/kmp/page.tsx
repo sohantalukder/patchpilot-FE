@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../../code-block";
 import { DocPage } from "../../doc-page";
 import { DocSection } from "../../doc-section";
 import { Note } from "../../note";
+import { docMetadata } from "../../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Kotlin Multiplatform SDK · PatchPilot docs",
-  description: "Read signed remote config, feature flags and resource files from Kotlin Multiplatform common code on Android and iOS.",
-};
+export const metadata = docMetadata("/docs/sdk/kmp", "Read signed remote config, feature flags and resource files from Kotlin Multiplatform common code on Android and iOS.");
 
 const install = `// build.gradle.kts of your shared module
 kotlin {
@@ -63,9 +60,8 @@ export default function KmpSdkPage() {
           (minSdk 24), JVM, <code>iosArm64</code> and <code>iosSimulatorArm64</code>. It is built with Kotlin 2.3.21 and kotlinx-coroutines
           1.11.0.
         </p>
-        <Note title="Not published yet">
-          The library isn&apos;t on a public Maven repository, and the data protocol hasn&apos;t had its independent security review.
-          Don&apos;t ship it to production users before that review.
+        <Note title="Getting the SDK">
+          Ask <Link href="/support">Support</Link> for access to the SDK packages and the CLI.
         </Note>
       </DocSection>
 

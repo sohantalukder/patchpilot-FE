@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "../../code-block";
@@ -6,11 +5,9 @@ import { DocPage } from "../../doc-page";
 import { DocSection } from "../../doc-section";
 import { Note } from "../../note";
 import { EmbeddedFile } from "../embedded-file";
+import { docMetadata } from "../../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Swift SDK · PatchPilot docs",
-  description: "Read signed remote config, feature flags and resource files in a native iOS app with the PatchPilotData Swift package.",
-};
+export const metadata = docMetadata("/docs/sdk/swift", "Read signed remote config, feature flags and resource files in a native iOS app with the PatchPilotData Swift package.");
 
 const pkg = `dependencies: [.package(path: "../patchpilot-BE/sdk/swift")],
 targets: [.target(name: "MyApp", dependencies: [.product(name: "PatchPilotData", package: "swift")])]`;
@@ -59,9 +56,8 @@ export default function SwiftSdkPage() {
           a native iOS app. It needs iOS 16 or later and Swift 5.9 tools or later, has no dependencies, and runs no downloaded code.
           Signatures and hashes use CryptoKit.
         </p>
-        <Note title="Not published yet">
-          The package is unreleased, and the data protocol hasn&apos;t had its independent security review. Don&apos;t ship it in a
-          production app before that review.
+        <Note title="Getting the SDK">
+          Ask <Link href="/support">Support</Link> for access to the SDK packages and the CLI.
         </Note>
       </DocSection>
 
@@ -140,7 +136,7 @@ export default function SwiftSdkPage() {
             If a revision on disk is damaged, the SDK goes back to the defaults and keeps its stored generation, so data returns with the
             next deployment step.
           </li>
-          <li>The network client hasn&apos;t yet been run against the real delivery endpoint; the tests use a fake network.</li>
+          <li>The SDK&apos;s tests run the network client against a fake network, not the real delivery endpoint.</li>
         </ul>
       </DocSection>
     </DocPage>

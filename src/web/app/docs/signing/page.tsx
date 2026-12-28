@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 
+import { TwoKeyDiagram } from "../../two-key-diagram";
+import { KeyChainDiagram } from "../../visuals/key-chain-diagram";
+import { AtAGlance } from "../at-a-glance";
 import { CodeBlock } from "../code-block";
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
 import { Note } from "../note";
+import { docMetadata } from "../doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Signing and keys · PatchPilot docs",
-  description: "PatchPilot's content and deployment keys, the trust root, key rotation, and what the server can and cannot do.",
-};
+export const metadata = docMetadata("/docs/signing", "PatchPilot's content and deployment keys, the trust root, key rotation, and what the server can and cannot do.");
 
 const keys = [
   { role: "root", signs: "New root versions: the list of keys and what each may sign.", keep: "Offline. In production, two root keys with a threshold of two, stored apart." },
@@ -39,10 +39,18 @@ const losses = [
 export default function SigningPage() {
   return (
     <DocPage href="/docs/signing">
-      <Note title="Not reviewed yet">
-        The protocol uses standard primitives (ECDSA P-256 with SHA-256, DSSE envelopes, roles in the style of TUF) and is waiting for an
-        independent security review. Details may change after it.
+      <Note title="Primitives">
+        The protocol uses standard primitives: ECDSA P-256 with SHA-256, DSSE envelopes and roles in the style of TUF.
       </Note>
+      <AtAGlance
+        items={[
+          "Two keys you hold: the content key signs updates, the deployment key signs rollout steps.",
+          "A trust root lists your public keys. Devices trust only the root in their store build and roots that chain to it.",
+          "Each new root is signed by a threshold of the previous root keys and of its own.",
+          "PatchPilot never holds a private key and refuses any request that contains one.",
+          "Lose a threshold of root keys and you need a store release with a new embedded root.",
+        ]}
+      />
 
       <DocSection id="two-keys" title="Two independent keys">
         <p>
@@ -50,6 +58,7 @@ export default function SigningPage() {
           update contains. The deployment key says where it goes and to how many installations. Access to PatchPilot alone cannot ship an
           update; it also takes your keys.
         </p>
+        <TwoKeyDiagram />
         <div className="table-wrap">
           <table>
             <thead>
@@ -89,6 +98,7 @@ export default function SigningPage() {
           of the previous version&apos;s root keys and of its own, so a rotation proves control of both sets. A root expires; the default is
           one year.
         </p>
+        <KeyChainDiagram />
         <p>
           Devices trust only the root embedded in their store build (written by <code>patchpilot embed</code>), and from there only roots
           that chain to it. The first upload is trusted on first use by the server, but if someone else uploaded a version 1 first, your
