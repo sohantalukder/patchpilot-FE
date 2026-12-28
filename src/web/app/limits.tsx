@@ -14,14 +14,14 @@ export function Limits() {
   return (
     <section id="limits" aria-labelledby="limits-heading" className="scroll-mt-20 border-t py-20 lg:py-28">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
-        <SectionHeading id="limits" eyebrow="Limits" title="What it will not do." lead="Over-the-air updates have hard edges. These are ours." />
+        <SectionHeading id="limits" title="What it will not do." lead="Over-the-air updates have hard edges. These are ours." />
         <dl className="divide-y rounded-xl border bg-card shadow-xs">
           {limits.map((l) => (
             <div key={l.q} className="flex gap-4 p-5 sm:p-6">
               <X aria-hidden className="mt-1 size-4 shrink-0 text-destructive" />
               <div>
                 <dt className="font-medium">{l.q}</dt>
-                <dd className="mt-1 leading-7 text-muted-foreground">{l.a}</dd>
+                <dd className="mt-1 leading-7 text-muted-foreground text-pretty">{l.a}</dd>
               </div>
             </div>
           ))}

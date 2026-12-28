@@ -1,11 +1,10 @@
-import { ArchitectureSection } from "./architecture-section";
 import { FeatureRows } from "./feature-rows";
-import { Features } from "./features";
 import { Hero } from "./hero";
 import { JsonLd } from "./json-ld";
 import { HowItWorks } from "./how-it-works";
 import { Limits } from "./limits";
 import { Platforms } from "./platforms";
+import { ProductPreview } from "./product-preview";
 import { RolloutSection } from "./rollout-section";
 import { SecurityModel } from "./security-model";
 import { SiteFooter } from "./site-footer";
@@ -37,10 +36,11 @@ export default function HomePage() {
       <main id="main">
         <Hero />
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="-mt-28 overflow-x-clip lg:-mt-36 xl:-mx-16">
+            <ProductPreview />
+          </div>
           <FeatureRows />
-          <Features />
           <HowItWorks />
-          <ArchitectureSection />
           <SecurityModel />
           <RolloutSection />
           <Platforms />

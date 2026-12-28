@@ -1,37 +1,35 @@
 import { buttonVariants } from "@patchpilot/ui/components/button";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { ArrowRight, KeyRound, Undo2 } from "lucide-react";
 
 import { signUpUrl } from "./console-url";
 import { delay } from "./motion";
-import { ProductPreview } from "./product-preview";
+import { UpdateScenario } from "./update-scenario";
 
-/** First viewport: a dark band with the pill, headline, CTAs and the console illustration. Dark in both themes. */
+const platforms = ["React Native", "Flutter", "Android · Kotlin", "iOS · Swift", "Kotlin Multiplatform"];
+
+/**
+ * First viewport, dark in both themes: the promise, the two ways in and the supported platforms on the left, an
+ * update reaching a phone on the right. The console illustration rises out of the band below it.
+ */
 export function Hero() {
   return (
     <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-zinc-950 text-zinc-50">
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_55%_at_50%_0%,#000_55%,transparent_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_80%_70%_at_70%_30%,#000_40%,transparent_100%)]"
       />
-      <div aria-hidden className="absolute top-[-18rem] left-1/2 -z-10 h-[36rem] w-[64rem] max-w-[200vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(242_84_27/0.26),rgb(242_84_27/0.07)_55%,transparent)]" />
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-24 sm:pb-24 lg:pt-28">
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="fade-up shimmer relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm text-zinc-300">
-            <span aria-hidden className="size-1.5 rounded-full bg-amber-400" />
-            Customer-held signing keys
-          </p>
-          <h1
-            id="hero-heading"
-            style={delay(80)}
-            className="fade-up mt-7 text-5xl font-semibold tracking-tight text-balance text-white sm:text-6xl lg:text-7xl"
-          >
-            Signed over&#8209;the&#8209;air updates for bare React Native apps.
+      <div aria-hidden className="absolute top-[-14rem] right-[-10rem] -z-10 h-[40rem] w-[52rem] max-w-[200vw] rounded-full bg-[radial-gradient(closest-side,rgb(242_84_27/0.22),rgb(242_84_27/0.06)_55%,transparent)]" />
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pt-14 pb-40 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10 lg:pt-24 lg:pb-52">
+        <div>
+          <h1 id="hero-heading" className="fade-up text-[2.6rem] leading-[1.08] font-semibold tracking-[-0.025em] text-balance text-white sm:text-6xl lg:text-[3.6rem]">
+            Signed updates for React Native, Flutter and native apps. Keep the keys.
           </h1>
-          <p style={delay(160)} className="fade-up mx-auto mt-7 max-w-2xl text-lg leading-8 text-pretty text-zinc-400 sm:text-xl">
-            Sign every update with a key that never leaves your machine, and every rollout step with a second one. Devices check both before
-            they switch, and go back to the store build when something fails.
+          <p style={delay(100)} className="fade-up mt-7 max-w-xl text-lg leading-8 text-pretty text-zinc-400">
+            Ship fixes between store releases. New JavaScript and assets for bare React Native; signed config, flags and
+            resources for Flutter, Kotlin, Swift and Kotlin Multiplatform. You sign every update and every rollout step on your machine,
+            and devices check the signatures before they use anything.
           </p>
-          <div style={delay(240)} className="fade-up mt-10 flex flex-wrap items-center justify-center gap-3">
+          <div style={delay(180)} className="fade-up mt-9 flex flex-wrap items-center gap-3">
             <a href={signUpUrl} className={buttonVariants({ size: "lg", className: "h-11 bg-white px-6 text-zinc-950 hover:bg-zinc-200" })}>
               Create an account
               <ArrowRight aria-hidden />
@@ -43,13 +41,31 @@ export function Hero() {
               Read the quickstart
             </a>
           </div>
-          <p style={delay(320)} className="fade-up mx-auto mt-7 flex max-w-md items-start justify-center gap-2 text-left text-sm text-zinc-400 sm:items-center">
-            <KeyRound aria-hidden className="mt-0.5 size-4 shrink-0 sm:mt-0" />
-            PatchPilot holds no signing key and cannot publish an update on its own.
-          </p>
+          <ul style={delay(260)} className="fade-up mt-10 grid max-w-xl gap-3 text-sm text-zinc-400 sm:grid-cols-2">
+            <li className="flex items-start gap-2">
+              <KeyRound aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
+              PatchPilot holds no signing key and can&apos;t publish on its own.
+            </li>
+            <li className="flex items-start gap-2">
+              <Undo2 aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
+              An update that fails to start goes back to the store build.
+            </li>
+          </ul>
+          <div style={delay(320)} className="fade-up mt-8 flex max-w-xl flex-wrap items-center gap-2 border-t border-white/10 pt-6 text-sm">
+            <ul className="contents">
+              {platforms.map((name) => (
+                <li key={name} className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-zinc-300">
+                  {name}
+                </li>
+              ))}
+            </ul>
+            <a href="#platforms" className="ml-1 text-brand-text underline decoration-brand-text/40 underline-offset-4 hover:decoration-brand-text">
+              What each platform gets
+            </a>
+          </div>
         </div>
-        <div style={delay(420)} className="fade-up mt-16 sm:mt-20">
-          <ProductPreview />
+        <div style={delay(200)} className="fade-up">
+          <UpdateScenario />
         </div>
       </div>
     </section>

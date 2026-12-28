@@ -23,9 +23,9 @@ describe("Compare page", () => {
     for (const id of ["table", "who", "differences", "rollouts", "others-stronger", "not-for-you", "next"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
   });
 
-  it("opens with the platform coverage figure and an at-a-glance summary", () => {
+  it("opens with the platform table and an at-a-glance summary", () => {
     render(<Page />);
-    expect(screen.getAllByRole("img", { name: "What PatchPilot covers on each platform" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("table", { name: "What PatchPilot sends to each platform" })).toBeTruthy();
     expect(screen.getByRole("complementary", { name: "At a glance" })).toBeTruthy();
   });
 

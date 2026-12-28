@@ -38,7 +38,7 @@ export function SiteHeader() {
           <LogoMark className="size-7" />
           <span className="text-[15px] font-semibold tracking-tight">PatchPilot</span>
         </Link>
-        <nav aria-label="Site" className="hidden md:block">
+        <nav aria-label="Site" className="hidden lg:block">
           <ul className="flex gap-1 text-sm">
             {links.map((l) => (
               <li key={l.href}>
@@ -49,7 +49,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto hidden items-center gap-2 md:flex">
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
           <Actions />
         </div>
         <MobileMenu links={links} />

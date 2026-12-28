@@ -42,7 +42,7 @@ function RolloutVisual() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground">production rollout</p>
-          <p className="mt-1 h-10 overflow-hidden text-4xl leading-10 font-semibold tracking-tight tabular-nums">
+          <p className="mt-1 h-10 overflow-hidden font-heading text-4xl leading-10 font-semibold tracking-tight tabular-nums">
             <span className="ticker block [--final:-5rem] [&>span]:block [&>span]:h-10">
               <span>5%</span>
               <span>25%</span>
@@ -131,7 +131,7 @@ export function FeatureRows() {
         {rows.map((r, i) => (
           <div key={r.title} className="reveal grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div className={i % 2 ? "lg:order-2" : ""}>
-              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{r.title}</h3>
+              <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{r.title}</h2>
               <p className="mt-4 text-lg leading-8 text-pretty text-muted-foreground">{r.body}</p>
               <ul className="mt-6 space-y-2.5">
                 {r.points.map((p) => (

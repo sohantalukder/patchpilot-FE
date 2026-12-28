@@ -18,7 +18,6 @@ export function HowItWorks() {
     <section id="how-it-works" aria-labelledby="how-it-works-heading" className="scroll-mt-20 border-t py-20 lg:py-28">
       <SectionHeading
         id="how-it-works"
-        eyebrow="How it works"
         title="A signed bundle plus a signed rollout."
         lead="You hold both keys; PatchPilot moves the bytes. Anything that touches a key happens in the CLI, never in the browser."
       />
@@ -31,7 +30,7 @@ export function HowItWorks() {
               </span>
               <div>
                 <h3 className="font-semibold">{s.title}</h3>
-                <p className="mt-1 leading-7 text-muted-foreground">{s.body}</p>
+                <p className="mt-1 leading-7 text-muted-foreground text-pretty">{s.body}</p>
               </div>
             </li>
           ))}

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { PlatformCoverage } from "./platform-coverage";
@@ -6,27 +6,29 @@ import { PlatformCoverage } from "./platform-coverage";
 describe("PlatformCoverage", () => {
   afterEach(cleanup);
 
-  it("is a figure with named wide and narrow drawings, a caption and a key in words", () => {
+  it("is a table with a row per platform and a column per capability", () => {
     render(<PlatformCoverage />);
-    expect(screen.getAllByRole("img", { name: "What PatchPilot covers on each platform" })).toHaveLength(2);
-    const caption = document.querySelector("figcaption")!;
-    expect(caption.textContent).toContain("Only React Native gets code updates");
-    for (const word of ["Code updates and data", "Data: config, flags, resources", "Store releases", "Read and draft, over MCP"]) {
-      expect(caption.textContent).toContain(word);
-    }
+    const table = screen.getByRole("table", { name: "What PatchPilot sends to each platform" });
+    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual([
+      "Platform",
+      "Code updates",
+      "Config",
+      "Flags",
+      "Resources",
+      "Store releases",
+    ]);
+    expect(within(table).getAllByRole("rowheader")).toHaveLength(6);
   });
 
-  it("names every spoke in the drawing and in the text version", () => {
+  it("gives code updates to React Native only, in words for screen readers", () => {
     render(<PlatformCoverage />);
-    const text = document.querySelector("details")!.textContent!;
-    for (const name of ["React Native", "Flutter", "Kotlin (Android, JVM)", "Swift (iOS)", "Kotlin Multiplatform", "Google Play", "App Store Connect", "AI agents (MCP)"]) {
-      expect(text).toContain(name);
-      expect(screen.getAllByText(name, { selector: "text" }).length).toBe(2);
-    }
+    const codeCell = (name: string) => within(screen.getByRole("rowheader", { name: new RegExp(name) }).closest("tr")!).getAllByRole("cell")[0]!.textContent;
+    expect(codeCell("Bare React Native")).toBe("Included");
+    for (const name of ["Flutter", "Swift", "Kotlin Multiplatform", "Expo"]) expect(codeCell(name)).toBe("Not included");
   });
 
-  it("says only React Native gets code in the drawing's description", () => {
+  it("names the store and agent connections", () => {
     render(<PlatformCoverage />);
-    expect(document.getElementById("platform-coverage-wide-desc")!.textContent).toMatch(/React Native gets signed code updates and data\..*no code/);
+    for (const name of ["Google Play", "App Store Connect", "AI agents over MCP"]) expect(screen.getByText(name)).toBeTruthy();
   });
 });

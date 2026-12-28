@@ -17,7 +17,7 @@ type Link = { href: string; label: string };
 export function MobileMenu({ links }: { links: Link[] }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="ml-auto grid size-10 cursor-pointer place-items-center rounded-md border border-white/15 text-zinc-50 hover:bg-white/10 md:hidden">
+      <DropdownMenuTrigger className="ml-auto grid size-10 cursor-pointer place-items-center rounded-md border border-white/15 text-zinc-50 hover:bg-white/10 lg:hidden">
         <Menu aria-hidden className="size-4" />
         <span className="sr-only">Menu</span>
       </DropdownMenuTrigger>
