@@ -32,8 +32,9 @@ describe("app rules", () => {
 });
 
 describe("updateCreateCommand", () => {
-  it("uses each platform's flag and React Native's default bundle name", () => {
-    expect(updateCreateCommand(Platform.IOS)).toContain("--platform ios --bundle main.jsbundle");
-    expect(updateCreateCommand(Platform.ANDROID)).toContain("--platform android --bundle index.android.bundle");
+  it("builds the bundle first, then creates the update from patchpilot bundle's output", () => {
+    expect(updateCreateCommand(Platform.IOS)).toMatch(/^patchpilot bundle --platform ios\n/);
+    expect(updateCreateCommand(Platform.IOS)).toContain("--platform ios --bundle build/patchpilot/ios/bundle/main.jsbundle --assets build/patchpilot/ios/assets");
+    expect(updateCreateCommand(Platform.ANDROID)).toContain("--bundle build/patchpilot/android/bundle/index.android.bundle");
   });
 });

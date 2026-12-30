@@ -16,7 +16,7 @@ import { nameError } from "../../name-rule";
 import { useEndSessionOnUnauthenticated } from "../../session";
 import { orgKeys } from "./queries";
 
-/** Scopes the API knows (ADR-0012, ADR-0013), with what each lets a token do. */
+/** Scopes the API knows (ADR-0012, ADR-0013, ADR-0027, ADR-0031), with what each lets a token do. */
 const scopeChoices = [
   { scope: "apps:read", label: "Read apps, runtimes and releases", hint: "apps:read" },
   { scope: "releases:write", label: "Register store builds (the CLI's release register)", hint: "releases:write" },
@@ -24,6 +24,10 @@ const scopeChoices = [
   { scope: "updates:write", label: "Draft updates and submit their signatures", hint: "updates:write" },
   { scope: "roots:write", label: "Upload signed trust roots (key rotation)", hint: "roots:write" },
   { scope: "deployments:write", label: "Request deployments and publish signed steps", hint: "deployments:write" },
+  { scope: "data:read", label: "Read data schemas, revisions and resources", hint: "data:read" },
+  { scope: "data:write", label: "Create schemas, draft revisions and upload resources", hint: "data:write" },
+  { scope: "store:read", label: "Read store releases and approval requests", hint: "store:read" },
+  { scope: "store:write", label: "Report store results and use production approvals", hint: "store:write" },
   { scope: "org:read", label: "Read this organization's name", hint: "org:read" },
 ];
 /** What the CLI needs, so the common case is one click. */

@@ -31,6 +31,7 @@ import { listOrganizations, organizationsKey } from "./organization-list-query";
 import { liveChannels } from "./orgs/[orgId]/overview-rules";
 import { listApps, listDeployments, orgKeys } from "./orgs/[orgId]/queries";
 import { useUnreadReplies } from "./orgs/[orgId]/support/unread";
+import { canManage } from "./permissions";
 import { routes } from "./routes";
 
 const icons: Record<string, ComponentType<{ className?: string }>> = { "API tokens": KeyRound, Activity: History, Settings, Support: LifeBuoy };
@@ -102,11 +103,13 @@ export function SidebarNav() {
       </SidebarGroup>
       <SidebarGroup>
         <SidebarGroupLabel className="text-[11px] font-medium tracking-wide text-sidebar-muted uppercase">Apps</SidebarGroupLabel>
-        <SidebarGroupAction asChild title="Register an app">
-          <Link href={`${routes.org(orgId)}?register=1`} aria-label="Register an app">
-            <Plus />
-          </Link>
-        </SidebarGroupAction>
+        {current && canManage(current.myRole) ? (
+          <SidebarGroupAction asChild title="Register an app">
+            <Link href={`${routes.org(orgId)}?register=1`} aria-label="Register an app">
+              <Plus />
+            </Link>
+          </SidebarGroupAction>
+        ) : null}
         <SidebarMenu>
           {apps.isPending ? (
             <SidebarMenuItem>

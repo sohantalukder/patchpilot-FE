@@ -1,6 +1,6 @@
 "use client";
 
-import { Platform } from "@patchpilot/api/customer";
+import { Framework, Platform } from "@patchpilot/api/customer";
 import { dayLabel, LineChart, WeekHourHeatmap, type LineSeries } from "@patchpilot/ui/charts";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { Loading, panelClass, Section } from "@patchpilot/ui/page";
@@ -8,8 +8,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
 import { formatDateTime } from "../../../../../dates";
-import { getAppInsights, getAppUsage, listPlans, listUpdates, orgKeys } from "../../../queries";
-import { CliCommand } from "../cli-command";
+import { hasCodeUpdates } from "../../../../../framework";
+import { getApp, getAppInsights, getAppUsage, listPlans, listUpdates, orgKeys } from "../../../queries";
+import { NoReports } from "../no-reports";
 import {
   activeOn,
   activePerDay,
@@ -58,6 +59,9 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
   const days = requestDays(asked, compare, today);
   const usage = useQuery({ queryKey: orgKeys.usage(orgId, appId, days), queryFn: () => getAppUsage(orgId, appId, days) });
   const insights = useQuery({ queryKey: orgKeys.insights(orgId, appId, days), queryFn: () => getAppInsights(orgId, appId, days) });
+  const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
+  /** Adoption and delivery describe code updates, which only React Native apps get (ADR-0030). */
+  const code = !app.data || hasCodeUpdates(app.data);
 
   if (usage.isError || insights.isError) {
     return <LoadError what="insights" onRetry={() => void (usage.refetch(), insights.refetch())} retrying={usage.isFetching || insights.isFetching} />;
@@ -76,17 +80,7 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
   const unlock = (n: number) => (n <= retained ? undefined : (unlockingPlan(n, plans.data ?? []) ?? "a larger plan"));
 
   if (usage.data.points.length === 0 && insights.data.delivery.length === 0) {
-    return (
-      <div className={`${panelClass} grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]`}>
-        <div>
-          <p className="font-medium">No device reports yet.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Insights appear after the app&apos;s next update check, from builds embedded with telemetry on. Your plan keeps {retained} days.
-          </p>
-        </div>
-        <CliCommand command="patchpilot embed --telemetry --platform android --delivery-url <url>" />
-      </div>
-    );
+    return <NoReports app={app.data ?? { framework: Framework.REACT_NATIVE, platforms: [] }} />;
   }
 
   const shown = daysOf(period);
@@ -167,32 +161,34 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
         </div>
       </Section>
 
-      <AdoptionSection usage={points} days={shown} fullDays={fullDays} partial={partial} numberOf={numberOf} />
+      {code ? <AdoptionSection usage={points} days={shown} fullDays={fullDays} partial={partial} numberOf={numberOf} /> : null}
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Section id="delivery" title="Delivery" description="Installations at each stage per day: downloaded and verified, failed to download, started the update, confirmed it healthy, rolled back.">
-          <div className={`${panelClass} space-y-4 p-5`}>
-            <dl className="grid grid-cols-3 gap-3 text-sm">
-              <Stat label="Downloaded" value={now.downloaded.toLocaleString("en-US")} trend={vs ? changeOf(now.downloaded, then.downloaded) : undefined} />
-              <Stat label="Failed" value={percent(now.failed, now.downloaded + now.failed) ?? "—"} note={`${now.failed.toLocaleString("en-US")} of ${(now.downloaded + now.failed).toLocaleString("en-US")}`} />
-              <Stat label="Rolled back" value={percent(now.rolledBack, now.started) ?? "—"} note={`${now.rolledBack.toLocaleString("en-US")} of ${now.started.toLocaleString("en-US")} starts`} />
-            </dl>
-            <LineChart
-              days={shown}
-              partial={partial}
-              label="Installations per delivery stage per day"
-              series={[
-                { key: "downloaded", label: "Downloaded", values: perDay.downloaded, color: colors[0]! },
-                { key: "failed", label: "Failed", values: perDay.failed, color: colors[1]! },
-                { key: "started", label: "Started", values: perDay.started, color: colors[2]! },
-                { key: "healthy", label: "Healthy", values: perDay.healthy, color: colors[3]! },
-                { key: "rolled-back", label: "Rolled back", values: perDay.rolledBack, color: colors[4]! },
-              ]}
-            />
-          </div>
-        </Section>
-        <ReasonsSection errors={insights.data.errors} days={shown} partial={partial} />
-      </div>
+      {code ? (
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Section id="delivery" title="Delivery" description="Installations at each stage per day: downloaded and verified, failed to download, started the update, confirmed it healthy, rolled back.">
+            <div className={`${panelClass} space-y-4 p-5`}>
+              <dl className="grid grid-cols-3 gap-3 text-sm">
+                <Stat label="Downloaded" value={now.downloaded.toLocaleString("en-US")} trend={vs ? changeOf(now.downloaded, then.downloaded) : undefined} />
+                <Stat label="Failed" value={percent(now.failed, now.downloaded + now.failed) ?? "—"} note={`${now.failed.toLocaleString("en-US")} of ${(now.downloaded + now.failed).toLocaleString("en-US")}`} />
+                <Stat label="Rolled back" value={percent(now.rolledBack, now.started) ?? "—"} note={`${now.rolledBack.toLocaleString("en-US")} of ${now.started.toLocaleString("en-US")} starts`} />
+              </dl>
+              <LineChart
+                days={shown}
+                partial={partial}
+                label="Installations per delivery stage per day"
+                series={[
+                  { key: "downloaded", label: "Downloaded", values: perDay.downloaded, color: colors[0]! },
+                  { key: "failed", label: "Failed", values: perDay.failed, color: colors[1]! },
+                  { key: "started", label: "Started", values: perDay.started, color: colors[2]! },
+                  { key: "healthy", label: "Healthy", values: perDay.healthy, color: colors[3]! },
+                  { key: "rolled-back", label: "Rolled back", values: perDay.rolledBack, color: colors[4]! },
+                ]}
+              />
+            </div>
+          </Section>
+          <ReasonsSection errors={insights.data.errors} days={shown} partial={partial} />
+        </div>
+      ) : null}
 
       <DevicesSection
         src={{ usage: points, dims: insights.data.dimensions, runtimes: insights.data.runtimes, runtimePoints: insights.data.runtimePoints }}
@@ -204,7 +200,7 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
       <Section
         id="best-time"
         title="Best time to release"
-        description={`App starts by weekday and hour over the last ${Math.min(28, retained)} days. Roll out when few people use the app, so a bad update reaches fewer of them before a guardrail or you can pause it.`}
+        description={`App starts by weekday and hour over the last ${Math.min(28, retained)} days. Roll out when few people use the app, so a bad ${code ? "update" : "revision"} reaches fewer of them before ${code ? "a guardrail or " : ""}you can pause it.`}
       >
         <div className={`${panelClass} p-5`}>
           {insights.data.hours.length ? (
@@ -220,7 +216,7 @@ export function AppInsights({ orgId, appId }: { orgId: string; appId: string }) 
       </Section>
 
       <p className="text-xs text-muted-foreground">
-        Counts are installations, not people: a reinstall is a new installation. Only builds with telemetry on report. Your plan keeps {retained} days.
+        Counts are installations, not people: a reinstall is a new installation. {code ? "Only builds embedded with telemetry report." : "Only builds that call reportSession() report."} Your plan keeps {retained} days.
         {updated ? (
           <>
             {" "}

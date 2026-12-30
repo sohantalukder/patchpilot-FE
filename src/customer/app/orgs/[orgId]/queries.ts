@@ -50,9 +50,10 @@ export async function listMembers(orgId: string) {
   return (await api.organizations.listMembers({ organizationId: orgId, pageSize: 200 })).members;
 }
 
+/** The organization's live apps; apps waiting to be deleted (owners' lists include them) are left out. */
 export async function listApps(orgId: string) {
   // shortcut: first 200 only (the API max); page through if an org outgrows it.
-  return (await api.apps.listApps({ organizationId: orgId, pageSize: 200 })).apps;
+  return (await api.apps.listApps({ organizationId: orgId, pageSize: 200 })).apps.filter((a) => a.deleteTime === undefined);
 }
 
 export async function getApp(orgId: string, appId: string) {

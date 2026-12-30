@@ -63,7 +63,7 @@ export function SignInAside() {
         <p className="font-heading text-[clamp(1.625rem,2.4vw,2rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-balance">
           Ship the fix today. Keep the keys on your machine.
         </p>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Signed over-the-air updates for React Native, Flutter and native apps.</p>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Signed code updates for React Native apps. Signed config, flags and resources, and store releases, for every app.</p>
         <ul className="mt-5 grid gap-2.5 text-sm">
           {facts.map((f) => (
             <li key={f} className="flex items-start gap-2.5">

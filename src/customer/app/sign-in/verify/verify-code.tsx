@@ -88,7 +88,7 @@ export function VerifyCode({ returnTo: rawReturnTo }: { returnTo: string | null 
       <AuthScreen>
         <section aria-labelledby="verify-heading" className="rounded-xl border bg-card p-6 shadow-sm sm:p-8">
           <LogoMark className="size-10" />
-          <h1 id="verify-heading" className="mt-5 text-xl font-semibold tracking-tight">This sign-in has ended</h1>
+          <h1 id="verify-heading" className="mt-5 text-xl font-semibold tracking-tight">This sign-in has ended.</h1>
           <p className="mt-1.5 text-sm leading-6 text-muted-foreground">The code expired or there were too many tries. Sign in again to get a new one.</p>
           <a href={signInHref(returnTo)} className={`mt-6 w-full ${buttonClass.primary}`}>
             Sign in again
@@ -105,7 +105,7 @@ export function VerifyCode({ returnTo: rawReturnTo }: { returnTo: string | null 
         <div className="flex size-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
           <MailCheck aria-hidden className="size-5" />
         </div>
-        <h1 id="verify-heading" className="mt-5 text-xl font-semibold tracking-tight">Check your email</h1>
+        <h1 id="verify-heading" className="mt-5 text-xl font-semibold tracking-tight">Check your email.</h1>
         <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
           We sent a 6-digit code to <span className="font-medium text-foreground">{status?.email ?? "your email"}</span>. Enter it to finish signing in.
         </p>

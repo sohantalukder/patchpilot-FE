@@ -29,8 +29,8 @@ export function ReactNativeOnly({ orgId, appId, title, children }: { orgId: stri
           </Link>
         }
       >
-        {app.data.name} is a {frameworkLabel(app.data.framework)} app, so it has no updates, releases or runtimes. Ship its config, flags and
-        resources with Data.
+        {app.data.name} is a {frameworkLabel(app.data.framework)} app, so it has no code updates, registered builds or runtimes. Ship its
+        config, flags and resources with Data, and manage its store releases under Store.
       </EmptyState>
     </div>
   );

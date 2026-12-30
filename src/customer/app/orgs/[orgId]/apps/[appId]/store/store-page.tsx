@@ -65,7 +65,7 @@ export function StorePage({ orgId, appId }: { orgId: string; appId: string }) {
       <div className="space-y-6">
         {header}
         {code === "not_found" || code === "permission_denied" ? (
-          <EmptyState title="This app's store releases aren't available to you.">It may not exist, or it belongs to an organization you&apos;re not in.</EmptyState>
+          <EmptyState title="App not found.">It may not exist, or it belongs to an organization you&apos;re not in.</EmptyState>
         ) : (
           <LoadError what="the store settings" onRetry={() => void connections.refetch()} retrying={connections.isFetching} />
         )}

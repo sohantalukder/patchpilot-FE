@@ -3,10 +3,10 @@ import { useId } from "react";
 import type { ApiStatusState } from "./state";
 
 export const statusCopy: Record<ApiStatusState, { label: string; detail: string; dot: string }> = {
-  checking: { label: "Checking", detail: "Contacting the API.", dot: "bg-zinc-400" },
-  ready: { label: "Operational", detail: "The API and its database are reachable.", dot: "bg-emerald-500" },
-  not_ready: { label: "Degraded", detail: "The API responded, but one of its dependencies is unreachable.", dot: "bg-amber-500" },
-  unreachable: { label: "Unreachable", detail: "The API did not respond. Check that it is running and that this app's API origin setting points to it.", dot: "bg-red-500" },
+  checking: { label: "Checking", detail: "Contacting the API.", dot: "bg-muted-foreground" },
+  ready: { label: "Operational", detail: "The API and its database are reachable.", dot: "bg-success" },
+  not_ready: { label: "Degraded", detail: "The API responded, but one of its dependencies is unreachable.", dot: "bg-warning" },
+  unreachable: { label: "Unreachable", detail: "PatchPilot didn't respond. Try again in a minute.", dot: "bg-destructive" },
 };
 
 type Props = {

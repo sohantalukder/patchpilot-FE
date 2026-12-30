@@ -42,8 +42,9 @@ export function shortFingerprint(fp: string): string {
   return fp.length > 16 ? `${fp.slice(0, 16)}…` : fp;
 }
 
-/** The CLI command that creates an update for one platform, with React Native's default bundle file name. */
+/** The CLI commands that build one platform's Hermes bundle and create an update from it, at `patchpilot bundle`'s default paths. */
 export function updateCreateCommand(platform: Platform): string {
-  const ios = platform === Platform.IOS;
-  return `patchpilot update create --platform ${ios ? "ios" : "android"} --bundle ${ios ? "main.jsbundle" : "index.android.bundle"} --assets assets --key content.pem`;
+  const p = platform === Platform.IOS ? "ios" : "android";
+  const out = `build/patchpilot/${p}`;
+  return `patchpilot bundle --platform ${p}\npatchpilot update create --platform ${p} --bundle ${out}/bundle/${p === "ios" ? "main.jsbundle" : "index.android.bundle"} --assets ${out}/assets --key content.pem`;
 }

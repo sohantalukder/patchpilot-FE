@@ -28,12 +28,14 @@ const pageSize = 50;
 export function AppsSection(props: {
   orgId: string;
   canRegister: boolean;
+  /** Owners delete and restore apps. */
+  isOwner?: boolean;
   activations: Map<string, bigint>;
   /** Whether the registration form is open; the page header's button opens it. */
   registering: boolean;
   onRegistering: (open: boolean) => void;
 }) {
-  const { orgId, canRegister, activations, registering, onRegistering: setRegistering } = props;
+  const { orgId, canRegister, isOwner = false, activations, registering, onRegistering: setRegistering } = props;
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState<PlatformFilter>("all");
   const query = useDebouncedValue(search.trim());
@@ -55,7 +57,7 @@ export function AppsSection(props: {
     body = (
       <EmptyState title="No apps yet.">
         {canRegister
-          ? "Register your app to ship signed code updates (React Native) or config, flags and files (any framework)."
+          ? "Register your app to ship signed code updates (React Native), or config, flags, files and store releases (any framework)."
           : "An owner or admin registers apps. Once they do, they appear here."}
       </EmptyState>
     );
@@ -76,13 +78,13 @@ export function AppsSection(props: {
                   <Th>Staging</Th>
                   <Th className="text-right">Activations this month</Th>
                   <Th>
-                    <span className="sr-only">Open</span>
+                    <span className="sr-only">Actions</span>
                   </Th>
                 </>
               }
             >
               {apps.data.apps.map((app) => (
-                <AppTableRow key={app.id} orgId={orgId} app={app} activations={activations.get(app.id) ?? 0n} />
+                <AppTableRow key={app.id} orgId={orgId} app={app} activations={activations.get(app.id) ?? 0n} canEdit={canRegister} canDelete={isOwner} />
               ))}
             </DataTable>
             <Pager page={pages.page} nextToken={apps.data.nextPageToken} onPrevious={pages.previous} onNext={pages.next} busy={apps.isFetching} />

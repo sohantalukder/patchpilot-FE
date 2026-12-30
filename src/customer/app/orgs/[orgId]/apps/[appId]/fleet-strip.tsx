@@ -1,6 +1,6 @@
 "use client";
 
-import type { Deployment } from "@patchpilot/api/customer";
+import type { App, Deployment } from "@patchpilot/api/customer";
 import { DailyColumns, dayLabel } from "@patchpilot/ui/charts";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { Loading, panelClass } from "@patchpilot/ui/page";
@@ -9,10 +9,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { formatDateTime } from "../../../../dates";
+import { hasCodeUpdates } from "../../../../framework";
 import { routes } from "../../../../routes";
 import { compact } from "../../overview-rules";
 import { getAppUsage, getUsage, orgKeys } from "../../queries";
-import { CliCommand } from "./cli-command";
+import { NoReports } from "./no-reports";
 import { coverage, weekChange } from "./overview-metrics";
 import { dailyTotals, latestDay } from "./usage-rules";
 
@@ -22,7 +23,8 @@ const DAYS = 30;
  * The fleet in one row (ADR-0017): active installations with their change and platform split, how much of the fleet
  * the live rollouts reach, and this month's billed activations; the daily chart sits under it.
  */
-export function FleetStrip({ orgId, appId, deployments }: { orgId: string; appId: string; deployments: Deployment[] }) {
+export function FleetStrip({ orgId, app, deployments }: { orgId: string; app: App; deployments: Deployment[] }) {
+  const appId = app.id;
   const usage = useQuery({ queryKey: orgKeys.usage(orgId, appId, DAYS), queryFn: () => getAppUsage(orgId, appId, DAYS) });
   const month = useQuery({ queryKey: orgKeys.usageSummary(orgId), queryFn: () => getUsage(orgId) });
   if (usage.isError) return <LoadError what="usage" onRetry={() => void usage.refetch()} retrying={usage.isFetching} />;
@@ -34,25 +36,23 @@ export function FleetStrip({ orgId, appId, deployments }: { orgId: string; appId
   const updated = formatDateTime(usage.data.computeTime);
   const kept = usage.data.retainedDays > 0 && usage.data.retainedDays < DAYS ? usage.data.retainedDays : undefined;
   if (!latest) {
-    return (
-      <div className={`${panelClass} grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]`}>
-        <div>
-          <p className="font-medium">No device reports yet.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Installations and coverage appear after the app&apos;s next update check, from builds embedded with telemetry on.</p>
-        </div>
-        <CliCommand command="patchpilot embed --telemetry --platform android --delivery-url <url>" />
-      </div>
-    );
+    return <NoReports app={app} />;
   }
   const change = weekChange(points, latest);
   const reach = coverage(latest, deployments);
   const share = (n: number) => (latest.total ? Math.round((n / latest.total) * 100) : 0);
+  /** Coverage and billed activations describe code updates; data deployments are neither live updates nor metered (ADR-0028). */
+  const code = hasCodeUpdates(app);
   return (
     <div className={panelClass}>
-      <dl className="grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <dl className={`grid divide-y sm:divide-y-0 ${code ? "sm:grid-cols-3 sm:divide-x" : ""}`}>
         <Figure label="Active installations" value={latest.total.toLocaleString("en-US")} trend={change} note={`${dayLabel(latest.day)} (UTC) · Android ${share(latest.android)}% · iOS ${share(latest.ios)}%`} />
-        <Figure label="Update coverage" value={reach === undefined ? "—" : `${reach}%`} note={reach === undefined ? "Nothing live; devices run the store build" : "of installations run a live update"} />
-        <Figure label="Activations this month" value={compact(activations)} note="Billed once per installation and update" />
+        {code ? (
+          <>
+            <Figure label="Update coverage" value={reach === undefined ? "—" : `${reach}%`} note={reach === undefined ? "Nothing live; devices run the store build" : "of installations run a live update"} />
+            <Figure label="Activations this month" value={compact(activations)} note="Billed once per installation and update" />
+          </>
+        ) : null}
       </dl>
       <div className="border-t px-5 py-4">
         <DailyColumns partial points={dailyTotals(points, DAYS)} unit={["installation", "installations"]} label={`Active installations per day, last ${DAYS} days`} />

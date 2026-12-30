@@ -31,7 +31,7 @@ export function UsagePanel({ orgId, usage: u, apps, canReadBilling }: { orgId: s
     <Section
       id="usage"
       title="This month"
-      description="Activations count each installation once per update it confirms. Updates keep reaching devices when the limit is passed; new deployments stop a week later."
+      description="Activations count each installation once per update it confirms. Updates keep reaching devices when the limit is passed. A week later new code-update deployments stop; data rollouts and rollbacks keep working."
       action={
         canReadBilling ? (
           <Link href={routes.billing(orgId)} className="text-sm font-medium underline-offset-4 hover:underline">

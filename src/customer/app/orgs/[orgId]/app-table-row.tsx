@@ -3,19 +3,40 @@
 import type { App } from "@patchpilot/api/customer";
 import { Initial } from "@patchpilot/ui/initial";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { routes } from "../../routes";
+import { AppActionsMenu } from "./app-actions-menu";
 import { platformLabel } from "./app-rules";
 import { percentLabel } from "./apps/[appId]/deployment-rules";
 import { Td, Tr } from "./apps/[appId]/data-table";
 import { channelChips, compact, type ChannelChip } from "./overview-rules";
 import { listDeployments, orgKeys } from "./queries";
+import { RestoreApp } from "./restore-app";
 
-/** One app in the organization's table: production and staging at a glance, and this month's activations. */
-export function AppTableRow({ orgId, app, activations }: { orgId: string; app: App; activations: bigint }) {
-  const deployments = useQuery({ queryKey: orgKeys.deployments(orgId, app.id), queryFn: () => listDeployments(orgId, app.id) });
+/**
+ * One app in the organization's table: production and staging at a glance, this month's activations and its actions
+ * menu. An app waiting to be deleted (only owners list it) shows its purge date and Restore instead.
+ */
+export function AppTableRow({ orgId, app, activations, canEdit, canDelete }: { orgId: string; app: App; activations: bigint; canEdit: boolean; canDelete: boolean }) {
+  const deleting = app.deleteTime !== undefined;
+  const deployments = useQuery({ queryKey: orgKeys.deployments(orgId, app.id), queryFn: () => listDeployments(orgId, app.id), enabled: !deleting });
+  if (deleting) {
+    return (
+      <Tr>
+        <Td>
+          <div className="flex items-center gap-3 text-muted-foreground">
+            <Initial name={app.name} shape="square" className="size-7 rounded-md text-xs opacity-60" />
+            <span className="truncate font-medium">{app.name}</span>
+          </div>
+        </Td>
+        <Td className="text-muted-foreground">{app.platforms.map((p) => platformLabel(p.platform)).join(", ")}</Td>
+        <Td colSpan={4}>
+          <RestoreApp orgId={orgId} app={app} />
+        </Td>
+      </Tr>
+    );
+  }
   const chips = channelChips(deployments.data ?? []);
   const cell = (channel: string) =>
     deployments.isPending ? <span className="inline-block h-4 w-16 animate-pulse rounded bg-muted" /> : <Channel chip={chips.find((c) => c.channel === channel)} />;
@@ -33,8 +54,8 @@ export function AppTableRow({ orgId, app, activations }: { orgId: string; app: A
       <Td>{cell("production")}</Td>
       <Td>{cell("staging")}</Td>
       <Td className="text-right font-medium">{compact(activations)}</Td>
-      <Td className="w-8 text-right">
-        <ChevronRight aria-hidden className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      <Td className="w-10 text-right">
+        <AppActionsMenu orgId={orgId} app={app} canEdit={canEdit} canDelete={canDelete} />
       </Td>
     </Tr>
   );

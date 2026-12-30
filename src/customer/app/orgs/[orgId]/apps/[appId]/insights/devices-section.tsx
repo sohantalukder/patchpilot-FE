@@ -15,22 +15,24 @@ const options: [Dimension, string][] = [
   ["sdk", "SDK version"],
   ["channel", "Channel"],
   ["country", "Country"],
+  ["app_version", "App version"],
   ["build", "Native build"],
 ];
 
-const names: Record<Dimension, string> = { platform: "platform", os: "OS version", sdk: "SDK version", channel: "channel", country: "country", build: "native build" };
+const names: Record<Dimension, string> = { platform: "platform", os: "OS version", sdk: "SDK version", channel: "channel", country: "country", app_version: "app version", build: "native build" };
 
 const empty: Record<Dimension, string> = {
   platform: "No installations reported in this range.",
-  os: "No OS versions in this range. Devices send them from React Native SDK 0.2.0, and they are counted from the last 90 days of reports onward.",
-  sdk: "No SDK versions in this range. Devices send them from React Native SDK 0.2.0, and they are counted from the last 90 days of reports onward.",
-  channel: "No channels in this range. Channels are counted from the last 90 days of reports onward.",
+  os: "No OS versions in this range. React Native SDK 0.2.0 and later and the data SDKs' session reports send them. History starts Oct 1, 2026.",
+  sdk: "No SDK versions in this range. React Native SDK 0.2.0 and later and the data SDKs' session reports send them. History starts Oct 1, 2026.",
+  channel: "No channels in this range. History starts Oct 1, 2026.",
   country: "No countries in this range. Countries are recorded from Dec 30, 2026, unless the app's Country setting is off.",
-  build: "No native builds in this range. Builds are counted from the last 90 days of reports onward.",
+  app_version: "No app versions in this range. The Kotlin, Swift and Flutter data SDKs send them with each session report. React Native apps show theirs under Native build.",
+  build: "No native builds in this range. Builds are React Native code-update runtimes. Apps that only use the data SDKs show their store version under App version.",
 };
 
 /**
- * Installations split by platform, OS version, SDK version, channel or native build: every value on the last day
+ * Installations split by platform, OS version, SDK version, channel, country, app version or native build: every value on the last day
  * with reports, and the largest values over the range. Each installation counts once a day, under its last session.
  */
 export function DevicesSection({ src, days, fullDays, partial }: { src: Sources; days: Day[]; fullDays: Day[]; partial: boolean }) {

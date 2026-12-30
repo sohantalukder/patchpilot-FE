@@ -39,7 +39,7 @@ export function SilentAppsBanner({ orgId }: { orgId: string }) {
             );
           })}
         </ul>
-        <p className="text-muted-foreground">Telemetry may be off in a new build, or devices can&apos;t reach PatchPilot. Updates still roll out either way.</p>
+        <p className="text-muted-foreground">A new build may not report: React Native builds need telemetry embedded, and other apps need reportSession() at launch. Or devices can&apos;t reach PatchPilot. Rollouts continue either way.</p>
       </div>
     </div>
   );

@@ -1,10 +1,12 @@
 "use client";
 
 import { Role, type Organization } from "@patchpilot/api/customer";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@patchpilot/ui/components/dropdown-menu";
-import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@patchpilot/ui/components/dropdown-menu";
+import { ArrowUpRight, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+
+import { actionsMenu } from "./actions-menu-styles";
 
 import { DeleteOrganizationDialog } from "./delete-organization-dialog";
 import { canManage } from "./permissions";
@@ -20,28 +22,31 @@ export function OrganizationActionsMenu({ org }: { org: Organization }) {
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger
           aria-label={`Actions for ${org.name}`}
-          className="relative z-10 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring data-[state=open]:bg-accent"
+          className={`relative z-10 ${actionsMenu.trigger}`}
         >
-          <MoreHorizontal aria-hidden className="size-4" />
+          <MoreVertical aria-hidden className="size-4" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-40">
-          <DropdownMenuItem asChild>
+        <DropdownMenuContent align="end" className={actionsMenu.content}>
+          <DropdownMenuItem asChild className={actionsMenu.item}>
             <Link href={routes.org(org.id)}>
-              <Eye aria-hidden />
+              <ArrowUpRight aria-hidden />
               View
             </Link>
           </DropdownMenuItem>
           {canManage(org.myRole) ? (
-            <DropdownMenuItem onSelect={() => setDialog("edit")}>
+            <DropdownMenuItem className={actionsMenu.item} onSelect={() => setDialog("edit")}>
               <Pencil aria-hidden />
               Edit
             </DropdownMenuItem>
           ) : null}
           {org.myRole === Role.OWNER ? (
-            <DropdownMenuItem variant="destructive" onSelect={() => setDialog("delete")}>
-              <Trash2 aria-hidden />
-              Delete
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuSeparator className={actionsMenu.separator} />
+              <DropdownMenuItem variant="destructive" className={actionsMenu.item} onSelect={() => setDialog("delete")}>
+                <Trash2 aria-hidden />
+                Delete
+              </DropdownMenuItem>
+            </>
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>

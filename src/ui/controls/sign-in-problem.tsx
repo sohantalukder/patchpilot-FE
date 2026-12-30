@@ -6,20 +6,20 @@ import { AuthScreen } from "./sign-in-card";
 /** What each reason the API sends means, in words, and what to do. Unknown reasons read as "expired". */
 const reasons: Record<string, { title: string; body: string }> = {
   expired: {
-    title: "That sign-in didn't finish",
+    title: "That sign-in didn't finish.",
     body: "It was started in another tab or window, used already, or took too long. Start again from here.",
   },
-  cancelled: { title: "Sign-in was cancelled", body: "Nothing changed. Sign in again whenever you're ready." },
-  unavailable: { title: "Sign-in is down for a moment", body: "We couldn't reach the sign-in service. Wait a minute, then try again." },
+  cancelled: { title: "Sign-in was cancelled.", body: "Nothing changed. Sign in again whenever you're ready." },
+  unavailable: { title: "Sign-in is down for a moment.", body: "We couldn't reach the sign-in service. Wait a minute, then try again." },
   email_not_verified: {
-    title: "Confirm your email first",
+    title: "Confirm your email first.",
     body: "Open the confirmation email from your sign-in provider, then sign in again.",
   },
   action_unavailable: {
-    title: "That change isn't available here",
+    title: "That change isn't available here.",
     body: "Your sign-in provider doesn't offer it on this server. Use its own account page instead.",
   },
-  internal: { title: "Something went wrong signing you in", body: "Try again. If it keeps happening, contact support." },
+  internal: { title: "Something went wrong signing you in.", body: "Try again. If it keeps happening, contact support." },
 };
 
 /** The page a failed sign-in lands on: what happened in plain words and a way to start again. */

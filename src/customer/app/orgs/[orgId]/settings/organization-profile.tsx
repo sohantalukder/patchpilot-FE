@@ -51,16 +51,16 @@ export function OrganizationProfile({ org }: { org: Organization }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label="Members"
-          value={members.data ? count(members.data.length) : "–"}
+          value={members.data ? count(members.data.length) : "—"}
           hint={plan ? `${count(plan.seats)} seats on your plan` : <Link href={routes.members(org.id)} className="underline-offset-4 hover:underline">See everyone</Link>}
         />
-        <Stat label="Apps" value={apps.data ? count(apps.data.length) : "–"} hint={plan ? `Up to ${count(plan.maxApps)} on your plan` : undefined} />
+        <Stat label="Apps" value={apps.data ? count(apps.data.length) : "—"} hint={plan ? `Up to ${count(plan.maxApps)} on your plan` : undefined} />
         <Stat
           label="Activations this month"
-          value={usage.data ? count(usage.data.activationsUsed) : "–"}
+          value={usage.data ? count(usage.data.activationsUsed) : "—"}
           hint={plan ? `${count(plan.monthlyActivations)} included` : undefined}
         />
-        <Stat label="Analytics history" value={plan ? `${plan.retentionDays} days` : "–"} hint="How far back usage charts go" />
+        <Stat label="Analytics history" value={plan ? `${plan.retentionDays} days` : "—"} hint="How far back usage charts go" />
       </div>
     </div>
   );

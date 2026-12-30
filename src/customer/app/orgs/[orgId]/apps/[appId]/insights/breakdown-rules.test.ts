@@ -29,6 +29,19 @@ describe("breakdown rules", () => {
     expect(sharesOn("country", src({ dims: countries }), days).rows).toEqual([{ key: "BD", label: "Bangladesh", installations: 4 }]);
   });
 
+  it("lists app versions per platform and leaves out installations that don't send one", () => {
+    const dims = [
+      { day: "2026-12-26", platform: Platform.ANDROID, dimension: "app_version", value: "1.0.0", installations: 3 },
+      { day: "2026-12-26", platform: Platform.IOS, dimension: "app_version", value: "1.0.0", installations: 2 },
+      { day: "2026-12-26", platform: Platform.IOS, dimension: "app_version", value: "", installations: 9 },
+    ] as never;
+    expect(sharesOn("app_version", src({ dims }), days).rows).toEqual([
+      { key: "Android 1.0.0", label: "Android 1.0.0", installations: 3 },
+      { key: "iOS 1.0.0", label: "iOS 1.0.0", installations: 2 },
+    ]);
+    expect(sharesOn("app_version", src({ dims: [dims[2]] as never }), days)).toEqual({ day: undefined, rows: [] });
+  });
+
   it("draws the largest values over the range and adds up the rest as Other", () => {
     const usage = [
       { day: "2026-12-24", platform: Platform.ANDROID, updateId: "", installations: 10 },

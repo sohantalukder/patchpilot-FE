@@ -40,7 +40,7 @@ export function UpdateList({ orgId, appId }: { orgId: string; appId: string }) {
   } else if (updates.data.items.length === 0) {
     body = (
       <EmptyState title="No updates yet.">
-        <p>Upload a Hermes bundle and its assets, then sign the draft with your content key. The key never leaves your machine.</p>
+        <p>Build the Hermes bundle, upload it with its assets, then sign the draft with your content key. The key never leaves your machine.</p>
         <div className="mt-4 text-left">
           <CliCommand command={(app.data?.platforms ?? []).map((p) => updateCreateCommand(p.platform)).join("\n") || updateCreateCommand(Platform.ANDROID)} />
         </div>

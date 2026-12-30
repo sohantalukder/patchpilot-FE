@@ -34,7 +34,7 @@ export function ReasonsSection({ errors, days, partial }: { errors: ErrorPoint[]
             />
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">No failed downloads or rollbacks in this range. Reasons are counted from the last 90 days of reports onward.</p>
+          <p className="text-sm text-muted-foreground">No failed downloads or rollbacks in this range. History starts Oct 1, 2026.</p>
         )}
       </div>
     </Section>

@@ -48,6 +48,20 @@ describe("ApiTokens", () => {
     expect(document.body.textContent).not.toContain(secret);
   });
 
+  it("offers the Data and Store scopes the CLI needs", async () => {
+    reply("ListApiTokens", ok({}));
+    reply("CreateApiToken", ok({ apiToken: active, secret }));
+    renderWithClient(<ApiTokens orgId="o1" />);
+    fireEvent.change(await screen.findByLabelText("Token name"), { target: { value: "Data CI" } });
+    fireEvent.click(screen.getByLabelText(/Read data schemas/));
+    fireEvent.click(screen.getByLabelText(/Create schemas, draft revisions/));
+    fireEvent.click(screen.getByLabelText(/Read store releases/));
+    fireEvent.click(screen.getByLabelText(/Report store results/));
+    fireEvent.click(screen.getByRole("button", { name: "Create token" }));
+    await screen.findByLabelText("Token");
+    expect(bodies.CreateApiToken?.[0]).toMatchObject({ scopes: ["apps:read", "releases:write", "data:read", "data:write", "store:read", "store:write"] });
+  });
+
   it("sends the scopes chosen and needs at least one", async () => {
     reply("ListApiTokens", ok({}));
     reply("CreateApiToken", ok({ apiToken: active, secret }));

@@ -35,7 +35,7 @@ describe("navigation", () => {
   });
 
   it("leaves code pages out for apps that aren't React Native", () => {
-    expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.OWNER, false).map((t) => t.label)).toEqual(["Overview", "Deployments", "Data", "Store", "Signing keys"]);
+    expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.OWNER, false).map((t) => t.label)).toEqual(["Overview", "Insights", "Deployments", "Data", "Store", "Signing keys"]);
     const flutter = { id: "a2", name: "Shop", framework: Framework.FLUTTER } as App;
     const labels = destinations([org], org, [flutter]).filter((d) => d.group === "Apps").map((d) => d.label);
     expect(labels).toEqual(["Shop", "Shop · Deployments", "Shop · Data", "Shop · Store"]);

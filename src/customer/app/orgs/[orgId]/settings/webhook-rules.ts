@@ -17,7 +17,7 @@ export const eventGroups: { title: string; events: EventInfo[] }[] = [
   {
     title: "Rollout safety",
     events: [
-      { type: "guardrail.paused", label: "Guardrail paused a rollout", hint: "Crash or failure rates crossed your limit." },
+      { type: "guardrail.paused", label: "Guardrail paused a rollout", hint: "The rollback rate crossed your limit." },
       { type: "deployment.held", label: "Held by PatchPilot", hint: "Our team paused a rollout during an incident." },
       { type: "deployment.released", label: "Hold released", hint: "Our team lifted that pause." },
     ],

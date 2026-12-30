@@ -44,12 +44,17 @@ export function DeploymentDetail({ orgId, appId, deploymentId, path }: Props) {
     const code = rpcCode(q.error);
     if (code === "not_found" || code === "permission_denied") {
       return (
-        <div className="mx-auto max-w-xl space-y-4">
-          <h1 className="text-xl font-semibold">Deployment not found</h1>
-          <EmptyState title="It may not exist, or it belongs to an organization you're not in.">
-            <Link href={routes.app(orgId, appId)} className="font-medium text-foreground underline">
-              Back to the app
-            </Link>
+        <div className="mx-auto max-w-xl">
+          <h1 className="sr-only">Deployment not found</h1>
+          <EmptyState
+            title="Deployment not found."
+            action={
+              <Link href={routes.app(orgId, appId)} className="font-medium text-foreground underline">
+                Back to the app
+              </Link>
+            }
+          >
+            It may not exist, or it belongs to an organization you&apos;re not in.
           </EmptyState>
         </div>
       );

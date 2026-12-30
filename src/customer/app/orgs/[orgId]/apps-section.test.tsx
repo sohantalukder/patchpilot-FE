@@ -29,6 +29,19 @@ describe("AppsSection", () => {
     expect(screen.queryByRole("button", { name: "Register app" })).toBeNull();
   });
 
+  it("shows an app waiting to be deleted with its date and Restore, and restores it", async () => {
+    reply("ListApps", ok({ apps: [{ ...shop, deleteTime: "2027-01-29T00:00:00Z" }] }), ok({ apps: [shop] }));
+    reply("RestoreApp", ok({ app: shop }));
+    reply("ListDeployments", ok({}));
+    renderWithClient(<AppsSection orgId="o1" canRegister isOwner activations={new Map()} registering={false} onRegistering={() => {}} />);
+    const restore = await screen.findByRole("button", { name: "Restore Shop" });
+    expect(screen.queryByRole("link", { name: "Shop" })).toBeNull();
+    expect(screen.getByText(/Deletes/)).toBeTruthy();
+    fireEvent.click(restore);
+    await waitFor(() => expect(bodies.RestoreApp?.[0]).toEqual({ organizationId: "o1", appId: "a1" }));
+    expect(await screen.findByRole("link", { name: "Shop" })).toBeTruthy();
+  });
+
   it("pages with the API's token, and sends only the settled search and the platform", async () => {
     reply("ListApps", ok({ apps: [shop], nextPageToken: "t2" }), ok({ apps: [{ ...shop, id: "a2", name: "Notes", slug: "notes" }] }), ok({}));
     reply("ListDeployments", ok({}));

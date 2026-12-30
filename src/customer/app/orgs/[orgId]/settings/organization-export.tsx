@@ -31,7 +31,7 @@ export function OrganizationExport({ orgId }: { orgId: string }) {
     <Section
       id="export"
       title="Export data"
-      description="Download this organization's data as a zip of JSON files: members, apps, channels, releases, updates, deployments with their history, the newest 10,000 activity entries, API token details (never the tokens) and billing. Signed files and app bundles aren't included. One export every 5 minutes."
+      description="Download this organization's records as a zip of JSON files: members, apps, channels, signing root versions, releases, updates, data schemas and revisions, deployments with their history, the newest 10,000 activity entries, API token details (never the tokens) and billing. Signed files, app bundles, resources, store releases, webhooks and support tickets aren't included. One export every 5 minutes."
     >
       <div className="space-y-3">
         <button type="button" className={buttonClass.secondary} disabled={run.isPending} onClick={() => run.mutate()}>

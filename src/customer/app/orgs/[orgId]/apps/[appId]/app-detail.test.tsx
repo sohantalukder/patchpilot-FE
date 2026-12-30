@@ -6,6 +6,7 @@ import { AppDetail } from "./app-detail";
 import { ReleaseHistory } from "./release-history";
 import { RuntimeList } from "./runtime-list";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }) }));
 vi.mock("../../../../api", async () => ({ api: (await import("../../../../test-utils")).testApi }));
 
 beforeEach(resetApi);
@@ -48,6 +49,26 @@ describe("AppDetail overview", () => {
     expect(within(channels).getByText(/Store build only/)).toBeTruthy(); // staging has nothing live
     const releases = screen.getByRole("region", { name: "Releases" });
     expect((await within(releases).findByRole("link", { name: "Update #3" })).getAttribute("href")).toBe("/orgs/o1/apps/a1/updates/u1234567890abcdef");
+  });
+
+  it("offers owners edit and delete in the header menu, and admins only edit", async () => {
+    for (const [role, deletes] of [["ROLE_OWNER", true], ["ROLE_ADMIN", false]] as const) {
+      resetApi();
+      reply("ListOrganizations", ok({ organizations: [{ id: "o1", name: "Acme", myRole: role }] }));
+      reply("GetApp", ok({ app }));
+      reply("ListUpdates", ok({}));
+      reply("ListReleases", ok({}));
+      reply("GetAppUsage", ok({}));
+      reply("GetUsage", ok({}));
+      reply("ListDeployments", ok({}));
+      renderWithClient(<AppDetail orgId="o1" appId="a1" />);
+      fireEvent.pointerDown(await screen.findByRole("button", { name: "Actions for Shop" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+      expect((await screen.findByRole("menuitem", { name: "Deploy an update" })).getAttribute("href")).toBe("/orgs/o1/apps/a1/updates");
+      expect(screen.getByRole("menuitem", { name: "Edit" })).toBeTruthy();
+      expect(screen.queryByRole("menuitem", { name: "View" })).toBeNull();
+      expect(!!screen.queryByRole("menuitem", { name: "Delete" })).toBe(deletes);
+      cleanup();
+    }
   });
 
   it("lets an owner turn a channel's approval off, and hides the switch from others", async () => {

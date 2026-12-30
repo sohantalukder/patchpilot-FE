@@ -21,6 +21,16 @@ function show(points: unknown[], delivery: unknown[] = [], retainedDays = 30) {
 }
 
 describe("AppInsights", () => {
+  it("shows a data app its installs and devices, without the code-update sections", async () => {
+    reply("GetApp", ok({ app: { id: "a1", name: "Notes", framework: "FRAMEWORK_FLUTTER", platforms: [] } }));
+    reply("GetAppInsights", ok({ reach: [{ day: today, active7d: 2, active28d: 2, newInstallations: 2 }], dimensions: [{ day: today, platform: "PLATFORM_IOS", dimension: "app_version", value: "0.1.0", installations: 1 }], retainedDays: 30 }));
+    show([{ day: today, platform: "PLATFORM_IOS", updateId: "", installations: 1 }]);
+    expect(await screen.findByText("Weekly active")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Active installations" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Delivery" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Adoption" })).toBeNull();
+  });
+
   it("shows the figures, locks ranges the plan doesn't keep, and splits by platform", async () => {
     show(
       [

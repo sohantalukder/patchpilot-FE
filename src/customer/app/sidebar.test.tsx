@@ -89,6 +89,16 @@ describe("customer sidebar", () => {
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
   });
 
+  it("offers Register an app only to owners and admins", async () => {
+    show({ orgId: "o1" }, "/orgs/o1", <SidebarNav />);
+    expect(await screen.findByRole("link", { name: "Register an app" })).toBeTruthy();
+    cleanup();
+    show({ orgId: "o2" }, "/orgs/o2", <SidebarNav />);
+    await screen.findByRole("link", { name: "Home" });
+    await screen.findByText("Field Notes");
+    expect(screen.queryByRole("link", { name: "Register an app" })).toBeNull();
+  });
+
   it("puts search on top inside an organization", async () => {
     show({ orgId: "o1" }, "/orgs/o1", <SidebarTop />);
     expect(screen.getByRole("button", { name: /Search/ })).toBeTruthy();

@@ -6,7 +6,7 @@ import { SettingsScreen } from "./settings-screen";
 /** Settings > Data export. */
 export function ExportPage({ orgId }: { orgId: string }) {
   return (
-    <SettingsScreen orgId={orgId} title="Data export" description={(org) => `Download a copy of everything in ${org.name}.`}>
+    <SettingsScreen orgId={orgId} title="Data export" description={(org) => `Download a copy of ${org.name}'s records.`}>
       {() => <OrganizationExport orgId={orgId} />}
     </SettingsScreen>
   );

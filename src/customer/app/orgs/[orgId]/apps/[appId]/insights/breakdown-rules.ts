@@ -5,7 +5,7 @@ import { problems } from "../updates/[updateId]/problem-rules";
 import { buildLabel } from "./insights-rules";
 
 /** What the Devices section can split installations by. */
-export type Dimension = "platform" | "os" | "sdk" | "channel" | "country" | "build";
+export type Dimension = "platform" | "os" | "sdk" | "channel" | "country" | "app_version" | "build";
 
 /** Everything the Devices section reads, as GetAppUsage and GetAppInsights send it. */
 export type Sources = { usage: UsagePoint[]; dims: DimensionPoint[]; runtimes: RuntimeInfo[]; runtimePoints: RuntimePoint[] };
@@ -31,7 +31,10 @@ export function countryName(code: string): string {
   }
 }
 
-/** Usage or dimension points as one shape: OS versions are per platform, SDK versions and channels are not. */
+/**
+ * Usage or dimension points as one shape: OS and app versions are per platform, SDK versions and channels are not.
+ * Only the data SDKs send an app version, so installations without one are left out rather than shown as not reported.
+ */
 function pointsOf(dimension: Dimension, { usage, dims, runtimes, runtimePoints }: Sources): Point[] {
   if (dimension === "build") {
     const info = new Map(runtimes.map((r) => [r.id, r]));
@@ -39,10 +42,10 @@ function pointsOf(dimension: Dimension, { usage, dims, runtimes, runtimePoints }
   }
   if (dimension === "platform") return usage.map((u) => ({ day: u.day, key: platformName(u.platform), label: platformName(u.platform), installations: u.installations }));
   return dims
-    .filter((d) => d.dimension === dimension)
+    .filter((d) => d.dimension === dimension && (d.value || dimension !== "app_version"))
     .map((d) => {
       if (!d.value) return { day: d.day, key: "", label: "Not reported", installations: d.installations };
-      if (dimension === "os") return { day: d.day, key: `${platformName(d.platform)} ${d.value}`, label: `${platformName(d.platform)} ${d.value}`, installations: d.installations };
+      if (dimension === "os" || dimension === "app_version") return { day: d.day, key: `${platformName(d.platform)} ${d.value}`, label: `${platformName(d.platform)} ${d.value}`, installations: d.installations };
       const label = dimension === "sdk" ? `SDK ${d.value}` : dimension === "country" ? countryName(d.value) : d.value;
       return { day: d.day, key: d.value, label, installations: d.installations };
     });

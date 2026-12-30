@@ -2,19 +2,20 @@
 
 import { Role } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
-import { buttonClass } from "@patchpilot/ui/buttons";
 import { Initial } from "@patchpilot/ui/initial";
 import { EmptyState, Section, Loading } from "@patchpilot/ui/page";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Database, Rocket } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { hasCodeUpdates } from "../../../../framework";
 import { listOrganizations, organizationsKey } from "../../../../organization-list-query";
 import { canManage } from "../../../../permissions";
 import { routes } from "../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../session";
+import { AppActionsMenu } from "../../app-actions-menu";
 import { platformLabel } from "../../app-rules";
 import { getApp, listDeployments, orgKeys } from "../../queries";
 import { ActivityList } from "./activity-list";
@@ -37,6 +38,7 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
   const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
   const deployments = useQuery({ queryKey: orgKeys.deployments(orgId, appId), queryFn: () => listDeployments(orgId, appId) });
   const orgs = useQuery({ queryKey: organizationsKey, queryFn: listOrganizations });
+  const router = useRouter();
   useEndSessionOnUnauthenticated(app.error ?? deployments.error);
 
   if (app.isPending) {
@@ -48,12 +50,17 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
     const code = rpcCode(app.error);
     if (code === "not_found" || code === "permission_denied") {
       return (
-        <div className="mx-auto max-w-xl space-y-4">
-          <h1 className="text-xl font-semibold">App not found</h1>
-          <EmptyState title="It may not exist, or it belongs to an organization you're not in.">
-            <Link href={routes.org(orgId)} className="font-medium text-foreground underline">
-              Back to the organization
-            </Link>
+        <div className="mx-auto max-w-xl">
+          <h1 className="sr-only">App not found</h1>
+          <EmptyState
+            title="App not found."
+            action={
+              <Link href={routes.org(orgId)} className="font-medium text-foreground underline">
+                Back to the organization
+              </Link>
+            }
+          >
+            It may not exist, or it belongs to an organization you&apos;re not in.
           </EmptyState>
         </div>
       );
@@ -81,10 +88,15 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
             </span>
           </p>
         </div>
-        <Link href={code ? routes.appUpdates(orgId, appId) : routes.appData(orgId, appId)} className={buttonClass.primary}>
-          {code ? "Deploy an update" : "Open Data"}
-          <ArrowRight aria-hidden className="size-4" />
-        </Link>
+        <AppActionsMenu
+          orgId={orgId}
+          app={a}
+          canEdit={!!myRole && canManage(myRole)}
+          canDelete={myRole === Role.OWNER}
+          onAppPage
+          open={code ? { href: routes.appUpdates(orgId, appId), label: "Deploy an update", icon: Rocket } : { href: routes.appData(orgId, appId), label: "Open Data", icon: Database }}
+          onDeleted={() => router.push(routes.org(orgId))}
+        />
       </div>
 
       {!code && deployments.data?.length === 0 ? (
@@ -105,11 +117,9 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
 
       <StoreSummary orgId={orgId} appId={appId} />
 
-      {code ? (
-        <Section id="fleet" title="Fleet" description="Installations reporting telemetry, counted once a day; a reinstall counts as new.">
-          <FleetStrip orgId={orgId} appId={appId} deployments={deployments.data ?? []} />
-        </Section>
-      ) : null}
+      <Section id="fleet" title="Fleet" description="Installations reporting telemetry, counted once a day; a reinstall counts as new.">
+        <FleetStrip orgId={orgId} app={a} deployments={deployments.data ?? []} />
+      </Section>
 
       <div className={code ? "grid gap-8 lg:grid-cols-2" : undefined}>
         {code ? (
@@ -140,7 +150,7 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
         </Section>
       </div>
 
-      <Section id="framework" title="Framework" description="Code updates, releases and runtimes are for React Native apps. Every framework can use Data.">
+      <Section id="framework" title="Framework" description="Code updates, registered builds and runtimes are for React Native apps. Every framework can use Data and store releases.">
         <FrameworkSetting key={a.framework} orgId={orgId} app={a} canEdit={!!myRole && canManage(myRole)} />
       </Section>
 

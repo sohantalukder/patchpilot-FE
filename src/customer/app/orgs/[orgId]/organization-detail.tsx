@@ -1,5 +1,6 @@
 "use client";
 
+import { Role } from "@patchpilot/api/customer";
 import { Badge } from "@patchpilot/ui/components/badge";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { PageHeader } from "@patchpilot/ui/page";
@@ -62,7 +63,7 @@ export function OrganizationDetail({ orgId }: { orgId: string }) {
             />
             <SilentAppsBanner orgId={orgId} />
             {usage.data && apps.data ? <UsagePanel orgId={orgId} usage={usage.data} apps={apps.data} canReadBilling={canReadBilling(org.myRole)} /> : null}
-            <AppsSection orgId={orgId} canRegister={canManage(org.myRole)} activations={activations} registering={registering} onRegistering={setRegistering} />
+            <AppsSection orgId={orgId} canRegister={canManage(org.myRole)} isOwner={org.myRole === Role.OWNER} activations={activations} registering={registering} onRegistering={setRegistering} />
           </div>
         );
       }}

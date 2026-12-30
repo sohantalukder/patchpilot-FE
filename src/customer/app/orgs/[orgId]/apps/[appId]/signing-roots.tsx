@@ -39,7 +39,7 @@ export function SigningRoots({ orgId, appId }: { orgId: string; appId: string })
         <RootCard root={current} />
       ) : (
         <EmptyState title="No signing root yet.">
-          Generate your keys and upload the first root from the CLI. Until then, updates for this app can&apos;t be signed.
+          Generate your keys and upload the first root from the CLI. Until then, updates and data revisions for this app can&apos;t be signed.
         </EmptyState>
       )}
       {earlier.length > 0 ? (
@@ -101,7 +101,7 @@ function RootCard({ root }: { root: SigningRoot }) {
         </p>
       </div>
       <p className="max-w-[75ch] text-sm text-muted-foreground">
-        Updates need {signatures(root.contentThreshold, "content")}. Rollouts to {root.deploymentChannels.join(", ")} need{" "}
+        Updates and data revisions need {signatures(root.contentThreshold, "content")}. Rollouts to {root.deploymentChannels.join(", ")} need{" "}
         {signatures(root.deploymentThreshold, "deployment")}. A new root needs {signatures(root.rootThreshold, "root")}.
       </p>
       <DataTable
