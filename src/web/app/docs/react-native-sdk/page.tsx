@@ -290,6 +290,12 @@ const result = await checkForUpdate(); // { status, updateId, error }`}
           Events wait in a file of at most 200 (the oldest go first) and are sent after an update check, in the same background call.
         </p>
         <p>
+          The server records the country each batch came from: it looks the connection&apos;s address up in a local country file, keeps
+          the two-letter code and drops the address. Owners and admins can turn this off per app in the console. While it is on, declare
+          approximate location in your privacy labels: &ldquo;Coarse Location&rdquo; on the App Store and &ldquo;Approximate
+          location&rdquo; on Google Play.
+        </p>
+        <p>
           Events feed the console&apos;s usage and health charts, a deployment&apos;s guardrail if you set one, and the count of healthy
           activations your plan includes (see <Link href="/docs/billing#healthy-activation">Plans and billing</Link>). If your app asks
           users for consent, call <code>setTelemetryEnabled(false)</code> until they agree. An owner or admin can delete one

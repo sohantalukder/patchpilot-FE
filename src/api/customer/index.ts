@@ -21,7 +21,7 @@ import { createTransport, type FetchLike } from "../transport";
 export type { GetMeData as Me } from "@sohantalukder/patchpilot-rpc/customer/v1";
 export type { ApiToken } from "@sohantalukder/patchpilot-rpc/customer/v1/api_token";
 export { Framework, Platform, UpdateStatus, type App, type Channel, type Release, type Runtime, type SigningKey, type SigningRoot, type Update, type UpdateFile } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
-export type { DeviceEvent, FunnelPoint, GetAppInsightsData, GetAppUsageData, GetUpdateHealthData, ProblemCount, ProblemDevice, ReachPoint, RuntimeInfo, RuntimePoint, SilentApp, UsagePoint } from "@sohantalukder/patchpilot-rpc/customer/v1/analytics";
+export type { DeviceEvent, DimensionPoint, ErrorPoint, FunnelPoint, GetAppInsightsData, GetAppUsageData, GetUpdateHealthData, ProblemCount, ProblemDevice, ReachPoint, RuntimeInfo, RuntimePoint, SilentApp, UsagePoint } from "@sohantalukder/patchpilot-rpc/customer/v1/analytics";
 export type { SupportGrant } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 export type { AttachmentUpload, Ticket, TicketAttachment, TicketMessage, TicketSummary } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
 export type { Webhook, WebhookDelivery } from "@sohantalukder/patchpilot-rpc/customer/v1/webhooks";

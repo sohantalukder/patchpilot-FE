@@ -65,7 +65,7 @@ describe("AppDetail overview", () => {
       await screen.findByRole("list", { name: "Channels" });
       if (!sees) {
         await screen.findAllByText(/Store build only/);
-        expect(screen.queryByRole("switch")).toBeNull();
+        expect(screen.queryByRole("switch", { name: /Require approval/ })).toBeNull();
         continue;
       }
       const toggle = await screen.findByRole("switch", { name: "Require approval for production" });

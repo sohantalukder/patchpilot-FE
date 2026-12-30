@@ -1,4 +1,4 @@
-import { Platform, type FunnelPoint, type Plan, type ReachPoint, type RuntimeInfo, type RuntimePoint, type UsagePoint } from "@patchpilot/api/customer";
+import { Platform, type FunnelPoint, type Plan, type ReachPoint, type RuntimeInfo, type UsagePoint } from "@patchpilot/api/customer";
 import type { Day } from "@patchpilot/ui/charts";
 
 /** A range of UTC days, both ends included. */
@@ -80,10 +80,13 @@ export function byUpdate(points: UsagePoint[], days: Day[], numberOf: (updateId:
   return lines;
 }
 
-/** Downloads and failed downloads per day. */
+/** Each delivery stage's installations per day. */
 export const deliveryPerDay = (delivery: FunnelPoint[], days: Day[]) => ({
   downloaded: perDay(delivery, days, (p) => p.downloaded),
   failed: perDay(delivery, days, (p) => p.downloadFailed),
+  started: perDay(delivery, days, (p) => p.started),
+  healthy: perDay(delivery, days, (p) => p.healthy),
+  rolledBack: perDay(delivery, days, (p) => p.rolledBack),
 });
 
 export type DeliveryTotals = { downloaded: number; failed: number; started: number; rolledBack: number };
@@ -112,28 +115,11 @@ export function percent(part: number, whole: number): string | undefined {
   return whole ? `${Math.round((part / whole) * 1000) / 10}%` : undefined;
 }
 
-export type VersionRow = { key: string; label: string; platform: string; installations: number };
-
-/** Installations per runtime on the last day of the period that has reports, largest first, labelled by version. */
-export function versionsInUse(runtimes: RuntimeInfo[], points: RuntimePoint[], p: Period): { day?: Day; rows: VersionRow[] } {
-  const inRange = points.filter((r) => r.day >= p.start && r.day <= p.end);
-  const day = inRange.reduce<Day | undefined>((m, r) => (m === undefined || r.day > m ? r.day : m), undefined);
-  if (!day) return { rows: [] };
-  const info = new Map(runtimes.map((r) => [r.id, r]));
-  const rows = inRange
-    .filter((r) => r.day === day)
-    .map((r) => {
-      const rt = info.get(r.runtimeId);
-      const versions = rt?.versions.length ? rt.versions.slice(0, 3).join(", ") + (rt.versions.length > 3 ? "…" : "") : "No store release recorded";
-      return {
-        key: r.runtimeId,
-        label: rt ? `${versions} · React Native ${rt.frameworkVersion}` : "Unknown build",
-        platform: rt?.platform === Platform.IOS ? "iOS" : "Android",
-        installations: r.installations,
-      };
-    })
-    .sort((a, b) => b.installations - a.installations);
-  return { day, rows };
+/** A native build in words: platform, the store versions built on it (three at most) and its React Native version. */
+export function buildLabel(rt: RuntimeInfo | undefined): string {
+  if (!rt) return "Unknown build";
+  const versions = rt.versions.length ? rt.versions.slice(0, 3).join(", ") + (rt.versions.length > 3 ? "…" : "") : "No store release recorded";
+  return `${rt.platform === Platform.IOS ? "iOS" : "Android"} · ${versions} · React Native ${rt.frameworkVersion}`;
 }
 
 /** What the main chart counts: installations active that day, over 7 or 28 days, or new that day. */

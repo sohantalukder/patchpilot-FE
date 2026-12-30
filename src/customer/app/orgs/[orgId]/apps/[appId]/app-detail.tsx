@@ -20,6 +20,7 @@ import { getApp, listDeployments, orgKeys } from "../../queries";
 import { ActivityList } from "./activity-list";
 import { ChannelList } from "./channel-list";
 import { FleetStrip } from "./fleet-strip";
+import { CountrySetting } from "./country-setting";
 import { FrameworkSetting } from "./framework-setting";
 import { ReleasesTable } from "./releases-table";
 import { DataSetup } from "./data-setup";
@@ -141,6 +142,14 @@ export function AppDetail({ orgId, appId }: { orgId: string; appId: string }) {
 
       <Section id="framework" title="Framework" description="Code updates, releases and runtimes are for React Native apps. Every framework can use Data.">
         <FrameworkSetting key={a.framework} orgId={orgId} app={a} canEdit={!!myRole && canManage(myRole)} />
+      </Section>
+
+      <Section
+        id="country"
+        title="Country"
+        description="Device events record the country they came from: the server looks the address up in a local file, keeps the two-letter code and drops the address. While this is on, declare approximate location in your store privacy labels."
+      >
+        <CountrySetting orgId={orgId} app={a} canEdit={!!myRole && canManage(myRole)} />
       </Section>
     </div>
   );

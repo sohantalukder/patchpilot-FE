@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ok, renderWithClient, reply, resetApi } from "../../../../../test-utils";
@@ -16,7 +16,7 @@ function show(points: unknown[], delivery: unknown[] = [], retainedDays = 30) {
   reply("ListPlans", ok({ plans: [{ name: "Pro", retentionDays: 90, priceCents: 2900, purchasable: true }, { name: "Business", retentionDays: 365, priceCents: 9900, purchasable: true }] }));
   reply("ListUpdates", ok({ updates: [{ id: "u1", number: 4 }] }));
   reply("GetAppUsage", ok({ points, retainedDays }));
-  reply("GetAppInsights", ok({ delivery, runtimes: [{ id: "r1", platform: "PLATFORM_ANDROID", frameworkVersion: "0.79.2", versions: ["4.2.0"] }], runtimePoints: [{ day: today, runtimeId: "r1", installations: 12 }], reach: [{ day: today, active7d: 40, active28d: 90, newInstallations: 5 }], hours: [{ day: today, hour: 9, sessions: 12 }], retainedDays: 30 }));
+  reply("GetAppInsights", ok({ delivery, runtimes: [{ id: "r1", platform: "PLATFORM_ANDROID", frameworkVersion: "0.79.2", versions: ["4.2.0"] }], runtimePoints: [{ day: today, runtimeId: "r1", installations: 12 }], reach: [{ day: today, active7d: 40, active28d: 90, newInstallations: 5 }], hours: [{ day: today, hour: 9, sessions: 12 }], dimensions: [{ day: today, platform: "PLATFORM_ANDROID", dimension: "os", value: "15", installations: 8 }], errors: [{ day: today, platform: "PLATFORM_ANDROID", kind: "download_failed", error: "storage", installations: 2 }], retainedDays: 30 }));
   renderWithClient(<AppInsights orgId="o1" appId="a1" />);
 }
 
@@ -30,15 +30,23 @@ describe("AppInsights", () => {
       [{ day: today, platform: "PLATFORM_ANDROID", downloaded: 30, downloadFailed: 2, started: 25, healthy: 24, rolledBack: 1 }],
     );
     expect(await screen.findByText("Weekly active")).toBeTruthy();
-    expect(screen.getByText("40")).toBeTruthy();
-    expect(screen.getByText("90")).toBeTruthy();
+    const figure = (name: string) => within(screen.getByText(name).parentElement!);
+    expect(figure("Weekly active").getByText("40")).toBeTruthy();
+    expect(figure("Monthly active").getByText("90")).toBeTruthy();
+    expect(figure("Daily active").getByText("0")).toBeTruthy();
+    expect(figure("Daily active").getByText(/12 so far today/)).toBeTruthy();
     expect(screen.getByText("6.3%")).toBeTruthy();
     expect(screen.getByText("4%")).toBeTruthy();
     const ninety = screen.getByRole("button", { name: /90 days/ });
     expect(ninety.hasAttribute("disabled")).toBe(true);
     expect(ninety.textContent).toContain("Pro");
     expect(screen.getByRole("button", { name: /12 months/ }).textContent).toContain("Business");
-    expect(screen.getByText("Android · 4.2.0 · React Native 0.79.2")).toBeTruthy();
+    expect(within(screen.getByRole("list", { name: "Installations per reason over the range" })).getByText("Storage full")).toBeTruthy();
+    expect(screen.getByRole("list", { name: /Installations per update on/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "OS version" }));
+    expect(within(screen.getByRole("list", { name: /Installations per OS version on/ })).getByText("Android 15")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Native build" }));
+    expect(within(screen.getByRole("list", { name: /Installations per native build on/ })).getByText("Android · 4.2.0 · React Native 0.79.2")).toBeTruthy();
     expect(screen.getByRole("img", { name: "App starts by weekday and hour" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "By platform" }));

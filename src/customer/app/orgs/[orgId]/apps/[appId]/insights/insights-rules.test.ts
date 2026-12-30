@@ -1,7 +1,7 @@
 import { Platform, type Plan, type UsagePoint } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
-import { activeOn, activePerDay, byUpdate, changeOf, daysOf, deliveryTotals, lastPeriod, newIn, previousOf, reachAt, reachPerDay, requestDays, unlockingPlan, versionsInUse } from "./insights-rules";
+import { activeOn, activePerDay, byUpdate, changeOf, daysOf, deliveryTotals, lastPeriod, newIn, previousOf, reachAt, reachPerDay, requestDays, unlockingPlan, buildLabel } from "./insights-rules";
 
 const u = (day: string, updateId: string, installations: number, platform = Platform.ANDROID) => ({ day, updateId, installations, platform }) as UsagePoint;
 
@@ -46,13 +46,10 @@ describe("insights rules", () => {
     expect(changeOf(5, 0)).toBeUndefined();
   });
 
-  it("labels versions in use on the latest reported day", () => {
-    const runtimes = [{ id: "r1", platform: Platform.ANDROID, frameworkVersion: "0.79.2", versions: ["4.2.0", "4.1.9"] }] as never;
-    const points = [{ day: "2026-12-25", runtimeId: "r1", installations: 4 }, { day: "2026-12-26", runtimeId: "r1", installations: 6 }] as never;
-    expect(versionsInUse(runtimes, points, { start: "2026-12-20", end: "2026-12-26" })).toEqual({
-      day: "2026-12-26",
-      rows: [{ key: "r1", label: "4.2.0, 4.1.9 · React Native 0.79.2", platform: "Android", installations: 6 }],
-    });
+  it("labels a native build by platform, store versions and React Native version", () => {
+    const rt = { id: "r1", platform: Platform.ANDROID, frameworkVersion: "0.79.2", versions: ["4.2.0", "4.1.9", "4.1.8", "4.1.7"] } as never;
+    expect(buildLabel(rt)).toBe("Android · 4.2.0, 4.1.9, 4.1.8… · React Native 0.79.2");
+    expect(buildLabel(undefined)).toBe("Unknown build");
   });
 
   it("reads weekly, monthly and new installations from the reach rows", () => {
