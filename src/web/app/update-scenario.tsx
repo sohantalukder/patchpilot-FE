@@ -39,7 +39,7 @@ const products = [
 function Stage({ start, last = false, children }: { start: number; last?: boolean; children: ReactNode }) {
   return (
     <div className={`scn-stage absolute inset-x-0 bottom-0 ${last ? "scn-last" : ""}`} style={at(start)}>
-      <div className="rounded-[22px] border bg-card/95 p-4 shadow-xl shadow-black/15 backdrop-blur">{children}</div>
+      <div className="rounded-[22px] border bg-card/95 p-4 shadow-xl shadow-black/15">{children}</div>
     </div>
   );
 }
@@ -158,7 +158,7 @@ function AppScreen() {
         </Stage>
       </div>
 
-      <nav className="absolute inset-x-0 bottom-0 h-[83px] border-t bg-background/95 px-6 pt-2 backdrop-blur">
+      <nav className="absolute inset-x-0 bottom-0 h-[83px] border-t bg-background/95 px-6 pt-2">
         <ul className="flex justify-around text-[10px] font-medium text-muted-foreground">
           {[
             [House, "Home", true],
@@ -209,7 +209,7 @@ export function UpdateScenario() {
           </div>
         </div>
 
-        <div className="absolute top-24 -right-[11.5rem] hidden w-48 rounded-xl border border-white/10 bg-zinc-900/90 p-3 font-mono text-[11px] leading-5 text-zinc-300 shadow-2xl shadow-black/50 backdrop-blur-md xl:block">
+        <div className="absolute top-24 -right-[11.5rem] hidden w-48 rounded-xl border border-white/10 bg-zinc-900/90 p-3 font-mono text-[11px] leading-5 text-zinc-300 shadow-2xl shadow-black/50 xl:block">
           <p className="flex items-center gap-1.5 text-zinc-500">
             <Terminal className="size-3" /> your machine
           </p>
@@ -219,7 +219,7 @@ export function UpdateScenario() {
           <p className="text-emerald-400">✓ signed with your deployment key</p>
         </div>
 
-        <div className="absolute -right-[11.5rem] bottom-36 hidden w-48 rounded-xl border border-white/10 bg-zinc-900/90 p-3 text-xs text-zinc-300 shadow-2xl shadow-black/50 backdrop-blur-md xl:block">
+        <div className="absolute -right-[11.5rem] bottom-36 hidden w-48 rounded-xl border border-white/10 bg-zinc-900/90 p-3 text-xs text-zinc-300 shadow-2xl shadow-black/50 xl:block">
           <div className="flex items-center justify-between">
             <span className="font-medium text-zinc-100">Rollout</span>
             <span className="inline-flex items-center gap-1 text-emerald-400">

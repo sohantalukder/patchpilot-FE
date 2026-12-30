@@ -17,7 +17,7 @@ export default function BillingPage() {
   return (
     <DocPage href="/docs/billing">
       <Note title="Plan versions">
-        Prices can change. A subscription keeps the plan version it bought.
+        Prices are provisional and may change before paid plans open. A subscription keeps the plan version it bought.
       </Note>
 
       <DocSection id="plans" title="Plans and limits">
@@ -48,7 +48,7 @@ export default function BillingPage() {
           </table>
         </div>
         <p>
-          Prices are monthly, in US dollars, before tax. You pay on a secure checkout page, and invoices, payment methods and
+          Prices are monthly, in US dollars, before tax. You pay on the payment provider&apos;s checkout page, and invoices, payment methods and
           cancellation are handled in the billing portal linked from the Billing page. PatchPilot never sees card details.
         </p>
         <p>

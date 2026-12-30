@@ -23,13 +23,13 @@ function Actions() {
         Sign in
       </a>
       <a href={signUpUrl} className={buttonVariants({ className: light })}>
-        Sign up
+        Create an account
       </a>
     </>
   );
 }
 
-/** Sticky dark top bar on every page: logo, links to the home page sections, the comparison and the docs, and Sign in / Sign up. */
+/** Sticky dark top bar on every page: logo, links to the home page sections, the comparison and the docs, and Sign in / Create an account. */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/90 text-zinc-50 backdrop-blur-md">

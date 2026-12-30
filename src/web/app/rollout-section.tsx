@@ -9,8 +9,8 @@ export function RolloutSection() {
     <section id="rollouts" aria-labelledby="rollouts-heading" className="scroll-mt-20 border-t py-20 lg:py-28">
       <SectionHeading
         id="rollouts"
-        title="Start small. Stop on its own when something breaks."
-        lead="Move the slider to widen a rollout, then turn on a bad update: devices roll back on their own and the guardrail pauses the rollout."
+        title="Roll out in steps, and pause when devices roll back."
+        lead="Move the slider to widen a rollout, then turn on a bad update. Devices that fail to start it go back to their last good bundle, and a guardrail you set pauses the rollout."
       />
       <div className="mt-12">
         <RolloutSimulator />

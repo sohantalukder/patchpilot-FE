@@ -14,8 +14,9 @@ export default function FaqPage() {
     <DocPage href="/docs/faq">
       <DocSection id="store-rules" title="Do Apple and Google allow over-the-air updates?">
         <p>
-          Both stores let an app download interpreted code, such as a JavaScript bundle, within limits. The update must not change what the
-          app is for or add features that would need review. PatchPilot does not get around store review, and staying within the rules is
+          Both stores let an app download interpreted code within limits. The update must not change what the app is for or add features
+          that would need review. PatchPilot ships Hermes bytecode, which the Hermes interpreter runs. We read that as interpreted code
+          under both stores&apos; rules; that reading hasn&apos;t had an independent review, and the stores decide. PatchPilot does not get around store review, and staying within the rules is
           up to you. <Link href="/docs/store-policy">App Store and Google Play rules</Link> covers what each store allows.
         </p>
       </DocSection>
@@ -41,7 +42,7 @@ export default function FaqPage() {
       <DocSection id="who-publishes" title="Who can publish an update?">
         <p>
           Only someone holding your keys. An update is signed with your content key and every rollout step with your deployment key. Both
-          stay on your machines or in your CI. PatchPilot holds neither, refuses any request that contains a private key, and its staff
+          stay on your machines or in your CI. PatchPilot holds neither, its signing endpoints refuse any request that contains a private key, and its staff
           tools cannot create or publish deployments. On production, a second member of your organization must also approve the
           deployment. See <Link href="/docs/signing">Signing and keys</Link>.
         </p>
@@ -57,6 +58,12 @@ export default function FaqPage() {
           the SDK reports cold starts and each update&apos;s download, first start, health or rollback. A batch can also carry the OS
           version, cut to major and minor, and the SDK version. There is no device model, advertising ID, IP address, user data, log or
           stack trace, and the server stores no client address with events.
+        </p>
+        <p>
+          The server looks up each batch&apos;s country from the connection address, keeps the two-letter code and drops the address. It is
+          on by default, and an owner or admin can turn it off per app. Apps that use only the data SDKs send nothing until the app calls{" "}
+          <code>reportSession()</code>, which sends one session event per launch with the installation ID, OS version, SDK version and app
+          version.
         </p>
         <p>
           Raw events are deleted 90 days after they arrive. An owner or admin can delete one installation&apos;s events sooner. PatchPilot
@@ -85,7 +92,7 @@ export default function FaqPage() {
           See <Link href="/docs/data">Remote config and flags</Link> and the SDK pages for{" "}
           <Link href="/docs/sdk/flutter">Flutter</Link>, <Link href="/docs/sdk/kotlin">Kotlin</Link>,{" "}
           <Link href="/docs/sdk/swift">Swift</Link> and <Link href="/docs/sdk/kmp">Kotlin Multiplatform</Link>. Store releases work for
-          every framework; see <Link href="/docs/store-releases">Store releases</Link>.
+          every supported framework; see <Link href="/docs/store-releases">Store releases</Link>.
         </p>
       </DocSection>
 

@@ -37,7 +37,7 @@ export const patchpilotOta: Record<OtaColumn, Cell> = {
   scope: yes("Bare React Native: whole Hermes bytecode bundles and assets."),
   signing: yes("Every plan. Devices verify against a root embedded at build time. The server holds no signing key."),
   rotation: yes("Over the air, through a threshold-signed root chain."),
-  agents: yes("Read status and request deployments through patchpilot mcp. No publish or approve tools."),
+  agents: yes("Read status and request deployments through patchpilot mcp. No sign, publish, approve or rollback tools."),
   rollout: yes("Signed percentage steps, with approvals on protected channels."),
   rollback: yes("On device when the health check fails. Guardrails pause a rollout on rollback rate."),
   expo: no("Not supported. No Expo dependency."),
@@ -212,7 +212,7 @@ export type FlagColumn = (typeof flagColumns)[number]["key"];
 
 export type FlagRow = ToolRow<FlagColumn>;
 
-const ppMcp = "Read status and request deployments through patchpilot mcp. No sign or approve tools.";
+const ppMcp = "Read status and request deployments through patchpilot mcp. No sign, publish, approve or rollback tools.";
 
 export const patchpilotFlags: Record<FlagColumn, Cell> = {
   android: yes("Kotlin SDK for Android and the JVM."),
@@ -436,8 +436,8 @@ export const storeColumns = [
 export type StoreColumn = (typeof storeColumns)[number]["key"];
 
 export const patchpilotStore: Record<StoreColumn, Cell> = {
-  play: yes("Promote with a percentage, then widen, pause, resume or complete it."),
-  appstore: yes("Submit with Apple's 7-day phased release, then pause or complete it."),
+  play: yes("Promote with a percentage, then widen, pause, resume or complete it. Tested against a simulated Play API, not yet the live one."),
+  appstore: yes("Submit with Apple's 7-day phased release, then pause or complete it. Tested against a simulated App Store Connect API, not yet the live one."),
   approvals: yes("On by default for every production step. Enforced only when the store key is saved in PatchPilot and kept from members."),
   status: yes("The Store page shows what the CLI reported, or syncs every 30 minutes with a saved key."),
   prompts: yes("SDK calls to check for and start a store update: Play In-App Updates on Android, the App Store page on iOS."),

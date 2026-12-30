@@ -149,7 +149,6 @@ function StepTrack() {
 export function ProductPreview() {
   return (
     <figure className="relative mx-auto">
-      <div aria-hidden className="absolute -inset-x-10 -top-10 bottom-10 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgb(242_84_27/0.18),transparent)] blur-2xl" />
       <div inert aria-hidden className="select-none">
         <WindowFrame title="PatchPilot · Customer console" className="border-white/15 shadow-2xl shadow-black/50 ring-1 ring-white/5">
           <div className="flex">

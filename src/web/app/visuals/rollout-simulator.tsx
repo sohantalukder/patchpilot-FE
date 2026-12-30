@@ -4,11 +4,15 @@ import { CirclePause } from "lucide-react";
 import { useId, useState } from "react";
 
 const devices = 200;
+/** Installations each dot stands for, so the guardrail can use a real minimum sample. */
+const perDot = 10;
+const total = (devices * perDot).toLocaleString("en-US");
+const n = (dots: number) => (dots * perDot).toLocaleString("en-US");
 const steps = [1, 5, 25, 50, 100];
 /** The illustrative guardrail's maximum rollback rate, in percent. */
 const limit = 10;
-/** The illustrative guardrail's minimum sample: devices that must start the update before it can act. */
-const sample = 20;
+/** The guardrail's minimum sample, in installations: the smallest a real guardrail allows (ADR-0017). */
+const sample = 100;
 
 /** A small seeded random generator, so the server and the browser draw the same devices. */
 function seeded(seed: number) {
@@ -36,7 +40,7 @@ export function simulate(pct: number, bad: boolean) {
   if (bad) {
     for (const s of steps.filter((s) => s <= pct)) {
       const n = reachedAt(s);
-      if (n >= sample && rolledBackOf(n) * 100 > limit * n) return { reached: n, rolledBack: rolledBackOf(n), pausedAt: s };
+      if (n * perDot >= sample && rolledBackOf(n) * 100 > limit * n) return { reached: n, rolledBack: rolledBackOf(n), pausedAt: s };
     }
   }
   const reached = reachedAt(pct);
@@ -48,12 +52,12 @@ function readout(pct: number, bad: boolean) {
   const rate = reached ? Math.round((rolledBack * 100) / reached) : 0;
   const rest = devices - reached;
   if (pausedAt !== undefined) {
-    return `At ${pct} %: the guardrail paused the rollout at ${pausedAt} %. ${reached} of ${devices} devices got the update and ${rolledBack} rolled back on the device to the previous bundle (${rate} %, above the ${limit} % limit). The other ${rest} are not offered it until someone resumes the rollout.`;
+    return `At ${pct} %: the guardrail paused the rollout at ${pausedAt} %. ${n(reached)} of ${total} installations got the update and ${n(rolledBack)} rolled back on the device to the previous bundle (${rate} %, above the ${limit} % limit). The other ${n(rest)} are not offered it until someone resumes the rollout.`;
   }
-  const head = `At ${pct} %: ${reached} of ${devices} devices get the update.`;
-  if (!bad) return `${head} The other ${rest} stay on the current version.`;
-  const guard = reached < sample ? `The guardrail waits until ${sample} devices have started it.` : `That is ${rate} %, under the ${limit} % limit.`;
-  return `${head} ${rolledBack} of them fail the health check and roll back on the device to the previous bundle. ${guard}`;
+  const head = `At ${pct} %: ${n(reached)} of ${total} installations get the update.`;
+  if (!bad) return `${head} The other ${n(rest)} stay on the current version.`;
+  const guard = reached * perDot < sample ? `The guardrail waits until ${sample} installations have started it.` : `That is ${rate} %, under the ${limit} % limit.`;
+  return `${head} ${n(rolledBack)} of them fail the health check and roll back on the device to the previous bundle. ${guard}`;
 }
 
 type State = "updated" | "current" | "rolledBack";
@@ -80,7 +84,7 @@ const legend: [State, string][] = [
 ];
 
 /**
- * An illustration of a staged rollout over 200 made-up devices. The slider steps through typical rollout percentages,
+ * An illustration of a staged rollout over 2,000 made-up installations, one dot for every 10. The slider steps through typical rollout percentages,
  * and "Show a bad update" makes some devices roll back so the guardrail can pause the rollout. The default state is
  * rendered on the server, so the readout and grid make sense before any script runs.
  */
@@ -130,7 +134,7 @@ export function RolloutSimulator() {
       </div>
 
       <svg viewBox="0 0 320 160" className="mt-6 w-full max-w-2xl" role="img" aria-labelledby={`${id}-title`} aria-describedby={`${id}-readout`}>
-        <title id={`${id}-title`}>200 devices in a staged rollout</title>
+        <title id={`${id}-title`}>{total} installations in a staged rollout, one dot for every {perDot}</title>
         {rank.map((r, i) => {
           const state: State = r < reached ? (bad && failsAt[r] ? "rolledBack" : "updated") : "current";
           return (
@@ -161,10 +165,10 @@ export function RolloutSimulator() {
       </div>
 
       <figcaption className="mt-4 max-w-[38em] text-pretty text-sm leading-6 text-muted-foreground">
-        Illustration with 200 made-up devices, not real data. Each device keeps its place in the rollout, so raising the percentage only adds
-        devices. The guardrail here pauses when more than {limit} % of started devices roll back, once {sample} have started; a real guardrail
-        needs a minimum sample of at least 100. A guardrail only pauses the rollout. Rollback happens on each device, which goes back to the
-        bundle it ran before.
+        Illustration with {total} made-up installations, one dot for every {perDot}, not real data. Each installation keeps its place in the
+        rollout, so raising the percentage only adds installations. The guardrail here pauses when more than {limit} % of started
+        installations roll back, once {sample} have started, the smallest minimum a real guardrail allows. A guardrail only pauses the
+        rollout. Rollback happens on each device, which goes back to the bundle it ran before.
       </figcaption>
     </figure>
   );

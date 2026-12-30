@@ -83,7 +83,7 @@ function Narrow() {
       <text x="18" y="456" className={label}>Device</text>
       <text x="18" y="482" className="fill-foreground font-sans text-[length:calc(var(--dg,1)*14px)] font-semibold">verifies both signatures</text>
       <text x="18" y="508" className={note}>activates on next launch,</text>
-      <text x="18" y="528" className={note}>or falls back to the store build</text>
+      <text x="18" y="528" className={note}>or falls back to its last good bundle</text>
     </svg>
   );
 }

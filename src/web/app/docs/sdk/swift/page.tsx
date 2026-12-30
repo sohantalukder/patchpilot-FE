@@ -7,6 +7,8 @@ import { Note } from "../../note";
 import { EmbeddedFile } from "../embedded-file";
 import { docMetadata } from "../../doc-metadata";
 
+const session = `Task { await PatchPilotData.shared.reportSession() }   // appVersion defaults to CFBundleShortVersionString`;
+
 export const metadata = docMetadata("/docs/sdk/swift", "Read signed remote config, feature flags and resource files in a native iOS app with the PatchPilotData Swift package.");
 
 const pkg = `dependencies: [.package(path: "../patchpilot-BE/sdk/swift")],
@@ -107,6 +109,20 @@ export default function SwiftSdkPage() {
           <code>changes</code> yields the active revision ID each time the values switch; nil means back to the embedded defaults, which is
           what a withdrawal does. State lives in Application Support under <code>PatchPilotData/&lt;appId&gt;/</code>, excluded from
           backups.
+        </p>
+      </DocSection>
+
+      <DocSection id="sessions" title="Sessions">
+        <CodeBlock code={session} label="swift" />
+        <p>
+          Call <code>reportSession()</code> once per launch to see this app in Insights: installations, weekly and monthly active, best time
+          to release, OS version, SDK version, channel, country and app version. It sends one session event with the embedded IDs, the
+          installation ID, the OS&apos;s major.minor version, the SDK version and the app version, and returns whether the delivery API took
+          it. It tries once; a failed report is dropped.
+        </p>
+        <p>
+          Nothing is sent unless you call it. The server keeps each report&apos;s country (never the address) unless the app&apos;s Country
+          setting is off, so declare approximate location in your privacy policy and store privacy labels first.
         </p>
       </DocSection>
 

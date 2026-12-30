@@ -40,7 +40,7 @@ export default function ExpoUpdatesComparePage() {
         <p>
           EAS Update is Expo&apos;s over-the-air service. It suits Expo apps and React Native apps that already use expo-updates and Expo
           modules. PatchPilot is for bare React Native apps without Expo, and puts signing on every plan, key rotation over the air, approvals
-          and automatic rollback into one release flow. EAS Update is mature and has a large ecosystem.
+          and on-device fallback into one release flow. EAS Update is mature and has a large ecosystem.
         </p>
       </PageIntro>
       <AtAGlance items={glance} />

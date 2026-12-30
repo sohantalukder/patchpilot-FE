@@ -93,8 +93,8 @@ function FallbackVisual() {
           <RotateCcw className="size-4" />
         </span>
         <span>
-          <span className="block font-medium">Back on the store build</span>
-          <span className="block text-xs text-muted-foreground">The build it got from the app store</span>
+          <span className="block font-medium">Back on the last good bundle</span>
+          <span className="block text-xs text-muted-foreground">The update it ran before, or the store bundle</span>
         </span>
         <ArrowLeft className="ml-auto size-4 text-success" />
       </div>
@@ -106,7 +106,7 @@ const rows: { title: string; body: string; points: string[]; visual: ReactNode }
   {
     title: "Signed bundles",
     body: "The CLI signs your Hermes bundle and changed assets with your content key before they leave your machine.",
-    points: ["Kept on the machine that signs, never in the console or CI logs.", "A device will not install an update without that signature."],
+    points: ["A device will not install an update without that signature."],
     visual: <SignVisual />,
   },
   {
@@ -117,7 +117,7 @@ const rows: { title: string; body: string; points: string[]; visual: ReactNode }
   },
   {
     title: "Automatic fallback",
-    body: "A device that can't start an update returns to the build it got from the app store.",
+    body: "An update that fails to start twice is set aside, and the app goes back to its last good bundle.",
     points: ["The app activates the update on next launch.", "Native code, native modules and permissions ship through the stores, never over the air."],
     visual: <FallbackVisual />,
   },

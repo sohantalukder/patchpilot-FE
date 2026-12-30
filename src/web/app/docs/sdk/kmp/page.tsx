@@ -6,6 +6,9 @@ import { DocSection } from "../../doc-section";
 import { Note } from "../../note";
 import { docMetadata } from "../../doc-metadata";
 
+const session = `// commonMain, once per launch
+scope.launch { data.reportSession() }`;
+
 export const metadata = docMetadata("/docs/sdk/kmp", "Read signed remote config, feature flags and resource files from Kotlin Multiplatform common code on Android and iOS.");
 
 const install = `// build.gradle.kts of your shared module
@@ -109,6 +112,20 @@ export default function KmpSdkPage() {
           <code>changes</code> is a <code>StateFlow</code> that emits a new snapshot after each switch or withdrawal. State lives in{" "}
           <code>filesDir/patchpilot-data/&lt;appId&gt;</code> on Android and in{" "}
           <code>Application Support/patchpilot-data/&lt;appId&gt;</code> on iOS, which is excluded from backup.
+        </p>
+      </DocSection>
+
+      <DocSection id="sessions" title="Sessions">
+        <CodeBlock code={session} label="kotlin" />
+        <p>
+          Call <code>reportSession()</code> once per launch to see this app in Insights: installations, weekly and monthly active, best time
+          to release, OS version, SDK version, channel, country and app version. It sends one session event with the embedded IDs, the
+          installation ID, the OS&apos;s major.minor version, the SDK version and the app version, and returns whether the delivery API took
+          it. It tries once; a failed report is dropped.
+        </p>
+        <p>
+          Nothing is sent unless you call it. The server keeps each report&apos;s country (never the address) unless the app&apos;s Country
+          setting is off, so declare approximate location in your privacy policy and store privacy labels first.
         </p>
       </DocSection>
 

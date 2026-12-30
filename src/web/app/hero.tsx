@@ -5,7 +5,7 @@ import { signUpUrl } from "./console-url";
 import { delay } from "./motion";
 import { UpdateScenario } from "./update-scenario";
 
-const platforms = ["React Native", "Flutter", "Android · Kotlin", "iOS · Swift", "Kotlin Multiplatform"];
+const platforms = ["Bare React Native", "Flutter", "Android · Kotlin", "iOS · Swift", "Kotlin Multiplatform"];
 
 /**
  * First viewport, dark in both themes: the promise, the two ways in and the supported platforms on the left, an
@@ -14,15 +14,11 @@ const platforms = ["React Native", "Flutter", "Android · Kotlin", "iOS · Swift
 export function Hero() {
   return (
     <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-zinc-950 text-zinc-50">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_80%_70%_at_70%_30%,#000_40%,transparent_100%)]"
-      />
       <div aria-hidden className="absolute top-[-14rem] right-[-10rem] -z-10 h-[40rem] w-[52rem] max-w-[200vw] rounded-full bg-[radial-gradient(closest-side,rgb(242_84_27/0.22),rgb(242_84_27/0.06)_55%,transparent)]" />
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pt-14 pb-40 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10 lg:pt-24 lg:pb-52">
         <div>
           <h1 id="hero-heading" className="fade-up text-[2.6rem] leading-[1.08] font-semibold tracking-[-0.025em] text-balance text-white sm:text-6xl lg:text-[3.6rem]">
-            Signed updates for React Native, Flutter and native apps. Keep the keys.
+            Signed code updates for bare React Native, and signed config for Flutter and native apps
           </h1>
           <p style={delay(100)} className="fade-up mt-7 max-w-xl text-lg leading-8 text-pretty text-zinc-400">
             Ship fixes between store releases. New JavaScript and assets for bare React Native; signed config, flags and
@@ -35,10 +31,10 @@ export function Hero() {
               <ArrowRight aria-hidden />
             </a>
             <a
-              href="/docs/quickstart"
+              href="/docs"
               className={buttonVariants({ size: "lg", variant: "outline", className: "h-11 border-white/20 bg-transparent px-6 text-zinc-50 hover:bg-white/10 hover:text-white dark:bg-transparent" })}
             >
-              Read the quickstart
+              Read the docs
             </a>
           </div>
           <ul style={delay(260)} className="fade-up mt-10 grid max-w-xl gap-3 text-sm text-zinc-400 sm:grid-cols-2">
@@ -48,7 +44,7 @@ export function Hero() {
             </li>
             <li className="flex items-start gap-2">
               <Undo2 aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
-              An update that fails to start goes back to the store build.
+              An update that fails to start goes back to the last good bundle.
             </li>
           </ul>
           <div style={delay(320)} className="fade-up mt-8 flex max-w-xl flex-wrap items-center gap-2 border-t border-white/10 pt-6 text-sm">

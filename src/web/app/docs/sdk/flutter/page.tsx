@@ -6,6 +6,8 @@ import { DocSection } from "../../doc-section";
 import { Note } from "../../note";
 import { docMetadata } from "../../doc-metadata";
 
+const session = `PatchPilotData.instance.reportSession();`;
+
 export const metadata = docMetadata("/docs/sdk/flutter", "Read signed remote config, feature flags and resource files in a Flutter app with the patchpilot_data plugin.");
 
 const pubspec = `dependencies:
@@ -125,6 +127,20 @@ export default function FlutterSdkPage() {
         <p>
           Each read of <code>changes</code> opens a new stream that starts with the current revision ID. Use{" "}
           <code>asBroadcastStream()</code> to share one.
+        </p>
+      </DocSection>
+
+      <DocSection id="sessions" title="Sessions">
+        <CodeBlock code={session} label="dart" />
+        <p>
+          Call <code>reportSession()</code> once per launch to see this app in Insights: installations, weekly and monthly active, best time
+          to release, OS version, SDK version, channel, country and app version. It sends one session event with the embedded IDs, the
+          installation ID, the OS&apos;s major.minor version, the SDK version and the app version, and returns whether the delivery API took
+          it. It tries once; a failed report is dropped.
+        </p>
+        <p>
+          Nothing is sent unless you call it. The server keeps each report&apos;s country (never the address) unless the app&apos;s Country
+          setting is off, so declare approximate location in your privacy policy and store privacy labels first.
         </p>
       </DocSection>
 

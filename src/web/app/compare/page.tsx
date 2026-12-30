@@ -69,9 +69,9 @@ const kmp = matrixFrom(ours({ label: "Kotlin Multiplatform SDK", href: "/docs/sd
 const store = matrixFrom(ours({ label: "Store releases", href: "/docs/store-releases" }), storeColumns, patchpilotStore, storeCompetitors);
 
 const glance = [
-  "React Native apps get signed code updates. Flutter, Kotlin, Swift and Kotlin Multiplatform apps get signed config, flags and resources, never code.",
+  "Bare React Native apps get signed code updates. Flutter, Kotlin, Swift and Kotlin Multiplatform apps get signed config, flags and resources, never code.",
   "Only people who hold your keys can publish an update or a data revision. The server cannot sign one or start a rollout on its own.",
-  "Google Play and App Store releases, with a second approver for production steps, run from the same account.",
+  "Google Play and App Store releases run from the same account, with an optional second approver for production steps (enforced when the store key is saved in PatchPilot).",
   "Shorebird pushes Dart code, and Firebase, LaunchDarkly, ConfigCat and Statsig go much further on targeting and experiments. Each tab below says where the others are stronger.",
 ];
 

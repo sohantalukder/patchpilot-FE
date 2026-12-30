@@ -95,9 +95,9 @@ export default function StorePolicyPage() {
           Google Play policies.
         </p>
         <p>
-          Google&apos;s example names JavaScript in a webview or a browser. It does not mention React Native. Shipping a React Native
-          bundle under the interpreter exception is common practice across the industry. That is our reading and other vendors&apos;, and
-          Google can read it differently.
+          Google&apos;s example names JavaScript in a webview or a browser. It does not mention React Native. PatchPilot ships Hermes
+          bytecode, which the Hermes interpreter runs. We read that as interpreted code under both stores&apos; rules. That reading
+          hasn&apos;t had an independent review, and the stores decide.
         </p>
       </DocSection>
 

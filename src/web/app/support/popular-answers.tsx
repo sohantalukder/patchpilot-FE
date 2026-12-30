@@ -6,7 +6,7 @@ export const answers = [
   { href: "/docs/faq#store-rules", title: "Do Apple and Google allow over-the-air updates?" },
   { href: "/docs/faq#offline", title: "What happens offline, or if a download fails?" },
   { href: "/docs/signing#two-keys", title: "How do the two signing keys work?" },
-  { href: "/docs/troubleshooting#fell-back", title: "Why did a device go back to the store build?" },
+  { href: "/docs/troubleshooting#fell-back", title: "Why did a device go back to an earlier bundle?" },
   { href: "/docs/signing#lost-keys", title: "What if a signing key is lost or leaked?" },
 ];
 
@@ -15,7 +15,7 @@ export function PopularAnswers() {
   return (
     <section aria-labelledby="answers-heading" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-20">
       <h2 id="answers-heading" className="text-3xl font-semibold tracking-tight text-balance">
-        Popular answers
+        Common questions
       </h2>
       <ul className="mt-6 grid border-t md:grid-cols-2 md:gap-x-10">
         {answers.map((a) => (

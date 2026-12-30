@@ -14,7 +14,7 @@ export function Limits() {
   return (
     <section id="limits" aria-labelledby="limits-heading" className="scroll-mt-20 border-t py-20 lg:py-28">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
-        <SectionHeading id="limits" title="What it will not do." lead="Over-the-air updates have hard edges. These are ours." />
+        <SectionHeading id="limits" title="What PatchPilot will not do." lead="Over-the-air updates have limits. These are the ones that apply here." />
         <dl className="divide-y rounded-xl border bg-card shadow-xs">
           {limits.map((l) => (
             <div key={l.q} className="flex gap-4 p-5 sm:p-6">

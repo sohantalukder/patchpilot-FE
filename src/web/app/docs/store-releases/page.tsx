@@ -54,7 +54,8 @@ export default function Page() {
           The <code>patchpilot store</code> commands upload your store build and move it through Google Play or App Store Connect with your
           own store key. The <code>.aab</code> or <code>.ipa</code> and the key go straight from your machine or CI to Google or Apple.
           PatchPilot receives only a report of what changed, and the app&apos;s <strong>Store</strong> page in the console shows it. This
-          works for every framework: React Native, Flutter, native and Kotlin Multiplatform apps.
+          works for every supported framework: bare React Native, Flutter, native and Kotlin Multiplatform apps. The store commands have
+          been tested against simulated Google Play and App Store Connect APIs, not yet the live ones.
         </p>
         <p>
           You can also save the key in PatchPilot. The console then reads live status from the store every 30 minutes and lets release

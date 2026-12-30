@@ -50,9 +50,6 @@ export function PlatformCoverage() {
               <tr key={p.id}>
                 <th scope="row" className={`${sticky} min-w-64 px-5 py-4 align-top font-normal`}>
                   <span className="flex items-start gap-3">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg border bg-background">
-                      <p.Mark aria-hidden className="size-4 text-muted-foreground" strokeWidth={1.75} />
-                    </span>
                     <span className="min-w-0">
                       <span className="block font-semibold text-foreground">{p.name}</span>
                       <span className="mt-1 block max-w-[38ch] leading-5 text-pretty text-muted-foreground">{p.scope}</span>

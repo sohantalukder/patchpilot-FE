@@ -4,12 +4,13 @@ const steps = [
   { title: "Sign the bundle", body: "The CLI uploads your Hermes bundle and changed assets and signs them with your content key." },
   { title: "Deploy to a channel", body: "Choose staging or production in the console. Protected channels wait for a teammate to approve." },
   { title: "Sign each rollout step", body: "Every step, from the first few percent to everyone, is signed with your deployment key." },
-  { title: "Devices verify, then switch", body: "The app checks both signatures, activates the update on next launch, and returns to the store build if it fails." },
+  { title: "Devices verify, then switch", body: "The app checks both signatures, activates the update on next launch, and returns to its last good bundle if it fails." },
 ];
 
 const commands = [
-  { comment: "Sign and upload an update with your content key", cmd: "patchpilot update create --platform android --bundle index.android.bundle --assets assets --key content.pem" },
-  { comment: "Sign the next rollout step with your deployment key", cmd: "patchpilot deploy sign <deployment id> --key <deployment key>" },
+  { comment: "Build the Hermes bundle and its assets", cmd: "patchpilot bundle --platform android" },
+  { comment: "Sign and upload an update with your content key", cmd: "patchpilot update create --platform android --bundle build/patchpilot/android/bundle/index.android.bundle --assets build/patchpilot/android/assets --key content.pem" },
+  { comment: "Prepare and sign the next rollout step with your deployment key", cmd: "patchpilot deploy step <deployment id> --percent 25 --key deploy.pem" },
 ];
 
 /** How an update gets from your machine to a device: numbered steps beside the CLI commands that do it. */

@@ -22,8 +22,8 @@ export function SecurityModel() {
     <section id="security" aria-labelledby="security-heading" className="scroll-mt-20 border-t py-20 lg:py-28">
       <SectionHeading
         id="security"
-        title="Two keys. Both stay with you."
-        lead="Two independent authorization layers. Access to PatchPilot alone cannot ship an update; it also takes your keys."
+        title="Two keys that stay with you."
+        lead="Access to PatchPilot alone cannot ship an update. Publishing also takes your content key and your deployment key."
       />
       <div className="mt-12 grid gap-4 md:grid-cols-2">
         {keys.map((k) => (
@@ -35,10 +35,10 @@ export function SecurityModel() {
               <h3 className="font-semibold">{k.name}</h3>
             </div>
             <p className="mt-4 leading-7 text-muted-foreground text-pretty">{k.body}</p>
-            <p className="mt-4 text-sm font-medium">Kept on the machine that signs, never in the console or CI logs.</p>
           </div>
         ))}
       </div>
+      <p className="mt-4 text-sm font-medium">Both keys stay on the machine that signs, never in the console or CI logs.</p>
       <div className="mt-4">
         <TwoKeyDiagram />
       </div>

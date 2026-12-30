@@ -45,7 +45,7 @@ const notSupported = [
   "Native code, native modules, permissions or React Native itself",
   "Getting around app store review or the stores' rules",
   "Apps built without the PatchPilot SDK",
-  "Hiding update content: it is tamper-proof, not secret",
+  "Hiding update content: it is signed, so devices refuse altered files, but anyone with the app's IDs can download it",
 ];
 
 function FactList({ items, yes }: { items: string[]; yes: boolean }) {

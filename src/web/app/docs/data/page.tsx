@@ -250,7 +250,10 @@ export default function DataPage() {
           <li>Adding a key needs a new schema major, and builds embedded with the old major stop getting new data.</li>
           <li>Resources can&apos;t be removed.</li>
           <li>Schemas and revisions aren&apos;t in the organization export. Data deployments are.</li>
-          <li>Guardrails work for updates only. Data sends no device events.</li>
+          <li>
+            Guardrails work for code updates only. The data SDKs send nothing unless the app calls <code>reportSession()</code>, which sends one
+            session event per launch for Insights.
+          </li>
           <li>Data isn&apos;t billed and doesn&apos;t count toward activations.</li>
         </ul>
       </DocSection>

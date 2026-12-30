@@ -16,15 +16,15 @@ describe("SiteHeader", () => {
     render(<Header />);
   }
 
-  it("offers Sign in and Sign up when a console is configured", async () => {
+  it("offers Sign in and Create an account when a console is configured", async () => {
     await renderWith("https://app.example.com");
     expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("https://app.example.com/api/v1/auth/login?returnTo=%2F");
-    expect(screen.getByRole("link", { name: "Sign up" }).getAttribute("href")).toMatch(/signup=true$/);
+    expect(screen.getByRole("link", { name: "Create an account" }).getAttribute("href")).toMatch(/signup=true$/);
   });
 
-  it("always shows Sign in and Sign up, pointing at the local console in development", async () => {
+  it("always shows Sign in and Create an account, pointing at the local console in development", async () => {
     await renderWith("");
-    expect(screen.getByRole("link", { name: "Sign up" }).getAttribute("href")).toBe("http://127.0.0.1:3000/api/v1/auth/login?returnTo=%2F&signup=true");
+    expect(screen.getByRole("link", { name: "Create an account" }).getAttribute("href")).toBe("http://127.0.0.1:3000/api/v1/auth/login?returnTo=%2F&signup=true");
     expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
   });
 

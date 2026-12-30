@@ -37,10 +37,6 @@ function Conversation() {
 export function SupportHero() {
   return (
     <section aria-labelledby="support-heading" className="relative isolate overflow-hidden border-b border-white/10 bg-zinc-950 text-zinc-50">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_70%_40%,#000_40%,transparent_100%)]"
-      />
       <div aria-hidden className="absolute top-[-14rem] right-[-10rem] -z-10 h-[32rem] w-[48rem] max-w-[200vw] rounded-full bg-[radial-gradient(closest-side,rgb(242_84_27/0.22),rgb(242_84_27/0.06)_55%,transparent)]" />
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-24">
         <div>

@@ -7,6 +7,8 @@ import { Note } from "../../note";
 import { EmbeddedFile } from "../embedded-file";
 import { docMetadata } from "../../doc-metadata";
 
+const session = `lifecycleScope.launch { data.reportSession() }`;
+
 export const metadata = docMetadata("/docs/sdk/kotlin", "Read signed remote config, feature flags and resource files in an Android or JVM app with the PatchPilot Kotlin data SDK.");
 
 const install = `// settings.gradle.kts: either the local Maven repository...
@@ -106,6 +108,20 @@ export default function KotlinSdkPage() {
         <p>
           <code>changes</code> is a <code>StateFlow</code> of snapshots that emits after each switch or withdrawal. A withdrawal puts the app
           back on the embedded defaults. State lives in <code>filesDir/patchpilot-data/&lt;appId&gt;</code>.
+        </p>
+      </DocSection>
+
+      <DocSection id="sessions" title="Sessions">
+        <CodeBlock code={session} label="kotlin" />
+        <p>
+          Call <code>reportSession()</code> once per launch to see this app in Insights: installations, weekly and monthly active, best time
+          to release, OS version, SDK version, channel, country and app version. It sends one session event with the embedded IDs, the
+          installation ID, the OS&apos;s major.minor version, the SDK version and the app version, and returns whether the delivery API took
+          it. It tries once; a failed report is dropped.
+        </p>
+        <p>
+          Nothing is sent unless you call it. The server keeps each report&apos;s country (never the address) unless the app&apos;s Country
+          setting is off, so declare approximate location in your privacy policy and store privacy labels first.
         </p>
       </DocSection>
 

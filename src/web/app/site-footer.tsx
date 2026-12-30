@@ -40,13 +40,8 @@ function ClosingCta() {
   return (
     <div className="mx-auto mb-20 max-w-6xl px-4 sm:px-6">
       <div className="reveal relative isolate overflow-hidden rounded-3xl bg-zinc-950 px-6 py-16 text-center text-zinc-50 ring-1 ring-white/10 sm:px-12 sm:py-24">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_60%_70%_at_50%_100%,#000_40%,transparent_100%)]"
-        />
-        <div aria-hidden className="absolute bottom-[-12rem] left-1/2 -z-10 h-[24rem] w-[48rem] max-w-[200vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(242_84_27/0.3),rgb(242_84_27/0.08)_60%,transparent)]" />
         <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">Ship fixes without handing over your keys.</h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-zinc-300">The security model is published. Read it before you ship.</p>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-zinc-300">Read the security model before you ship.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <a href={signUpUrl} className={buttonVariants({ size: "lg", className: "h-11 bg-white px-6 text-zinc-950 hover:bg-zinc-200" })}>
             Create an account

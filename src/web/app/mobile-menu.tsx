@@ -32,7 +32,7 @@ export function MobileMenu({ links }: { links: Link[] }) {
           <a href={signInUrl}>Sign in</a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="h-10 font-medium">
-          <a href={signUpUrl}>Sign up</a>
+          <a href={signUpUrl}>Create an account</a>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

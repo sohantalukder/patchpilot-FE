@@ -40,7 +40,7 @@ export default function CodePushComparePage() {
         <p>
           Microsoft retired App Center CodePush on 31 March 2025. Bitrise CodePush, Revopush, Stallion and self-hosted options such as
           Hot Updater and code-push-server forks now fill the gap. PatchPilot is a separate system for bare React Native, with signing on
-          every plan, keys that rotate over the air, and approvals and automatic rollback in the same release flow.
+          every plan, keys that rotate over the air, and approvals and on-device fallback in the same release flow.
         </p>
       </PageIntro>
       <AtAGlance items={glance} />

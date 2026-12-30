@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 
 import { TwoKeyDiagram } from "../../two-key-diagram";
 import { KeyChainDiagram } from "../../visuals/key-chain-diagram";
@@ -47,7 +49,7 @@ export default function SigningPage() {
           "Two keys you hold: the content key signs updates, the deployment key signs rollout steps.",
           "A trust root lists your public keys. Devices trust only the root in their store build and roots that chain to it.",
           "Each new root is signed by a threshold of the previous root keys and of its own.",
-          "PatchPilot never holds a private key and refuses any request that contains one.",
+          "PatchPilot never holds your signing keys, and its signing endpoints refuse any request that contains a private key.",
           "Lose a threshold of root keys and you need a store release with a new embedded root.",
         ]}
       />
@@ -127,7 +129,7 @@ patchpilot root push root.env.json`}
         </ul>
         <h3>It cannot</h3>
         <ul>
-          <li>sign an update or a rollout step: it never holds your private keys, and it refuses any request that contains one;</li>
+          <li>sign an update or a rollout step: it never holds your signing keys, and its signing endpoints refuse any request that contains a private key;</li>
           <li>change a signed update or a published step;</li>
           <li>roll out further than the step you signed, or past the maximum the approval covers;</li>
           <li>make a device run anything that does not verify against the root in its store build.</li>
@@ -196,7 +198,11 @@ patchpilot root push root.env.json`}
             </tbody>
           </table>
         </div>
-        <p>PatchPilot will never ask for a private key, and the API refuses any request that contains one.</p>
+        <p>
+          PatchPilot never asks for your update or data signing keys, and the signing endpoints refuse any request that contains a private
+          key. The one key you may choose to save is a Play or App Store Connect key for store releases, which PatchPilot stores sealed (see{" "}
+          <Link href="/docs/store-releases">Store releases</Link>).
+        </p>
       </DocSection>
     </DocPage>
   );

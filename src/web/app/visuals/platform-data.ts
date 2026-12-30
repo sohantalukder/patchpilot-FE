@@ -1,4 +1,4 @@
-import { Atom, Ban, Bot, CircleCheck, Database, Feather, Layers, type LucideIcon, Smartphone, TabletSmartphone } from "lucide-react";
+import { Ban, CircleCheck, Database, type LucideIcon } from "lucide-react";
 
 /** What PatchPilot can send to an app, in display order. */
 export const capabilities = [
@@ -23,7 +23,6 @@ const data: Capability[] = ["config", "flags", "resources", "store"];
 export type Platform = {
   id: string;
   name: string;
-  Mark: LucideIcon;
   scope: string;
   gets: Capability[];
   status: PlatformStatus;
@@ -35,7 +34,6 @@ export const platforms: Platform[] = [
   {
     id: "react-native",
     name: "Bare React Native",
-    Mark: Atom,
     scope: "Signed Hermes bundles and assets, plus config, flags and resources through the React Native data SDK. Android and iOS.",
     gets: ["code", ...data],
     status: building,
@@ -44,7 +42,6 @@ export const platforms: Platform[] = [
   {
     id: "flutter",
     name: "Flutter",
-    Mark: Feather,
     scope: "Signed config, flags and resources through the native SDKs. No Dart code.",
     gets: data,
     status: dataSdk,
@@ -53,7 +50,6 @@ export const platforms: Platform[] = [
   {
     id: "kotlin",
     name: "Native Android and JVM (Kotlin)",
-    Mark: Bot,
     scope: "Signed config, flags and resources the app reads at run time. No native code.",
     gets: data,
     status: dataSdk,
@@ -62,7 +58,6 @@ export const platforms: Platform[] = [
   {
     id: "swift",
     name: "Native iOS (Swift)",
-    Mark: Smartphone,
     scope: "Signed config, flags and resources the app reads at run time. No native code.",
     gets: data,
     status: dataSdk,
@@ -71,7 +66,6 @@ export const platforms: Platform[] = [
   {
     id: "kmp",
     name: "Kotlin Multiplatform",
-    Mark: Layers,
     scope: "The Kotlin data SDK from shared code, on Android and iOS. No native code.",
     gets: data,
     status: dataSdk,
@@ -80,7 +74,6 @@ export const platforms: Platform[] = [
   {
     id: "expo",
     name: "Expo",
-    Mark: TabletSmartphone,
     scope: "PatchPilot has no Expo dependency or protocol, so Expo apps are not supported.",
     gets: [],
     status: unsupported,

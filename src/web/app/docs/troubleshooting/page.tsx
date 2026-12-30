@@ -151,7 +151,7 @@ export default function TroubleshootingPage() {
         </p>
       </DocSection>
 
-      <DocSection id="fell-back" title="The device went back to the store build">
+      <DocSection id="fell-back" title="The device went back to an earlier bundle">
         <ul>
           <li>
             The app did not call <code>markHealthy()</code>, or crashed within 5 seconds of calling it. An update that starts twice without
