@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { BarList } from "./bar-list";
@@ -12,5 +12,14 @@ describe("BarList", () => {
     expect(screen.getByText("Downloaded")).toBeTruthy();
     expect(screen.getByText("(50%)")).toBeTruthy();
     expect((container.querySelector("[style]") as HTMLElement).style.width).toBe("50%");
+  });
+
+  it("shows the first rows, then all of them, and never draws a bar past the scale", () => {
+    const rows = [1, 2, 3].map((n) => ({ key: `r${n}`, label: `Row ${n}`, value: n * 10 }));
+    const { container } = render(<BarList label="Rows" of={15} limit={2} rows={rows} />);
+    expect(screen.queryByText("Row 3")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show all 3" }));
+    expect(screen.getByText("Row 3")).toBeTruthy();
+    expect(Array.from(container.querySelectorAll<HTMLElement>("[style]")).map((e) => e.style.width)).toEqual(["66.6667%", "100%", "100%"]);
   });
 });

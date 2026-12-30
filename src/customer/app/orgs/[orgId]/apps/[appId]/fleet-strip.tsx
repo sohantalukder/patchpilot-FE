@@ -55,7 +55,7 @@ export function FleetStrip({ orgId, appId, deployments }: { orgId: string; appId
         <Figure label="Activations this month" value={compact(activations)} note="Billed once per installation and update" />
       </dl>
       <div className="border-t px-5 py-4">
-        <DailyColumns points={dailyTotals(points, DAYS)} unit={["installation", "installations"]} label={`Active installations per day, last ${DAYS} days`} />
+        <DailyColumns partial points={dailyTotals(points, DAYS)} unit={["installation", "installations"]} label={`Active installations per day, last ${DAYS} days`} />
         <p className="mt-2 text-xs text-muted-foreground">
           Active installations per day.{kept ? ` Your plan shows the last ${kept} days.` : ""}
           {updated ? (

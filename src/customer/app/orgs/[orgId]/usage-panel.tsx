@@ -85,7 +85,6 @@ export function UsagePanel({ orgId, usage: u, apps, canReadBilling }: { orgId: s
           {top.length ? (
             <BarList
               label="Activations per app this month"
-              of={Number(top[0]!.activations)}
               rows={[
                 ...top.map((a) => ({ key: a.appId, label: name.get(a.appId) ?? "An app", value: Number(a.activations) })),
                 ...(rest ? [{ key: "rest", label: "Other apps", value: rest }] : []),

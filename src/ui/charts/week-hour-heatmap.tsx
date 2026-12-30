@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { ChartValues } from "./chart-values";
+
 /** One UTC hour's count, as the API sends it. */
 export type HourCount = { day: string; hour: number; count: number };
 
@@ -44,7 +46,7 @@ export function extremes(grid: number[][]): { low: [number, number]; high: [numb
 
 /**
  * A weekday-by-hour grid in the viewer's time zone, one hue from light to dark. A readout names the hovered or focused
- * cell, a line names the quietest and busiest hours, and a visually hidden table carries every value.
+ * or tapped cell, a line names the quietest and busiest hours, and "Show values" opens a table with every value.
  */
 export function WeekHourHeatmap({ points, unit, label, timeZone }: { points: HourCount[]; unit: [string, string]; label: string; /** Defaults to the viewer's. */ timeZone?: string }) {
   const [active, setActive] = useState<[number, number] | null>(null);
@@ -71,8 +73,13 @@ export function WeekHourHeatmap({ points, unit, label, timeZone }: { points: Hou
           </span>
         )}
       </p>
-      <div className="overflow-x-auto">
-        <div role="img" aria-label={label} className="grid min-w-[480px] grid-cols-[2.5rem_repeat(24,minmax(0,1fr))] gap-0.5 text-[11px] text-muted-foreground" onMouseLeave={() => setActive(null)}>
+      <div>
+        <div
+          role="img"
+          aria-label={label}
+          className="grid touch-pan-y grid-cols-[2rem_repeat(24,minmax(0,1fr))] gap-px text-[11px] text-muted-foreground sm:gap-0.5"
+          onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+        >
           {grid.map((row, d) => (
             <div key={d} className="contents">
               <span className="self-center">{short[d]}</span>
@@ -81,9 +88,9 @@ export function WeekHourHeatmap({ points, unit, label, timeZone }: { points: Hou
                   key={h}
                   tabIndex={0}
                   aria-label={`${days[d]}, ${hourRange(h)}: ${count(v)}`}
-                  onMouseEnter={() => setActive([d, h])}
+                  onPointerEnter={() => setActive([d, h])}
+                  onPointerDown={() => setActive([d, h])}
                   onFocus={() => setActive([d, h])}
-                  onBlur={() => setActive(null)}
                   className={`aspect-square rounded-[3px] outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring ${v === 0 ? "bg-muted" : ""}`}
                   style={v === 0 ? undefined : { background: `color-mix(in oklab, var(--chart-1) ${Math.round(15 + 85 * (v / max))}%, transparent)` }}
                 />
@@ -92,8 +99,10 @@ export function WeekHourHeatmap({ points, unit, label, timeZone }: { points: Hou
           ))}
           <span />
           {Array.from({ length: 24 }, (_, h) => (
-            <span key={h} className="text-center">
-              {h % 6 === 0 ? new Date(2026, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" }) : ""}
+            <span key={h} className="relative h-4">
+              {h % 6 === 0 ? (
+                <span className="absolute left-0 whitespace-nowrap">{new Date(2026, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" })}</span>
+              ) : null}
             </span>
           ))}
         </div>
@@ -108,7 +117,7 @@ export function WeekHourHeatmap({ points, unit, label, timeZone }: { points: Hou
           More
         </span>
       </figcaption>
-      <div className="sr-only">
+      <ChartValues>
         <table>
           <caption>{label}</caption>
           <thead>
@@ -132,7 +141,7 @@ export function WeekHourHeatmap({ points, unit, label, timeZone }: { points: Hou
             ))}
           </tbody>
         </table>
-      </div>
+      </ChartValues>
     </figure>
   );
 }

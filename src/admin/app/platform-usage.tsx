@@ -42,7 +42,7 @@ function Totals({ days }: { days: { day: string; activeInstallations: bigint; ap
       </div>
       <div className={`${panelClass} p-5`}>
         <h3 className="mb-3 text-sm font-medium">Active installations, last {DAYS} days</h3>
-        <DailyColumns points={points} unit={["installation", "installations"]} label={`Platform active installations per day, last ${DAYS} days`} />
+        <DailyColumns partial points={points} unit={["installation", "installations"]} label={`Platform active installations per day, last ${DAYS} days`} />
       </div>
     </div>
   );
