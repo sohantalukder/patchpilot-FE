@@ -8,11 +8,12 @@ import { useDebouncedValue } from "@patchpilot/ui/hooks/use-debounced-value";
 import { Pager, usePageTokens } from "@patchpilot/ui/pager";
 import { SearchField } from "@patchpilot/ui/search-field";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { CreateOrganizationForm } from "./create-organization-form";
+import { OrganizationActionsMenu } from "./organization-actions-menu";
+import { RestoreOrganization } from "./restore-organization";
 import { api } from "./api";
 import { formatTimestamp } from "./dates";
 import { organizationsKey } from "./organization-list-query";
@@ -65,11 +66,15 @@ export function OrganizationList() {
                   <li key={org.id} className={`group relative p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-md ${panelClass}`}>
                     <div className="flex items-start justify-between gap-3">
                       <Initial name={org.name} shape="circle" className="size-10 text-sm" />
-                      <ArrowUpRight aria-hidden className="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      {org.deleteTime ? <RestoreOrganization org={org} /> : <OrganizationActionsMenu org={org} />}
                     </div>
-                    <Link href={routes.org(org.id)} className="mt-4 block truncate font-semibold after:absolute after:inset-0 after:rounded-xl">
-                      {org.name}
-                    </Link>
+                    {org.deleteTime ? (
+                      <p className="mt-4 truncate font-semibold">{org.name}</p>
+                    ) : (
+                      <Link href={routes.org(org.id)} className="mt-4 block truncate font-semibold after:absolute after:inset-0 after:rounded-xl">
+                        {org.name}
+                      </Link>
+                    )}
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                       <Badge variant="neutral">{roleLabel(org.myRole)}</Badge>
                       {created ? (

@@ -16,6 +16,8 @@ import { api } from "../../../api";
 import { formatTimestamp } from "../../../dates";
 import { listStyle } from "../../../list-styles";
 import { organizationsKey } from "../../../organization-list-query";
+import { OrganizationActionsMenu } from "../../../organization-actions-menu";
+import { RestoreOrganization } from "../../../restore-organization";
 import { roleLabel } from "../../../role-label";
 import { routes } from "../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../session";
@@ -60,12 +62,19 @@ export function YourOrganizations({ currentId }: { currentId: string }) {
                     ) : null}
                   </p>
                 </div>
-                {current ? (
-                  <Badge variant="neutral">Current</Badge>
+                {o.deleteTime ? (
+                  <RestoreOrganization org={o} />
                 ) : (
-                  <Link href={routes.org(o.id)} className={buttonClass.secondary} aria-label={`Switch to ${o.name}`}>
-                    Switch
-                  </Link>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    {current ? (
+                      <Badge variant="neutral">Current</Badge>
+                    ) : (
+                      <Link href={routes.org(o.id)} className={buttonClass.secondary} aria-label={`Switch to ${o.name}`}>
+                        Switch
+                      </Link>
+                    )}
+                    <OrganizationActionsMenu org={o} />
+                  </div>
                 )}
               </li>
             );

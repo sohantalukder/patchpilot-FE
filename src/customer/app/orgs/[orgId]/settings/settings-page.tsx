@@ -3,8 +3,11 @@
 import { Section } from "@patchpilot/ui/page";
 
 import { CreateOrganizationForm } from "../../../create-organization-form";
+import { Role } from "@patchpilot/api/customer";
+
 import { canManage } from "../../../permissions";
 import { RenameOrganizationForm } from "../rename-organization-form";
+import { DeleteOrganization } from "./delete-organization";
 import { OrganizationProfile } from "./organization-profile";
 import { SettingsScreen } from "./settings-screen";
 import { YourOrganizations } from "./your-organizations";
@@ -25,6 +28,7 @@ export function SettingsPage({ orgId }: { orgId: string }) {
           <Section id="create-org" title="Create an organization" description="Start a separate space for another team or client, with its own apps, members and plan. You'll be its owner.">
             <CreateOrganizationForm />
           </Section>
+          {org.myRole === Role.OWNER ? <DeleteOrganization org={org} /> : null}
         </div>
       )}
     </SettingsScreen>

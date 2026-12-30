@@ -5,6 +5,7 @@ import { SessionGate } from "../../../session-gate";
 import { ok, renderWithClient, reply, resetApi } from "../../../test-utils";
 import { SettingsPage } from "./settings-page";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }) }));
 vi.mock("../../../api", async () => ({ api: (await import("../../../test-utils")).testApi }));
 
 beforeEach(resetApi);
@@ -43,6 +44,7 @@ describe("SettingsPage", () => {
     expect(within(list).getByText("Current")).toBeTruthy();
     expect(within(list).getByRole("link", { name: "Switch to Globex" }).getAttribute("href")).toBe("/orgs/o2");
     expect(screen.queryByRole("button", { name: "Save name" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Delete organization…" })).toBeNull();
     expect(screen.getByRole("button", { name: "Create organization" })).toBeTruthy();
   });
 });
