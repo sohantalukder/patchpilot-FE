@@ -14,6 +14,10 @@ type Props = {
   label: string;
   /** The last day is still being counted (today): its column is lighter and its readout says "so far". */
   partial?: boolean;
+  /** Names a slot; days by default, so the same chart can show hours. */
+  labelOf?: (day: Day) => string;
+  /** Vertical rules at slots, such as the first event of a release. */
+  markers?: { at: number; label: string }[];
 };
 
 const H = 160;
@@ -24,7 +28,7 @@ const GAP = 2;
  * Daily columns for one measure: a recessive baseline and top line, one column per day, and a readout line that
  * shows the hovered, tapped or focused day (the latest otherwise). "Show values" opens a table with every number.
  */
-export function DailyColumns({ points, unit, label, partial = false }: Props) {
+export function DailyColumns({ points, unit, label, partial = false, labelOf = dayLabel, markers = [] }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(1, ...points.map((p) => p.value));
   const at = active ?? points.length - 1;
@@ -41,7 +45,7 @@ export function DailyColumns({ points, unit, label, partial = false }: Props) {
             <span className="font-medium">{count(shown.value)}</span>
             <span className="text-muted-foreground">
               {" "}
-              on {dayLabel(shown.day)}
+              on {labelOf(shown.day)}
               {soFar(at) ? " (so far)" : ""}
             </span>
           </>
@@ -63,7 +67,7 @@ export function DailyColumns({ points, unit, label, partial = false }: Props) {
                   height={H}
                   fill="transparent"
                   tabIndex={0}
-                  aria-label={`${dayLabel(p.day)}${soFar(i) ? " so far" : ""}: ${count(p.value)}`}
+                  aria-label={`${labelOf(p.day)}${soFar(i) ? " so far" : ""}: ${count(p.value)}`}
                   className="outline-none focus-visible:fill-foreground/10"
                   onPointerEnter={() => setActive(i)}
                   onPointerDown={() => setActive(i)}
@@ -72,14 +76,26 @@ export function DailyColumns({ points, unit, label, partial = false }: Props) {
               </g>
             );
           })}
+          {markers.map((m) => (
+            <line key={m.label} x1={m.at * SLOT} x2={m.at * SLOT} y1={0} y2={H} className="stroke-info" strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          ))}
           <line x1={0} x2={width} y1={H - 0.5} y2={H - 0.5} className="stroke-border" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         </svg>
       </div>
+      {markers.length > 0 ? (
+        <ul aria-label="Releases on the chart" className="flex flex-wrap gap-x-3 text-xs text-info">
+          {markers.map((m) => (
+            <li key={m.label}>
+              {m.label} from {labelOf(points[m.at]?.day ?? "")}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {points.length > 0 ? (
         <figcaption className="flex justify-between text-xs text-muted-foreground">
-          <span>{dayLabel(points[0]!.day)}</span>
-          {points.length > 2 ? <span>{dayLabel(points[Math.floor((points.length - 1) / 2)]!.day)}</span> : null}
-          <span>{dayLabel(points[points.length - 1]!.day)}</span>
+          <span>{labelOf(points[0]!.day)}</span>
+          {points.length > 2 ? <span>{labelOf(points[Math.floor((points.length - 1) / 2)]!.day)}</span> : null}
+          <span>{labelOf(points[points.length - 1]!.day)}</span>
         </figcaption>
       ) : null}
       <ChartValues>
@@ -95,7 +111,7 @@ export function DailyColumns({ points, unit, label, partial = false }: Props) {
           {points.map((p, i) => (
             <tr key={p.day}>
               <td>
-                {dayLabel(p.day)}
+                {labelOf(p.day)}
                 {soFar(i) ? " (so far)" : ""}
               </td>
               <td>{p.value.toLocaleString("en-US")}</td>

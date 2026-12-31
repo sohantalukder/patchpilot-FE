@@ -20,6 +20,12 @@ describe("DailyColumns", () => {
     expect(screen.getByText("1 installation")).toBeTruthy();
   });
 
+  it("names slots with a custom label and lists release markers", () => {
+    render(<DailyColumns points={points} unit={["event", "events"]} label="Events" labelOf={(d) => `slot ${d.slice(8)}`} markers={[{ at: 1, label: "4.2.0" }]} />);
+    expect(screen.getByLabelText("slot 24: 1 event")).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Releases on the chart" }).textContent).toBe("4.2.0 from slot 24");
+  });
+
   it("carries every value in a table for screen readers", () => {
     render(<DailyColumns points={points} unit={["installation", "installations"]} label="Installations per day" />);
     expect(screen.getAllByRole("row")).toHaveLength(4);
