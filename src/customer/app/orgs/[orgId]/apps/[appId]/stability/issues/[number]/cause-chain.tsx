@@ -1,4 +1,5 @@
-import type { ErrorException, SourceContext, StackFrame } from "@patchpilot/api/customer";
+import type { ErrorException, ErrorThread, SourceContext, StackFrame } from "@patchpilot/api/customer";
+import { Badge } from "@patchpilot/ui/components/badge";
 import { panelClass } from "@patchpilot/ui/page";
 
 import { DeviceText } from "../../device-text";
@@ -40,6 +41,61 @@ function Frame({ frame, open }: { frame: StackFrame; open: boolean }) {
   );
 }
 
+/** Frames, innermost first: in-app frames stand out, runs of library frames fold away, and `top` opens its source. */
+function FrameList({ frames, top, label }: { frames: StackFrame[]; top?: StackFrame; label: string }) {
+  return (
+    <ol aria-label={label} className="py-1">
+      {frameRuns(frames).map((run, r) =>
+        run.inApp ? (
+          run.frames.map((f, k) => <Frame key={`${r}-${k}`} frame={f} open={f === top} />)
+        ) : (
+          <li key={r}>
+            <details>
+              <summary className="cursor-pointer px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground">
+                {run.frames.length === 1 ? "1 library frame" : `${run.frames.length} library frames`}
+              </summary>
+              <ol>
+                {run.frames.map((f, k) => (
+                  <Frame key={k} frame={f} open={false} />
+                ))}
+              </ol>
+            </details>
+          </li>
+        ),
+      )}
+    </ol>
+  );
+}
+
+/**
+ * The app's threads when it hung or crashed, from Android's own report: each folded, the failing one marked. Every
+ * name and frame is device input, shown as plain text.
+ */
+export function ThreadList({ threads }: { threads: ErrorThread[] }) {
+  if (threads.length === 0) return null;
+  return (
+    <section className={panelClass} aria-label="Threads">
+      <h3 className="border-b px-4 py-3 text-sm font-semibold">Threads ({threads.length})</h3>
+      <ul className="divide-y">
+        {threads.map((t, i) => (
+          <li key={i}>
+            <details>
+              <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2 text-sm hover:bg-muted/40">
+                <DeviceText className="min-w-0 truncate font-mono text-xs">{t.name || "(unnamed)"}</DeviceText>
+                {t.failing ? <Badge variant="danger">Failing</Badge> : null}
+                <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {t.frames.length === 1 ? "1 frame" : `${t.frames.length} frames`}
+                </span>
+              </summary>
+              {t.frames.length > 0 ? <FrameList frames={t.frames} label={`Frames of ${t.name || "thread"}`} /> : null}
+            </details>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /**
  * An event's cause chain, the first thrown first. In-app frames stand out; runs of library frames fold away. Frames
  * with source show it on demand, opened for the top in-app one. When no error carries frames, the raw trace shows instead.
@@ -58,28 +114,7 @@ export function CauseChain({ exceptions, rawTrace }: { exceptions: ErrorExceptio
             </h3>
             {e.message ? <DeviceText className="mt-1 block text-sm break-words whitespace-pre-wrap">{e.message}</DeviceText> : null}
           </header>
-          {e.frames.length > 0 ? (
-            <ol aria-label="Frames" className="py-1">
-              {frameRuns(e.frames).map((run, r) =>
-                run.inApp ? (
-                  run.frames.map((f, k) => <Frame key={`${r}-${k}`} frame={f} open={f === top} />)
-                ) : (
-                  <li key={r}>
-                    <details>
-                      <summary className="cursor-pointer px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground">
-                        {run.frames.length === 1 ? "1 library frame" : `${run.frames.length} library frames`}
-                      </summary>
-                      <ol>
-                        {run.frames.map((f, k) => (
-                          <Frame key={k} frame={f} open={false} />
-                        ))}
-                      </ol>
-                    </details>
-                  </li>
-                ),
-              )}
-            </ol>
-          ) : null}
+          {e.frames.length > 0 ? <FrameList frames={e.frames} top={top} label="Frames" /> : null}
         </article>
       ))}
       {!framed && rawTrace ? (

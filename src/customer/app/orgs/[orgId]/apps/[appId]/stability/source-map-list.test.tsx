@@ -20,19 +20,25 @@ describe("SourceMapList", () => {
           { bundleSha256: sha("a"), platform: "ios", appVersion: "1.4.0", status: "ready", createTime: "2026-12-31T09:00:00Z" },
           { bundleSha256: sha("b"), platform: "android", status: "rejected", rejectReason: "not a version 3 source map", createTime: "2026-12-30T09:00:00Z" },
           { bundleSha256: sha("c"), platform: "android", status: "processing" },
+          { kind: "r8_mapping", debugId: "412", platform: "android", status: "ready" },
+          { kind: "native_lines", debugId: "b1b1b1b1c0ffee01", platform: "android", status: "ready" },
         ],
       }),
     );
     renderWithClient(<SourceMapList orgId="o1" appId="a1" />);
-    expect((await screen.findByText(`${"a".repeat(12)}…`)).getAttribute("title")).toBe(sha("a"));
+    expect((await screen.findByText(`${"a".repeat(12)}…`)).getAttribute("title")).toBe(`bundle ${sha("a")}`);
     expect(bodies.ListSymbolFiles?.[0]).toEqual({ organizationId: "o1", appId: "a1" });
     expect(screen.getByText("iOS")).toBeTruthy();
     expect(screen.getByText("1.4.0")).toBeTruthy();
-    expect(screen.getByText("Ready")).toBeTruthy();
+    expect(screen.getAllByText("Ready")).toHaveLength(3);
     expect(screen.getByText("Rejected")).toBeTruthy();
     expect(screen.getByText("not a version 3 source map")).toBeTruthy();
     expect(screen.getByText("Processing")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Copy bundle ID" })).toHaveLength(3);
+    expect(screen.getByText("R8 mapping")).toBeTruthy();
+    expect(screen.getByText("412").getAttribute("title")).toBe("app build 412");
+    expect(screen.getByText("Native lines")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy build ID" })).toBeTruthy();
   });
 
   it("points to the CLI when nothing was uploaded", async () => {

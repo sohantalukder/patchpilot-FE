@@ -13,9 +13,9 @@ import { CopyId } from "../copy-id";
 import { DataTable, Td, Th, Tr } from "../data-table";
 import { platformName } from "./issue-rules";
 import { MonitoringLoadState } from "./monitoring-load-state";
-import { mapStatus, otaMapsNote, shortBundle, uploadMapCommand } from "./source-map-rules";
+import { mapStatus, otaMapsNote, shortBundle, symbolKind, uploadMapCommand } from "./source-map-rules";
 
-/** The app's newest uploaded source maps (ListSymbolFiles), so a team sees which builds have their files. */
+/** The app's newest uploaded symbol files (ListSymbolFiles), so a team sees which builds have their files. */
 export function SourceMapList({ orgId, appId }: { orgId: string; appId: string }) {
   const files = useQuery({
     queryKey: orgKeys.symbolFiles(orgId, appId),
@@ -42,7 +42,8 @@ export function SourceMapList({ orgId, appId }: { orgId: string; appId: string }
       minWidth="44rem"
       head={
         <>
-          <Th>Bundle</Th>
+          <Th>Kind</Th>
+          <Th>For</Th>
           <Th>Platform</Th>
           <Th>App version</Th>
           <Th>Status</Th>
@@ -53,14 +54,17 @@ export function SourceMapList({ orgId, appId }: { orgId: string; appId: string }
       {files.data.files.map((f) => {
         const status = mapStatus(f.status);
         const at = formatRelative(f.createTime);
+        const kind = symbolKind(f.kind);
+        const id = f.debugId || f.bundleSha256;
         return (
-          <Tr key={`${f.platform}-${f.bundleSha256}`}>
+          <Tr key={`${f.platform}-${f.kind}-${id}`}>
+            <Td>{kind.label}</Td>
             <Td>
               <span className="inline-flex items-center gap-2">
-                <span className="font-mono text-[13px]" title={f.bundleSha256}>
-                  {shortBundle(f.bundleSha256)}
+                <span className="font-mono text-[13px]" title={`${kind.id} ${id}`}>
+                  {shortBundle(id)}
                 </span>
-                <CopyId id={f.bundleSha256} what="bundle" />
+                <CopyId id={id} what={kind.id} />
               </span>
             </Td>
             <Td>{platformName(f.platform)}</Td>

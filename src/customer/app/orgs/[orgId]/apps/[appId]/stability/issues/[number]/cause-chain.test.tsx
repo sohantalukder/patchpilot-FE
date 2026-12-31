@@ -1,8 +1,8 @@
-import type { ErrorException } from "@patchpilot/api/customer";
+import type { ErrorException, ErrorThread } from "@patchpilot/api/customer";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CauseChain } from "./cause-chain";
+import { CauseChain, ThreadList } from "./cause-chain";
 
 afterEach(cleanup);
 
@@ -66,5 +66,27 @@ describe("CauseChain", () => {
     const { container } = render(<CauseChain exceptions={chain} rawTrace="" />);
     expect(container.querySelectorAll("details")).toHaveLength(1);
     expect(screen.queryByText("Source")).toBeNull();
+  });
+});
+
+describe("ThreadList", () => {
+  const threads = [
+    { name: "main", failing: true, language: "jvm", frames: [frame("onCreate", "MainActivity.kt", true)] },
+    { name: "<img src=x onerror=alert(1)>", failing: false, language: "native", frames: [{ function: "", file: "", module: "libc.so", line: 0n, column: 0n, inApp: false, address: "0x4e0e8" }] },
+  ] as unknown as ErrorThread[];
+
+  it("folds each thread, marks the failing one and keeps names as text", () => {
+    const { container } = render(<ThreadList threads={threads} />);
+    expect(screen.getByRole("heading", { name: "Threads (2)" })).toBeTruthy();
+    expect(screen.getByText("Failing").closest("summary")?.textContent).toContain("main");
+    expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeTruthy();
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByText("libc.so 0x4e0e8")).toBeTruthy();
+    expect(container.querySelectorAll("details[open]")).toHaveLength(0);
+  });
+
+  it("shows nothing without threads", () => {
+    const { container } = render(<ThreadList threads={[]} />);
+    expect(container.textContent).toBe("");
   });
 });

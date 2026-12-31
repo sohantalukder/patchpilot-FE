@@ -5,6 +5,18 @@ export function shortBundle(sha256: string): string {
   return sha256.length > 12 ? `${sha256.slice(0, 12)}…` : sha256;
 }
 
+/** A symbol file's kind in words, and what its debug ID names. */
+export function symbolKind(kind: string): { label: string; id: string } {
+  switch (kind) {
+    case "r8_mapping":
+      return { label: "R8 mapping", id: "app build" };
+    case "native_lines":
+      return { label: "Native lines", id: "build" };
+    default:
+      return { label: "Source map", id: "bundle" };
+  }
+}
+
 /** The CLI command that uploads a store build's source map (docs/sdk/symbols.md). */
 export function uploadMapCommand(platform: string): string {
   return `patchpilot symbols upload --platform ${platform} --bundle <path to the built bundle> --map <path to its map>`;
