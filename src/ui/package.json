@@ -24,6 +24,7 @@
     "./brand": "./brand/logo.tsx",
     "./hooks/*": "./hooks/*.ts",
     "./select-field": "./controls/select-field.tsx",
+    "./menu-select": "./controls/menu-select.tsx",
     "./initial": "./controls/initial.tsx",
     "./help-links": "./controls/help-links.tsx",
     "./toast": "./controls/toast.tsx",

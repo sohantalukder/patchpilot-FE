@@ -6,11 +6,15 @@ import { Search } from "lucide-react";
  * A list's search box: an always-present label for screen readers, a magnifier, and the browser's clear button.
  * Compact by default; put it in the list's Section `action` slot so it sits right of the heading.
  */
-export function SearchField({ label, value, onChange, className = "w-full sm:w-64" }: {
+export function SearchField({ label, value, onChange, className = "w-full sm:w-64", placeholder, inputClassName = "h-8 text-[13px]" }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  /** Shorter visible hint when the label is long; the label stays the accessible name. */
+  placeholder?: string;
+  /** Height and text size, to line up with the controls beside it. */
+  inputClassName?: string;
 }) {
   return (
     <label className={`relative block ${className}`}>
@@ -21,8 +25,8 @@ export function SearchField({ label, value, onChange, className = "w-full sm:w-6
         value={value}
         maxLength={100}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={label}
-        className="h-8 w-full rounded-md border bg-background pr-3 pl-9 text-[13px] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        placeholder={placeholder ?? label}
+        className={`${inputClassName} w-full rounded-md border bg-background pr-3 pl-9 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`}
       />
     </label>
   );

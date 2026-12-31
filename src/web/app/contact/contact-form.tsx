@@ -2,6 +2,7 @@
 
 import { buttonVariants } from "@patchpilot/ui/components/button";
 import { Label } from "@patchpilot/ui/components/label";
+import { SelectField } from "@patchpilot/ui/select-field";
 import { TextField } from "@patchpilot/ui/text-field";
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
@@ -47,6 +48,7 @@ export function ContactForm({ topic = "" }: { topic?: string }) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [topicValue, setTopicValue] = useState(topics.some((t) => t.value === topic) ? topic : "");
   const [state, setState] = useState<{ kind: "idle" | "sending" | "sent" } | { kind: "failed"; message: string }>({ kind: "idle" });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -99,25 +101,17 @@ export function ContactForm({ topic = "" }: { topic?: string }) {
       <TextField label="Name" name="name" autoComplete="name" required maxLength={100} error={errors.name} />
       <TextField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} error={errors.email} hint="We send a confirmation link here, and our reply." />
       <div>
-        <Label htmlFor={`${id}-topic`}>Topic</Label>
-        <select
-          id={`${id}-topic`}
+        <SelectField
+          label="Topic"
           name="topic"
           required
-          defaultValue={topics.some((t) => t.value === topic) ? topic : ""}
-          aria-invalid={errors.topic ? true : undefined}
-          aria-describedby={errors.topic ? `${id}-topic-error` : undefined}
-          className={`${fieldClass} h-9 py-1`}
-        >
-          <option value="" disabled>
-            Choose a topic
-          </option>
-          {topics.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
+          value={topicValue}
+          onValueChange={setTopicValue}
+          options={[...topics]}
+          placeholder="Choose a topic"
+          invalid={Boolean(errors.topic)}
+          describedBy={errors.topic ? `${id}-topic-error` : undefined}
+        />
         {note("topic")}
       </div>
       <div>

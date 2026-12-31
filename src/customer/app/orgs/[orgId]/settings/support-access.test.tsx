@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bodies, ok, renderWithClient, reply, resetApi } from "../../../test-utils";
+import { bodies, choose, ok, renderWithClient, reply, resetApi } from "../../../test-utils";
 import { SupportAccess } from "./support-access";
 
 vi.mock("../../../api", async () => ({ api: (await import("../../../test-utils")).testApi }));
@@ -20,7 +20,7 @@ describe("SupportAccess", () => {
     renderWithClient(<SupportAccess orgId="o1" isOwner />);
     expect(await screen.findByText("Checking why the Android rollout paused")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy organization ID" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Allow for"), { target: { value: "24" } });
+    await choose(screen.getByRole("combobox", { name: "Allow for" }), "24 hours");
     fireEvent.click(screen.getByRole("button", { name: "Allow access" }));
     await vi.waitFor(() => expect(bodies.ApproveGrant?.[0]).toEqual({ organizationId: "o1", grantId: "g1", hours: 24 }));
   });

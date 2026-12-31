@@ -2,6 +2,7 @@
 
 import type { SupportGrant } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
+import { MenuSelect } from "@patchpilot/ui/menu-select";
 import { Badge } from "@patchpilot/ui/components/badge";
 import { buttonClass } from "@patchpilot/ui/buttons";
 import { ConfirmButton } from "@patchpilot/ui/confirm-button";
@@ -121,16 +122,13 @@ export function GrantRow({ orgId, grant: g, isOwner, onDone }: { orgId: string; 
       {g.status === "requested" ? (
         isOwner ? (
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-sm text-muted-foreground" htmlFor={`hours-${g.id}`}>
-              Allow for
-            </label>
-            <select id={`hours-${g.id}`} value={hours} onChange={(e) => setHours(Number(e.target.value))} className="h-9 rounded-md border bg-background px-2 text-sm">
-              {durations.map((d) => (
-                <option key={d.hours} value={d.hours}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
+            <MenuSelect
+              label="Allow for"
+              labelStyle="inline"
+              value={String(hours)}
+              onValueChange={(v) => setHours(Number(v))}
+              options={durations.map((d) => ({ value: String(d.hours), label: d.label }))}
+            />
             <button type="button" className={buttonClass.primary} disabled={busy} onClick={() => approve.mutate()}>
               Allow access
             </button>

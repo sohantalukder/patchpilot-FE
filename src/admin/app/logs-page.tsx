@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@patchpilot/ui/select-field";
 import { Badge } from "@patchpilot/ui/components/badge";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading, PageHeader, Section } from "@patchpilot/ui/page";
@@ -34,25 +35,18 @@ export function LogsPage({ initialRequestId = "" }: { initialRequestId?: string 
         <>
           <form onSubmit={(e) => e.preventDefault()} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Search logs">
             <TextField label="Request ID" value={draft.requestId} onChange={(e) => setDraft({ ...draft, requestId: e.target.value })} className="font-mono" spellCheck={false} />
-            <label className="space-y-1.5 text-sm">
-              <span className="font-medium">Service</span>
-              <select value={draft.service} onChange={(e) => setDraft({ ...draft, service: e.target.value })} className="h-9 w-full rounded-md border bg-background px-2">
-                <option value="">Any service</option>
-                {services.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label className="space-y-1.5 text-sm">
-              <span className="font-medium">Status</span>
-              <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })} className="h-9 w-full rounded-md border bg-background px-2">
-                {Object.entries(statusRanges).map(([k, r]) => (
-                  <option key={k} value={k}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label="Service"
+              value={draft.service}
+              onValueChange={(v) => setDraft({ ...draft, service: v })}
+              options={[{ value: "", label: "Any service" }, ...services.map((x) => ({ value: x, label: x }))]}
+            />
+            <SelectField
+              label="Status"
+              value={draft.status}
+              onValueChange={(v) => setDraft({ ...draft, status: v })}
+              options={Object.entries(statusRanges).map(([k, r]) => ({ value: k, label: r.label }))}
+            />
             <TextField label="Path contains" value={draft.path} onChange={(e) => setDraft({ ...draft, path: e.target.value })} spellCheck={false} />
             <TextField label="Organization ID" value={draft.organizationId} onChange={(e) => setDraft({ ...draft, organizationId: e.target.value })} className="font-mono" spellCheck={false} />
           </form>

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LogsPage } from "./logs-page";
 import { SessionGate } from "./session-gate";
-import { bodies, calls, ok, renderWithClient, reply, resetApi } from "./test-utils";
+import { bodies, calls, choose, ok, renderWithClient, reply, resetApi } from "./test-utils";
 
 vi.mock("./api", async () => ({ api: (await import("./test-utils")).testApi }));
 
@@ -26,8 +26,8 @@ describe("LogsPage", () => {
     render(["STAFF_ROLE_OPERATIONS"], "abc");
     expect((await screen.findByRole("link", { name: /CreateApiToken/ })).getAttribute("href")).toBe("/logs/7");
     expect(bodies.SearchRequests?.[0]).toMatchObject({ requestId: "abc" });
-    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "server" } });
-    fireEvent.change(screen.getByLabelText("Service"), { target: { value: "admin-api" } });
+    await choose(screen.getByRole("combobox", { name: "Status" }), "Server errors (5xx)");
+    await choose(screen.getByRole("combobox", { name: "Service" }), "admin-api");
     await vi.waitFor(() => expect(bodies.SearchRequests?.at(-1)).toMatchObject({ service: "admin-api", minStatus: 500, maxStatus: 599 }));
   });
 
