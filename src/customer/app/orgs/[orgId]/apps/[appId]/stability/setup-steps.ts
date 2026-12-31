@@ -1,20 +1,26 @@
 import { Framework, Platform, type MonitoringSetup } from "@patchpilot/api/customer";
 
-export type StepKey = "on" | "sdk" | "consent" | "test";
+export type StepKey = "on" | "sdk" | "consent" | "test" | "symbols";
 
 export type SetupStep = { key: StepKey; title: string; done: boolean };
 
 /**
  * The Setup checklist (ADR-0036 §7), each step done from what the ingest server stored. Devices send records only
- * after consent, so the first stored record is the consent step. Symbol files join the list with readable code.
+ * after consent, so the first stored record is the consent step. React Native apps add a fifth step: the newest
+ * reported bundle has a ready source map.
  */
-export function setupSteps(s: Pick<MonitoringSetup, "monitoring" | "sdkSeenTime" | "firstRecordDay" | "testErrorTime">): SetupStep[] {
-  return [
+export function setupSteps(
+  s: Pick<MonitoringSetup, "monitoring" | "sdkSeenTime" | "firstRecordDay" | "testErrorTime" | "newestBundleMap">,
+  framework?: Framework,
+): SetupStep[] {
+  const steps: SetupStep[] = [
     { key: "on", title: "Turn monitoring on", done: s.monitoring === "on" },
     { key: "sdk", title: "Add the SDK to your app", done: s.sdkSeenTime !== undefined },
     { key: "consent", title: "Grant consent on a device", done: s.firstRecordDay !== "" },
     { key: "test", title: "Send a test error", done: s.testErrorTime !== undefined },
   ];
+  if (framework === Framework.REACT_NATIVE) steps.push({ key: "symbols", title: "Upload source maps", done: s.newestBundleMap === "ready" });
+  return steps;
 }
 
 /** The first step not done, or undefined when setup is complete. */

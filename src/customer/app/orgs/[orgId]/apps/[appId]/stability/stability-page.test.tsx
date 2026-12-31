@@ -43,6 +43,7 @@ describe("StabilityPage", () => {
     expect(await screen.findByRole("heading", { name: "Setup complete" })).toBeTruthy();
     expect(screen.getByText(/first record on 2026-12-31/)).toBeTruthy();
     expect(screen.getAllByText("(done)")).toHaveLength(4);
+    expect(screen.queryByRole("heading", { name: "Source maps" })).toBeNull();
     expect(screen.getByText("Setup complete").closest("summary")).toBeTruthy();
   });
 
@@ -54,6 +55,32 @@ describe("StabilityPage", () => {
     expect(await screen.findByRole("link", { name: "#1 TypeError" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Issues" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Sessions and devices" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/installations");
+  });
+
+  it("adds the source map step and list for React Native apps", async () => {
+    reply("ListOrganizations", ok({ organizations: [{ id: "o1", name: "Shop", myRole: "ROLE_VIEWER" }] }));
+    reply("GetApp", ok({ app: { ...app, framework: "FRAMEWORK_REACT_NATIVE" } }));
+    reply(
+      "GetMonitoringSetup",
+      ok({ monitoring: "on", sdkSeenTime: "2026-12-31T10:00:00Z", firstRecordDay: "2026-12-31", testErrorTime: "2026-12-31T10:01:00Z", newestBundleSha256: "d".repeat(64), newestBundleAppVersion: "1.4.0", newestBundleMap: "processing" }),
+    );
+    reply("ListSymbolFiles", ok({ files: [{ bundleSha256: "d".repeat(64), platform: "android", status: "processing" }] }));
+    renderWithClient(<StabilityPage orgId="o1" appId="a1" />);
+    expect(await screen.findByText("Upload source maps")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Setup" })).toBeTruthy();
+    expect(screen.getByText(/Its map: processing/)).toBeTruthy();
+    expect(screen.getByText(/patchpilot symbols upload --platform android/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Source maps" })).toBeTruthy();
+    expect(await screen.findByText("Processing")).toBeTruthy();
+  });
+
+  it("says a release build reports its bundle before any did", async () => {
+    reply("ListOrganizations", ok({ organizations: [{ id: "o1", name: "Shop", myRole: "ROLE_VIEWER" }] }));
+    reply("GetApp", ok({ app: { ...app, framework: "FRAMEWORK_REACT_NATIVE" } }));
+    reply("GetMonitoringSetup", ok({ monitoring: "on", sdkSeenTime: "2026-12-31T10:00:00Z", firstRecordDay: "2026-12-31", testErrorTime: "2026-12-31T10:01:00Z" }));
+    reply("ListSymbolFiles", ok({}));
+    renderWithClient(<StabilityPage orgId="o1" appId="a1" />);
+    expect(await screen.findByText(/debug builds don't/)).toBeTruthy();
   });
 
   it("explains a billing member's lockout", async () => {

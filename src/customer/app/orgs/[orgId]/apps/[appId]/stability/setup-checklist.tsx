@@ -10,6 +10,7 @@ import { CliCommand } from "../cli-command";
 import { PlatformTabs } from "../platform-tabs";
 import { MonitoringSwitch } from "./monitoring-switch";
 import { embedCommand, nextStep, setupSteps, startCode, type StepKey } from "./setup-steps";
+import { mapStatus, otaMapsNote, shortBundle, uploadMapCommand } from "./source-map-rules";
 
 type Props = {
   orgId: string;
@@ -20,7 +21,7 @@ type Props = {
 
 /** The Setup checklist: each step turns green when the ingest server has seen it; the next step shows how. */
 export function SetupChecklist({ orgId, app, setup, canEdit }: Props) {
-  const steps = setupSteps(setup);
+  const steps = setupSteps(setup, app.framework);
   const next = nextStep(steps);
   const platforms = app.platforms.length > 0 ? app.platforms.map((p) => p.platform) : [Platform.ANDROID, Platform.IOS];
   const when = {
@@ -28,6 +29,7 @@ export function SetupChecklist({ orgId, app, setup, canEdit }: Props) {
     sdk: formatRelative(setup.sdkSeenTime)?.text,
     consent: setup.firstRecordDay ? `first record on ${setup.firstRecordDay}` : undefined,
     test: formatRelative(setup.testErrorTime)?.text,
+    symbols: setup.newestBundleSha256 ? `bundle ${shortBundle(setup.newestBundleSha256)}` : undefined,
   } satisfies Record<StepKey, string | undefined>;
   const body: Record<StepKey, ReactNode> = {
     on: (
@@ -51,6 +53,34 @@ export function SetupChecklist({ orgId, app, setup, canEdit }: Props) {
     ),
     consent: <p className="text-sm text-muted-foreground">Devices hold records until your app calls setConsent with granted. Grant it on a test device.</p>,
     test: <p className="text-sm text-muted-foreground">Call sendTestError once. This step turns green when the error arrives, usually within seconds.</p>,
+    symbols: (
+      <>
+        {setup.newestBundleSha256 ? (
+          <p className="text-sm text-muted-foreground">
+            Newest bundle{" "}
+            <span className="font-mono text-[13px] text-foreground" title={setup.newestBundleSha256}>
+              {shortBundle(setup.newestBundleSha256)}
+            </span>
+            {setup.newestBundleAppVersion ? (
+              <>
+                {" "}
+                in app version <span className="font-mono text-[13px] text-foreground">{setup.newestBundleAppVersion}</span>
+              </>
+            ) : null}
+            . Its map: {mapStatus(setup.newestBundleMap).label.toLowerCase()}. Upload the map built with this bundle so its errors show your files and lines.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No bundle reported yet. A release build reports the bundle it runs with each error; debug builds don&apos;t. Upload the map from your release build, then
+            send an error from it.
+          </p>
+        )}
+        <PlatformTabs platforms={platforms} id="monitor-maps">
+          {(platform) => <CliCommand command={uploadMapCommand(platform === Platform.IOS ? "ios" : "android")} />}
+        </PlatformTabs>
+        <p className="text-sm text-muted-foreground">{otaMapsNote}</p>
+      </>
+    ),
   };
 
   return (

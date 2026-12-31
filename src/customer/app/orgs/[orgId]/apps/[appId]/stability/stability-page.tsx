@@ -1,5 +1,6 @@
 "use client";
 
+import { Framework } from "@patchpilot/api/customer";
 import { rpcCode } from "@patchpilot/api/errors";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading, PageHeader, Section } from "@patchpilot/ui/page";
@@ -11,6 +12,7 @@ import { canManage, canManageIssues } from "../../../../../permissions";
 import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { getApp, orgKeys } from "../../../queries";
 import { IssueList } from "./issue-list";
+import { SourceMapList } from "./source-map-list";
 import { SetupChecklist } from "./setup-checklist";
 import { nextStep, setupSteps } from "./setup-steps";
 import { StabilityNav } from "./stability-nav";
@@ -24,7 +26,7 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
   const setup = useQuery({
     queryKey: orgKeys.monitoringSetup(orgId, appId),
     queryFn: () => api.monitoring.getMonitoringSetup({ organizationId: orgId, appId }),
-    refetchInterval: (q) => (q.state.data?.monitoring === "on" && nextStep(setupSteps(q.state.data)) ? pollMs : false),
+    refetchInterval: (q) => (q.state.data?.monitoring === "on" && nextStep(setupSteps(q.state.data, app.data?.framework)) ? pollMs : false),
   });
   const orgs = useQuery({ queryKey: organizationsKey, queryFn: listOrganizations });
   useEndSessionOnUnauthenticated(setup.error ?? app.error);
@@ -62,7 +64,7 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
   }
 
   const role = orgs.data?.find((o) => o.id === orgId)?.myRole;
-  const complete = nextStep(setupSteps(setup.data)) === undefined;
+  const complete = nextStep(setupSteps(setup.data, app.data.framework)) === undefined;
   const checklist = <SetupChecklist orgId={orgId} app={app.data} setup={setup.data} canEdit={role !== undefined && canManage(role)} />;
   return (
     <div className="space-y-8">
@@ -83,6 +85,11 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
       <Section id="issues" title="Issues" description="Errors grouped by cause, most recently seen first. Counts cover the period you pick.">
         <IssueList orgId={orgId} appId={appId} canManage={role !== undefined && canManageIssues(role)} />
       </Section>
+      {app.data.framework === Framework.REACT_NATIVE ? (
+        <Section id="source-maps" title="Source maps" description="The maps uploaded for your JavaScript bundles, newest first. An error is readable once its bundle's map is ready.">
+          <SourceMapList orgId={orgId} appId={appId} />
+        </Section>
+      ) : null}
     </div>
   );
 }

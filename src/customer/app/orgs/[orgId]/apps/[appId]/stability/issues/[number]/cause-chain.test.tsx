@@ -36,4 +36,35 @@ describe("CauseChain", () => {
     expect(screen.getByRole("heading", { name: "Raw trace" })).toBeTruthy();
     expect(screen.getByText(/at Main\.run/).closest("pre")).toBeTruthy();
   });
+
+  it("shows source lines as text, open for the top in-app frame only", () => {
+    const context = (line: string) => ({ pre: ["function add(item) {"], line, post: ["}"] });
+    const withSource = [
+      {
+        type: "TypeError",
+        message: "boom",
+        language: "javascript",
+        frames: [
+          { ...frame("addToCart", "src/cart.ts", true), line: 42n, context: context("  <img src=x onerror=alert(1)>") },
+          { ...frame("checkout", "src/checkout.ts", true), context: context("  pay();") },
+        ],
+      },
+    ] as unknown as ErrorException[];
+    const { container } = render(<CauseChain exceptions={withSource} rawTrace="" />);
+    const sources = container.querySelectorAll("details");
+    expect(sources).toHaveLength(2);
+    expect(sources[0]!.open).toBe(true);
+    expect(sources[1]!.open).toBe(false);
+    expect(screen.getByText("<img src=x onerror=alert(1)>").textContent).toBe("  <img src=x onerror=alert(1)>");
+    expect(container.querySelector("img")).toBeNull();
+    const rows = sources[0]!.querySelectorAll("pre > span");
+    expect([...rows].map((r) => r.firstElementChild?.textContent)).toEqual(["41", "42", "43"]);
+    expect(rows[1]!.textContent).toContain("this frame's line");
+  });
+
+  it("shows no source control for frames without context", () => {
+    const { container } = render(<CauseChain exceptions={chain} rawTrace="" />);
+    expect(container.querySelectorAll("details")).toHaveLength(1);
+    expect(screen.queryByText("Source")).toBeNull();
+  });
 });

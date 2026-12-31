@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { embedCommand, nextStep, setupSteps, startCode } from "./setup-steps";
 
-const blank = { monitoring: "paused", sdkSeenTime: undefined, firstRecordDay: "", testErrorTime: undefined };
+const blank = { monitoring: "paused", sdkSeenTime: undefined, firstRecordDay: "", testErrorTime: undefined, newestBundleMap: "" };
 
 describe("setupSteps", () => {
   it("starts at turning monitoring on", () => {
@@ -21,6 +21,22 @@ describe("setupSteps", () => {
 
   it("counts a paused app as not set up even after its devices reported", () => {
     expect(nextStep(setupSteps({ ...blank, sdkSeenTime: timestampNow(), firstRecordDay: "2026-12-30", testErrorTime: timestampNow() }))).toBe("on");
+  });
+});
+
+describe("setupSteps for React Native", () => {
+  const tested = { ...blank, monitoring: "on", sdkSeenTime: timestampNow(), firstRecordDay: "2026-12-31", testErrorTime: timestampNow() };
+
+  it("adds the source map step only for React Native apps", () => {
+    expect(setupSteps(tested, Framework.FLUTTER).map((s) => s.key)).not.toContain("symbols");
+    expect(setupSteps(tested).map((s) => s.key)).not.toContain("symbols");
+    expect(nextStep(setupSteps(tested, Framework.REACT_NATIVE))).toBe("symbols");
+  });
+
+  it("is done only once the newest bundle's map is ready", () => {
+    expect(nextStep(setupSteps({ ...tested, newestBundleMap: "processing" }, Framework.REACT_NATIVE))).toBe("symbols");
+    expect(nextStep(setupSteps({ ...tested, newestBundleMap: "rejected" }, Framework.REACT_NATIVE))).toBe("symbols");
+    expect(nextStep(setupSteps({ ...tested, newestBundleMap: "ready" }, Framework.REACT_NATIVE))).toBeUndefined();
   });
 });
 

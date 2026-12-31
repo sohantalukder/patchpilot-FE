@@ -28,6 +28,7 @@ const scopeChoices = [
   { scope: "data:write", label: "Create schemas, draft revisions and upload resources", hint: "data:write" },
   { scope: "store:read", label: "Read store releases and approval requests", hint: "store:read" },
   { scope: "store:write", label: "Report store results and use production approvals", hint: "store:write" },
+  { scope: "symbols:write", label: "Upload source maps for readable stack traces", hint: "symbols:write" },
   { scope: "org:read", label: "Read this organization's name", hint: "org:read" },
 ];
 /** What the CLI needs, so the common case is one click. */

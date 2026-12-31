@@ -1,27 +1,52 @@
-import type { ErrorException, StackFrame } from "@patchpilot/api/customer";
+import type { ErrorException, SourceContext, StackFrame } from "@patchpilot/api/customer";
 import { panelClass } from "@patchpilot/ui/page";
 
 import { DeviceText } from "../../device-text";
 import { frameLocation, frameRuns } from "../../issue-rules";
+import { excerptRows } from "../../source-map-rules";
 
-/** One frame: its function, then where it is. Both are device input, so both stay plain text. */
-function Frame({ frame }: { frame: StackFrame }) {
+/** The source around a frame, numbered, with the frame's own line marked. Source text is plain text, one line per row. */
+function SourceExcerpt({ context, line }: { context: SourceContext; line: bigint }) {
+  return (
+    <pre aria-label="Source" className="mt-1.5 overflow-x-auto rounded-md border bg-background py-1 font-mono text-xs leading-5">
+      {excerptRows(context, line).map((r, i) => (
+        <span key={i} className={`flex min-w-fit pr-3 ${r.here ? "bg-primary/10 font-semibold text-foreground" : "text-muted-foreground"}`}>
+          <span className={`w-12 shrink-0 border-r pr-2 text-right tabular-nums select-none ${r.here ? "border-primary" : ""}`}>{r.number ?? ""}</span>
+          {r.here ? <span className="sr-only"> (this frame&apos;s line) </span> : null}
+          <span className="pl-3 whitespace-pre">
+            <DeviceText>{r.text}</DeviceText>
+          </span>
+        </span>
+      ))}
+    </pre>
+  );
+}
+
+/** One frame: its function, then where it is, then its source when the server sent it. All device input, all plain text. */
+function Frame({ frame, open }: { frame: StackFrame; open: boolean }) {
   return (
     <li className={`px-4 py-1.5 font-mono text-xs leading-5 ${frame.inApp ? "border-l-2 border-primary bg-muted/40 text-foreground" : "text-muted-foreground"}`}>
       <DeviceText className={frame.inApp ? "font-semibold" : undefined}>{frame.function || "<anonymous>"}</DeviceText>
       <span className="block break-all">
         <DeviceText>{frameLocation(frame)}</DeviceText>
       </span>
+      {frame.context ? (
+        <details open={open}>
+          <summary className="w-fit cursor-pointer font-sans text-muted-foreground hover:text-foreground">Source</summary>
+          <SourceExcerpt context={frame.context} line={frame.line} />
+        </details>
+      ) : null}
     </li>
   );
 }
 
 /**
- * An event's cause chain, the first thrown first. In-app frames stand out; runs of library frames fold away. When no
- * error carries frames, the platform's raw trace shows instead.
+ * An event's cause chain, the first thrown first. In-app frames stand out; runs of library frames fold away. Frames
+ * with source show it on demand, opened for the top in-app one. When no error carries frames, the raw trace shows instead.
  */
 export function CauseChain({ exceptions, rawTrace }: { exceptions: ErrorException[]; rawTrace: string }) {
   const framed = exceptions.some((e) => e.frames.length > 0);
+  const top = exceptions.flatMap((e) => e.frames).find((f) => f.inApp && f.context);
   return (
     <div className="space-y-4">
       {exceptions.map((e, i) => (
@@ -37,7 +62,7 @@ export function CauseChain({ exceptions, rawTrace }: { exceptions: ErrorExceptio
             <ol aria-label="Frames" className="py-1">
               {frameRuns(e.frames).map((run, r) =>
                 run.inApp ? (
-                  run.frames.map((f, k) => <Frame key={`${r}-${k}`} frame={f} />)
+                  run.frames.map((f, k) => <Frame key={`${r}-${k}`} frame={f} open={f === top} />)
                 ) : (
                   <li key={r}>
                     <details>
@@ -46,7 +71,7 @@ export function CauseChain({ exceptions, rawTrace }: { exceptions: ErrorExceptio
                       </summary>
                       <ol>
                         {run.frames.map((f, k) => (
-                          <Frame key={k} frame={f} />
+                          <Frame key={k} frame={f} open={false} />
                         ))}
                       </ol>
                     </details>

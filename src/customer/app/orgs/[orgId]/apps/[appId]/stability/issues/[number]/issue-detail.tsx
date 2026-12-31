@@ -23,6 +23,7 @@ import { IssueStateBadge, IssueStateButtons } from "../../issue-state";
 import { MonitoringLoadState } from "../../monitoring-load-state";
 import { CauseChain } from "./cause-chain";
 import { EventFacts } from "./event-facts";
+import { SymbolicationNotice } from "./symbolication-notice";
 
 /** The period the issue page counts over. */
 const days = 14;
@@ -52,15 +53,15 @@ function ShareLink({ path }: { path: string }) {
  * cause chain on the left, the steps and device and app details on the right. Older and newer step through events.
  */
 export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: string; number: number }) {
-  const [includeUser, setIncludeUser] = useState(false);
-  const pages = usePageTokens(String(includeUser));
+  const [includeSensitive, setIncludeSensitive] = useState(false);
+  const pages = usePageTokens(String(includeSensitive));
   const issue = useQuery({
     queryKey: [...orgKeys.issue(orgId, appId, number), days],
     queryFn: () => api.monitoring.getIssue({ organizationId: orgId, appId, number, days }),
   });
   const events = useQuery({
-    queryKey: [...orgKeys.issue(orgId, appId, number), "events", includeUser, pages.token],
-    queryFn: () => api.monitoring.listIssueEvents({ organizationId: orgId, appId, number, pageSize: 1, pageToken: pages.token ?? "", includeUser }),
+    queryKey: [...orgKeys.issue(orgId, appId, number), "events", includeSensitive, pages.token],
+    queryFn: () => api.monitoring.listIssueEvents({ organizationId: orgId, appId, number, pageSize: 1, pageToken: pages.token ?? "", includeSensitive }),
     placeholderData: keepPreviousData,
   });
   const orgs = useQuery({ queryKey: organizationsKey, queryFn: listOrganizations });
@@ -148,9 +149,9 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
         description="Sampling keeps some events of each issue; step through them newest first."
         action={
           <>
-            {role !== undefined && canReadSensitiveMonitoring(role) && !includeUser ? (
-              <button type="button" className={buttonClass.secondary} onClick={() => setIncludeUser(true)}>
-                Show user IDs
+            {role !== undefined && canReadSensitiveMonitoring(role) && !includeSensitive ? (
+              <button type="button" className={buttonClass.secondary} onClick={() => setIncludeSensitive(true)}>
+                Show user IDs and source
               </button>
             ) : null}
             <div className="inline-flex gap-2">
@@ -169,9 +170,9 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
           </>
         }
       >
-        {includeUser ? (
+        {includeSensitive ? (
           <p role="status" className="mb-3 text-sm text-muted-foreground">
-            Showing user ID hashes. Each view is recorded in the audit log.
+            Showing user ID hashes and source lines. Each view is recorded in the audit log.
           </p>
         ) : null}
         {events.isPending ? (
@@ -182,7 +183,10 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
           <EmptyState title="No events kept.">Older events past the plan&apos;s days are deleted; the counts above stay.</EmptyState>
         ) : (
           <div aria-busy={events.isFetching} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <CauseChain exceptions={event.exceptions} rawTrace={event.rawTrace} />
+            <div className="min-w-0 space-y-3">
+              <SymbolicationNotice event={event} />
+              <CauseChain exceptions={event.exceptions} rawTrace={event.rawTrace} />
+            </div>
             <EventFacts orgId={orgId} appId={appId} event={event} />
           </div>
         )}
