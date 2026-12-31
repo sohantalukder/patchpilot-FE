@@ -38,12 +38,14 @@ describe("navigation", () => {
     expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.OWNER, false).map((t) => t.label)).toEqual(["Overview", "Insights", "Stability", "Deployments", "Data", "Store", "Signing keys"]);
     const flutter = { id: "a2", name: "Shop", framework: Framework.FLUTTER } as App;
     const labels = destinations([org], org, [flutter]).filter((d) => d.group === "Apps").map((d) => d.label);
-    expect(labels).toEqual(["Shop", "Shop · Deployments", "Shop · Data", "Shop · Store", "Shop · Stability"]);
+    expect(labels).toEqual(["Shop", "Shop · Deployments", "Shop · Data", "Shop · Store", "Shop · Stability", "Shop · Sessions and devices"]);
   });
 
   it("hides Stability from billing members", () => {
     expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.BILLING).map((t) => t.label)).not.toContain("Stability");
     expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.VIEWER).map((t) => t.label)).toContain("Stability");
+    expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1/stability/issues/12", Role.VIEWER).find((t) => t.active)?.label).toBe("Stability");
+    expect(destinations([org], { ...org, myRole: Role.BILLING }, [app]).map((d) => d.label)).not.toContain("Field Notes · Sessions and devices");
   });
 
   it("knows who approves", () => {

@@ -9,7 +9,7 @@ vi.mock("../../../api", async () => ({ api: (await import("../../../test-utils")
 beforeEach(resetApi);
 afterEach(cleanup);
 
-const types = ["deployment.approved", "deployment.published", "deployment.paused", "deployment.resumed", "deployment.withdrawn", "deployment.held", "deployment.released", "guardrail.paused", "quota.threshold"];
+const types = ["deployment.approved", "deployment.published", "deployment.paused", "deployment.resumed", "deployment.withdrawn", "deployment.held", "deployment.released", "guardrail.paused", "issue.created", "quota.threshold"];
 const hook = { id: "w-0001", url: "https://hooks.example.com/patchpilot", eventTypes: ["deployment.paused", "quota.threshold"], secretHint: "ppwh_abcdef", createTime: "2026-12-25T10:00:00Z" };
 const delivered = { id: "d-0001", eventType: "deployment.paused", state: "succeeded", attempts: 1, statusCode: 200, durationMs: 42, createTime: "2026-12-25T10:01:00Z", lastAttemptTime: "2026-12-25T10:01:00Z" };
 const failed = { id: "d-0002", eventType: "webhook.test", state: "failed", attempts: 8, statusCode: 500, durationMs: 12, error: "the endpoint answered 500 Internal Server Error", createTime: "2026-12-25T09:00:00Z" };
@@ -36,11 +36,12 @@ describe("Webhooks", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Choose all deployments events" }));
     fireEvent.click(screen.getByRole("button", { name: "Choose all rollout safety events" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear rollout safety events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose all stability events" }));
     fireEvent.change(screen.getByLabelText("Endpoint URL"), { target: { value: "https://hooks.example.com/patchpilot" } });
     fireEvent.click(screen.getByRole("button", { name: "Add endpoint" }));
     await screen.findByDisplayValue("ppwh_secret-shown-once");
     expect(new Set((bodies.CreateWebhook?.[0] as { eventTypes: string[] }).eventTypes)).toEqual(
-      new Set(["deployment.approved", "deployment.published", "deployment.paused", "deployment.resumed", "deployment.withdrawn", "quota.threshold"]),
+      new Set(["deployment.approved", "deployment.published", "deployment.paused", "deployment.resumed", "deployment.withdrawn", "issue.created", "quota.threshold"]),
     );
   });
 

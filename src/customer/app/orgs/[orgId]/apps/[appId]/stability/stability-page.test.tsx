@@ -43,6 +43,17 @@ describe("StabilityPage", () => {
     expect(await screen.findByRole("heading", { name: "Setup complete" })).toBeTruthy();
     expect(screen.getByText(/first record on 2026-12-31/)).toBeTruthy();
     expect(screen.getAllByText("(done)")).toHaveLength(4);
+    expect(screen.getByText("Setup complete").closest("summary")).toBeTruthy();
+  });
+
+  it("lists the issues under Setup and links Sessions and devices", async () => {
+    as("ROLE_VIEWER");
+    reply("GetMonitoringSetup", ok({ monitoring: "on", sdkSeenTime: "2026-12-31T10:00:00Z", firstRecordDay: "2026-12-31", testErrorTime: "2026-12-31T10:01:00Z" }));
+    reply("ListIssues", ok({ issues: [{ number: 1, type: "TypeError", state: "unresolved", daily: ["1"] }] }));
+    renderWithClient(<StabilityPage orgId="o1" appId="a1" />);
+    expect(await screen.findByRole("link", { name: "#1 TypeError" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Issues" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Sessions and devices" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/installations");
   });
 
   it("explains a billing member's lockout", async () => {

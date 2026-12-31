@@ -23,6 +23,10 @@ export const eventGroups: { title: string; events: EventInfo[] }[] = [
     ],
   },
   {
+    title: "Stability",
+    events: [{ type: "issue.created", label: "New issue", name: "New stability issue", hint: "A verified error from your app opened a new issue. The alert never carries the error message." }],
+  },
+  {
     title: "Plan usage",
     events: [{ type: "quota.threshold", label: "Activations near your limit", hint: "This month reached 80% or 100% of your plan." }],
   },

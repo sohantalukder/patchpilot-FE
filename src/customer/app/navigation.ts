@@ -85,6 +85,7 @@ export function destinations(orgs: Organization[], current: Organization | undef
     out.push({ href: routes.appStore(current.id, a.id), label: `${a.name} · Store`, group: "Apps" });
     if (canReadMonitoring(current.myRole)) {
       out.push({ href: routes.appStability(current.id, a.id), label: `${a.name} · Stability`, group: "Apps" });
+      out.push({ href: routes.appInstallations(current.id, a.id), label: `${a.name} · Sessions and devices`, group: "Apps" });
     }
   }
   for (const t of contextTabs(current.id, undefined, "", current.myRole).slice(1)) {

@@ -28,6 +28,21 @@ export function canReadMonitoring(role: Role): boolean {
   return role !== Role.BILLING;
 }
 
+/** Owners, admins, developers and release managers resolve, ignore and reopen issues (issues.manage, ADR-0036). */
+export function canManageIssues(role: Role): boolean {
+  return role === Role.OWNER || role === Role.ADMIN || role === Role.DEVELOPER || role === Role.RELEASE_MANAGER;
+}
+
+/** Owners, admins and developers see user ID hashes and find installations by one (monitoring.sensitive); each read is audited. */
+export function canReadSensitiveMonitoring(role: Role): boolean {
+  return role === Role.OWNER || role === Role.ADMIN || role === Role.DEVELOPER;
+}
+
+/** Owners and admins delete an installation's monitoring records (apps.manage). */
+export function canDeleteMonitoringRecords(role: Role): boolean {
+  return canManage(role);
+}
+
 /** Roles the caller may give or take: owners any, admins any but owner, others none. */
 export function assignableRoles(myRole: Role): Role[] {
   if (myRole === Role.OWNER) return ordered;

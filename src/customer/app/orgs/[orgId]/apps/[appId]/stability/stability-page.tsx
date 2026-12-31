@@ -7,16 +7,18 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api } from "../../../../../api";
 import { listOrganizations, organizationsKey } from "../../../../../organization-list-query";
-import { canManage } from "../../../../../permissions";
+import { canManage, canManageIssues } from "../../../../../permissions";
 import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { getApp, orgKeys } from "../../../queries";
+import { IssueList } from "./issue-list";
 import { SetupChecklist } from "./setup-checklist";
 import { nextStep, setupSteps } from "./setup-steps";
+import { StabilityNav } from "./stability-nav";
 
 /** How often the checklist looks again while monitoring is on and a step is still waiting for a device. */
 const pollMs = 5000;
 
-/** An app's Stability area (ADR-0036 §7). In this release it holds the Setup checklist. */
+/** An app's Stability area (ADR-0036 §7): the Setup checklist while it is incomplete (one line once done), then the issues. */
 export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }) {
   const app = useQuery({ queryKey: orgKeys.app(orgId, appId), queryFn: () => getApp(orgId, appId) });
   const setup = useQuery({
@@ -27,7 +29,13 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
   const orgs = useQuery({ queryKey: organizationsKey, queryFn: listOrganizations });
   useEndSessionOnUnauthenticated(setup.error ?? app.error);
 
-  const header = <PageHeader title="Stability" description="Errors, logs and sessions from your app's users, redacted on the device before they're sent." />;
+  const header = (
+    <PageHeader
+      title="Stability"
+      description="Errors, logs and sessions from your app's users, redacted on the device before they're sent."
+      actions={<StabilityNav orgId={orgId} appId={appId} current="issues" />}
+    />
+  );
 
   if (setup.isPending || app.isPending) {
     return (
@@ -55,19 +63,26 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
 
   const role = orgs.data?.find((o) => o.id === orgId)?.myRole;
   const complete = nextStep(setupSteps(setup.data)) === undefined;
+  const checklist = <SetupChecklist orgId={orgId} app={app.data} setup={setup.data} canEdit={role !== undefined && canManage(role)} />;
   return (
     <div className="space-y-8">
       {header}
-      <Section
-        id="setup"
-        title={complete ? "Setup complete" : "Setup"}
-        description={complete ? "Your app's SDK reached PatchPilot and a test error arrived." : "Each step turns green when PatchPilot sees it happen on a device."}
-      >
-        <SetupChecklist orgId={orgId} app={app.data} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
-      </Section>
       {complete ? (
-        <EmptyState title="Errors are being stored.">Grouping them into issues, with the steps before each one, is the next part of Stability.</EmptyState>
-      ) : null}
+        <details className="group">
+          <summary className="w-fit cursor-pointer text-sm text-muted-foreground hover:text-foreground">
+            <h2 className="inline text-sm font-medium text-foreground">Setup complete</h2>
+            <span> · your app&apos;s SDK reached PatchPilot and a test error arrived. Show the steps</span>
+          </summary>
+          <div className="mt-3">{checklist}</div>
+        </details>
+      ) : (
+        <Section id="setup" title="Setup" description="Each step turns green when PatchPilot sees it happen on a device.">
+          {checklist}
+        </Section>
+      )}
+      <Section id="issues" title="Issues" description="Errors grouped by cause, most recently seen first. Counts cover the period you pick.">
+        <IssueList orgId={orgId} appId={appId} canManage={role !== undefined && canManageIssues(role)} />
+      </Section>
     </div>
   );
 }

@@ -10,7 +10,7 @@ vi.mock("../../../api", async () => ({ api: (await import("../../../test-utils")
 beforeEach(resetApi);
 afterEach(cleanup);
 
-const available = ["deployment.approval_requested", "deployment.paused", "guardrail.paused"];
+const available = ["deployment.approval_requested", "deployment.paused", "guardrail.paused", "issue.created"];
 
 function show(eventTypes: string[]) {
   reply("GetMe", ok({ identityId: "i1", email: "dev@example.test", twoFactor: {} }));
@@ -29,6 +29,8 @@ describe("EmailAlerts", () => {
     expect(screen.getByRole("heading", { name: "Deployments" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Rollout safety" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Plan usage" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Stability" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Email me: New stability issue" }).getAttribute("aria-checked")).toBe("false");
     expect(screen.getByRole("switch", { name: "Email me: Deployment paused" }).getAttribute("aria-checked")).toBe("true");
     expect(screen.getByRole("switch", { name: "Email me: Deployment waiting for approval" }).getAttribute("aria-checked")).toBe("false");
   });

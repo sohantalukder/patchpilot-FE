@@ -9,12 +9,14 @@ describe("webhook rules", () => {
     expect(eventLabel("store.rollout_changed")).toBe("Store rollout changed");
     expect(eventLabel("deployment.renamed")).toBe("Deployment renamed");
     expect(eventLabel("webhook.test")).toBe("Test event");
+    expect(eventLabel("issue.created")).toBe("New stability issue");
   });
 
   it("groups the offered events and keeps undescribed ones in Other", () => {
-    const groups = offeredGroups(["deployment.paused", "store.synced", "store.recalled"]);
+    const groups = offeredGroups(["deployment.paused", "issue.created", "store.synced", "store.recalled"]);
     expect(groups.map((g) => [g.title, g.events.map((e) => e.type)])).toEqual([
       ["Deployments", ["deployment.paused"]],
+      ["Stability", ["issue.created"]],
       ["App stores", ["store.synced"]],
       ["Other", ["store.recalled"]],
     ]);
