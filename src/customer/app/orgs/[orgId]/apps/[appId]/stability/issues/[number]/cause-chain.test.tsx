@@ -31,6 +31,18 @@ describe("CauseChain", () => {
     expect(container.querySelector("a")).toBeNull();
   });
 
+  it("unfolds library frames in the full stack, reverses the order on request, and writes the chain as text in raw", () => {
+    const { rerender } = render(<CauseChain exceptions={chain} rawTrace="" view="full" />);
+    expect(screen.queryByText("2 library frames")).toBeNull();
+    expect(screen.getAllByRole("listitem").map((li) => li.firstChild?.textContent)).toEqual(["addToCart", "dispatch", "run"]);
+    rerender(<CauseChain exceptions={chain} rawTrace="" view="full" oldestFirst />);
+    expect(screen.getAllByRole("listitem").map((li) => li.firstChild?.textContent)).toEqual(["run", "dispatch", "addToCart"]);
+    rerender(<CauseChain exceptions={chain} rawTrace="" view="raw" />);
+    expect(screen.getByLabelText("Raw stack trace").textContent).toBe(
+      "TypeError: <script>alert(1)</script>\n    at addToCart (src/cart.ts:10:2)\n    at dispatch (node_modules/react.js:10:2)\n    at run (javascript:alert(1):10:2)\nCaused by: NetworkError: timeout",
+    );
+  });
+
   it("shows the raw trace when no error has frames", () => {
     render(<CauseChain exceptions={[chain[1]!]} rawTrace={"java.lang.IllegalStateException\n\tat Main.run"} />);
     expect(screen.getByRole("heading", { name: "Raw trace" })).toBeTruthy();

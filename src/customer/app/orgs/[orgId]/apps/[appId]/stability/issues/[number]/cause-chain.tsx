@@ -41,12 +41,23 @@ function Frame({ frame, open }: { frame: StackFrame; open: boolean }) {
   );
 }
 
-/** Frames, innermost first: in-app frames stand out, runs of library frames fold away, and `top` opens its source. */
-function FrameList({ frames, top, label }: { frames: StackFrame[]; top?: StackFrame; label: string }) {
+/** How the stack shows: folded to the app's frames, every frame, or as text to copy. */
+export type StackView = "relevant" | "full" | "raw";
+
+/** The chain as plain text, innermost frame first: the device's raw trace when no error carries frames. */
+export function rawStack(exceptions: ErrorException[], rawTrace: string): string {
+  if (!exceptions.some((e) => e.frames.length > 0)) return rawTrace;
+  return exceptions
+    .map((e, i) => [`${i > 0 ? "Caused by: " : ""}${e.type || "Error"}${e.message ? `: ${e.message}` : ""}`, ...e.frames.map((f) => `    at ${f.function || "<anonymous>"} (${frameLocation(f)})`)].join("\n"))
+    .join("\n");
+}
+
+/** Frames in the order given: in-app frames stand out, runs of library frames fold away unless `full`, and `top` opens its source. */
+function FrameList({ frames, top, label, full = false }: { frames: StackFrame[]; top?: StackFrame; label: string; full?: boolean }) {
   return (
     <ol aria-label={label} className="py-1">
       {frameRuns(frames).map((run, r) =>
-        run.inApp ? (
+        run.inApp || full ? (
           run.frames.map((f, k) => <Frame key={`${r}-${k}`} frame={f} open={f === top} />)
         ) : (
           <li key={r}>
@@ -100,9 +111,16 @@ export function ThreadList({ threads }: { threads: ErrorThread[] }) {
  * An event's cause chain, the first thrown first. In-app frames stand out; runs of library frames fold away. Frames
  * with source show it on demand, opened for the top in-app one. When no error carries frames, the raw trace shows instead.
  */
-export function CauseChain({ exceptions, rawTrace }: { exceptions: ErrorException[]; rawTrace: string }) {
+export function CauseChain({ exceptions, rawTrace, view = "relevant", oldestFirst = false }: { exceptions: ErrorException[]; rawTrace: string; view?: StackView; oldestFirst?: boolean }) {
   const framed = exceptions.some((e) => e.frames.length > 0);
   const top = exceptions.flatMap((e) => e.frames).find((f) => f.inApp && f.context);
+  if (view === "raw") {
+    return (
+      <pre aria-label="Raw stack trace" className="overflow-x-auto rounded-lg border bg-background p-4 font-mono text-xs leading-5">
+        <DeviceText>{rawStack(exceptions, rawTrace)}</DeviceText>
+      </pre>
+    );
+  }
   return (
     <div className="space-y-4">
       {exceptions.map((e, i) => (
@@ -114,7 +132,7 @@ export function CauseChain({ exceptions, rawTrace }: { exceptions: ErrorExceptio
             </h3>
             {e.message ? <DeviceText className="mt-1 block text-sm break-words whitespace-pre-wrap">{e.message}</DeviceText> : null}
           </header>
-          {e.frames.length > 0 ? <FrameList frames={e.frames} top={top} label="Frames" /> : null}
+          {e.frames.length > 0 ? <FrameList frames={oldestFirst ? [...e.frames].reverse() : e.frames} top={top} label="Frames" full={view === "full"} /> : null}
         </article>
       ))}
       {!framed && rawTrace ? (

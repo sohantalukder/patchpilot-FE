@@ -44,13 +44,16 @@ function as(role: string) {
 }
 
 describe("IssueDetail", () => {
-  it("shows the issue as text, its counts and versions, and the latest event", async () => {
+  it("shows the issue as text, its counts and versions, and the recommended event", async () => {
     as("ROLE_VIEWER");
     reply("ListIssueEvents", ok({ events: [event("e1", "newest")] }));
     const { container } = renderWithClient(<IssueDetail orgId="o1" appId="a1" number={12} />);
     expect(await screen.findByText("newest")).toBeTruthy();
     expect(bodies.GetIssue?.[0]).toMatchObject({ organizationId: "o1", appId: "a1", number: 12, days: 14 });
-    expect(bodies.ListIssueEvents?.[0]).toEqual({ organizationId: "o1", appId: "a1", number: 12, pageSize: 1 });
+    expect(bodies.ListIssueEvents?.[0]).toEqual({ organizationId: "o1", appId: "a1", number: 12, order: "recommended", pageSize: 1 });
+    expect(screen.getByRole("tab", { name: "Recommended" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Older" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Stack trace" }).getAttribute("href")).toBe("#stack");
     const message = screen.getByText("<b>Cannot</b> read ‮txt.exe");
     expect(message.tagName).toBe("BDI");
     expect(message.getAttribute("dir")).toBe("auto");
@@ -62,15 +65,18 @@ describe("IssueDetail", () => {
     expect(screen.queryByRole("button", { name: "Show user IDs, source and screen" })).toBeNull();
   });
 
-  it("steps to older events with the page token and back to newer ones", async () => {
+  it("steps from the latest event to older ones with the page token and back to newer ones", async () => {
     as("ROLE_VIEWER");
-    reply("ListIssueEvents", ok({ events: [event("e1", "newest")], nextPageToken: "t2" }), ok({ events: [event("e2", "older")], nextPageToken: "t3" }), ok({ events: [event("e1", "newest")], nextPageToken: "t2" }));
+    reply("ListIssueEvents", ok({ events: [event("e0", "recommended")] }), ok({ events: [event("e1", "newest")], nextPageToken: "t2" }), ok({ events: [event("e2", "older")], nextPageToken: "t3" }), ok({ events: [event("e1", "newest")], nextPageToken: "t2" }));
     renderWithClient(<IssueDetail orgId="o1" appId="a1" number={12} />);
+    await screen.findByText("recommended");
+    fireEvent.click(screen.getByRole("tab", { name: "Latest" }));
     await screen.findByText("newest");
+    expect(bodies.ListIssueEvents?.[1]).toMatchObject({ order: "latest" });
     expect(screen.getByRole("button", { name: "Newer" })).toHaveProperty("disabled", true);
     fireEvent.click(screen.getByRole("button", { name: "Older" }));
     expect(await screen.findByText("older")).toBeTruthy();
-    expect(bodies.ListIssueEvents?.[1]).toMatchObject({ pageSize: 1, pageToken: "t2" });
+    expect(bodies.ListIssueEvents?.[2]).toMatchObject({ order: "latest", pageSize: 1, pageToken: "t2" });
     fireEvent.click(screen.getByRole("button", { name: "Newer" }));
     expect(await screen.findByText("newest")).toBeTruthy();
   });

@@ -45,7 +45,7 @@ export function IssueTags({ orgId, appId, number, days }: { orgId: string; appId
   const groups = new Map<string, IssueTagValue[]>();
   for (const v of tags.data?.values ?? []) groups.set(v.key, [...(groups.get(v.key) ?? []), v]);
   return (
-    <Section id="tags" title="Where it happens" description={`Most common values over the kept events of the last ${days} days.`}>
+    <Section id="where" title="Where it happens" description={`Most common values over the kept events of the last ${days} days.`}>
       {tags.isPending ? (
         <Loading label="Loading where it happens…" shape="rows" />
       ) : tags.isError ? (
@@ -53,7 +53,7 @@ export function IssueTags({ orgId, appId, number, days }: { orgId: string; appId
       ) : groups.size === 0 ? (
         <EmptyState title="No kept events in this period.">Counts above still include every event.</EmptyState>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="space-y-3">
           {[...groups].map(([key, values]) => (
             <TagCard key={key} label={tagKeyLabel(key)} values={values} />
           ))}
