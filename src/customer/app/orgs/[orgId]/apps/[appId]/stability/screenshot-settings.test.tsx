@@ -22,13 +22,22 @@ describe("ScreenshotSettings", () => {
     expect(bodies.SetScreenshotCapture?.[0]).toEqual({ organizationId: "o1", appId: "a1", enabled: true });
   });
 
+  it("turns frames on", async () => {
+    reply("SetVideoCapture", ok({ monitoring: "on", captureVideo: true }));
+    renderWithClient(<ScreenshotSettings orgId="o1" appId="a1" setup={setup(true)} canEdit />);
+    expect(screen.getByText("Frames before errors are off.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Turn frames on" }));
+    await screen.findByRole("button", { name: "Turn frames on" });
+    expect(bodies.SetVideoCapture?.[0]).toEqual({ organizationId: "o1", appId: "a1", enabled: true });
+  });
+
   it("purges only after the second press and says how many", async () => {
     reply("PurgeScreenshots", ok({ purged: "12" }));
     renderWithClient(<ScreenshotSettings orgId="o1" appId="a1" setup={setup(true)} canEdit />);
     fireEvent.click(screen.getByRole("button", { name: "Delete stored screenshots" }));
     expect(bodies.PurgeScreenshots).toBeUndefined();
-    fireEvent.click(screen.getByRole("button", { name: "Delete every screenshot of this app" }));
-    expect(await screen.findByText("12 screenshots will be deleted within a minute.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete every screenshot and frame of this app" }));
+    expect(await screen.findByText("12 screenshots and frame sets will be deleted within a minute.")).toBeTruthy();
   });
 
   it("shows the state without controls to other roles, and a refusal in words", async () => {

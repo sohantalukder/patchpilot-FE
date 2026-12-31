@@ -23,6 +23,7 @@ import { IssueStateBadge, IssueStateButtons } from "../../issue-state";
 import { MonitoringLoadState } from "../../monitoring-load-state";
 import { CauseChain } from "./cause-chain";
 import { EventFacts } from "./event-facts";
+import { FrameStrip } from "./frame-strip";
 import { ScreenshotPanel } from "./screenshot-panel";
 import { SymbolicationNotice } from "./symbolication-notice";
 
@@ -152,7 +153,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
           <>
             {role !== undefined && canReadSensitiveMonitoring(role) && !includeSensitive ? (
               <button type="button" className={buttonClass.secondary} onClick={() => setIncludeSensitive(true)}>
-                Show user IDs, source and screenshot
+                Show user IDs, source and screen
               </button>
             ) : null}
             <div className="inline-flex gap-2">
@@ -173,7 +174,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
       >
         {includeSensitive ? (
           <p role="status" className="mb-3 text-sm text-muted-foreground">
-            Showing user ID hashes, source lines and screenshots. Each view is recorded in the audit log.
+            Showing user ID hashes, source lines, screenshots and frames. Each view is recorded in the audit log.
           </p>
         ) : null}
         {events.isPending ? (
@@ -188,6 +189,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
               <SymbolicationNotice event={event} />
               <CauseChain exceptions={event.exceptions} rawTrace={event.rawTrace} />
               {event.screenshot ? <ScreenshotPanel orgId={orgId} appId={appId} screenshot={event.screenshot} /> : null}
+              {event.frames ? <FrameStrip orgId={orgId} appId={appId} frames={event.frames} /> : null}
             </div>
             <EventFacts orgId={orgId} appId={appId} event={event} />
           </div>

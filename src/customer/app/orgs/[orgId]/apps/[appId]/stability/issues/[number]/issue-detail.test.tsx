@@ -54,7 +54,7 @@ describe("IssueDetail", () => {
     expect(screen.getByRole("list", { name: "App versions" }).textContent).toContain("2.4.1 · 30 events");
     expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Resolve" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Show user IDs, source and screenshot" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Show user IDs, source and screen" })).toBeNull();
   });
 
   it("steps to older events with the page token and back to newer ones", async () => {
@@ -74,7 +74,7 @@ describe("IssueDetail", () => {
     as("ROLE_DEVELOPER");
     reply("ListIssueEvents", ok({ events: [event("e1", "newest")] }), ok({ events: [event("e1", "newest", { userIdHash: "f".repeat(32) })] }));
     renderWithClient(<IssueDetail orgId="o1" appId="a1" number={12} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Show user IDs, source and screenshot" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Show user IDs, source and screen" }));
     expect(await screen.findByText("f".repeat(32))).toBeTruthy();
     expect(bodies.ListIssueEvents?.at(-1)).toMatchObject({ includeSensitive: true });
     expect(screen.getByText(/recorded in the audit log/)).toBeTruthy();
@@ -94,7 +94,7 @@ describe("IssueDetail", () => {
     reply("SetIssueState", ok({ changed: 1 }));
     renderWithClient(<IssueDetail orgId="o1" appId="a1" number={12} />);
     await screen.findByText("newest");
-    expect(screen.queryByRole("button", { name: "Show user IDs, source and screenshot" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Show user IDs, source and screen" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Reopen" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
     await waitFor(() => expect(bodies.SetIssueState?.[0]).toEqual({ organizationId: "o1", appId: "a1", numbers: [12], state: "resolved" }));

@@ -86,7 +86,7 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
       <Section id="issues" title="Issues" description="Errors grouped by cause, most recently seen first. Counts cover the period you pick.">
         <IssueList orgId={orgId} appId={appId} canManage={role !== undefined && canManageIssues(role)} />
       </Section>
-      <Section id="screenshots" title="Screenshots" description="The masked screen at the moment of each error. Kept 14 days, never in backups.">
+      <Section id="screenshots" title="Screenshots and frames" description="The masked screen at each error and in the 30 seconds before it. Kept 14 days, never in backups.">
         <ScreenshotSettings orgId={orgId} appId={appId} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
       </Section>
       {app.data.framework === Framework.REACT_NATIVE ? (
