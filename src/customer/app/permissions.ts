@@ -23,6 +23,11 @@ export function canManageBilling(role: Role): boolean {
   return role === Role.OWNER || role === Role.BILLING;
 }
 
+/** Every role but billing reads an app's monitoring setup, issues and logs (monitoring.read, ADR-0036). */
+export function canReadMonitoring(role: Role): boolean {
+  return role !== Role.BILLING;
+}
+
 /** Roles the caller may give or take: owners any, admins any but owner, others none. */
 export function assignableRoles(myRole: Role): Role[] {
   if (myRole === Role.OWNER) return ordered;

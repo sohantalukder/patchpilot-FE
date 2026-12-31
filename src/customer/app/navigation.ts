@@ -1,7 +1,7 @@
 import { Role, type App, type Organization } from "@patchpilot/api/customer";
 
 import { hasCodeUpdates } from "./framework";
-import { canManage, canReadBilling } from "./permissions";
+import { canManage, canReadBilling, canReadMonitoring } from "./permissions";
 import { routes } from "./routes";
 
 export type Tab = { href: string; label: string; active: boolean };
@@ -10,6 +10,7 @@ export type Tab = { href: string; label: string; active: boolean };
  * The tabs under the top bar for where you are: an app's pages inside an app, the organization's pages inside an
  * organization (each only for roles that can use it), none on the organizations list. Updates, Releases and Runtimes
  * are React Native only, so `codeUpdates` false leaves them out; Insights and Store are for every app (ADR-0039).
+ * Stability (ADR-0036) is for every app and every role but billing.
  */
 export function contextTabs(orgId: string | undefined, appId: string | undefined, pathname: string, role: Role | undefined, codeUpdates = true): Tab[] {
   if (!orgId) return [];
@@ -20,6 +21,7 @@ export function contextTabs(orgId: string | undefined, appId: string | undefined
     return [
       { href: base, label: "Overview", active: pathname === base },
       ...page(routes.appInsights(orgId, appId), "Insights"),
+      ...page(routes.appStability(orgId, appId), "Stability", !role || canReadMonitoring(role)),
       ...page(routes.appDeployments(orgId, appId), "Deployments"),
       ...page(routes.appUpdates(orgId, appId), "Updates", codeUpdates),
       ...page(routes.appData(orgId, appId), "Data"),
@@ -81,6 +83,9 @@ export function destinations(orgs: Organization[], current: Organization | undef
     }
     out.push({ href: routes.appData(current.id, a.id), label: `${a.name} · Data`, group: "Apps" });
     out.push({ href: routes.appStore(current.id, a.id), label: `${a.name} · Store`, group: "Apps" });
+    if (canReadMonitoring(current.myRole)) {
+      out.push({ href: routes.appStability(current.id, a.id), label: `${a.name} · Stability`, group: "Apps" });
+    }
   }
   for (const t of contextTabs(current.id, undefined, "", current.myRole).slice(1)) {
     if (t.label !== "Settings") out.push({ href: t.href, label: `${current.name} · ${t.label}`, group: "Pages" });

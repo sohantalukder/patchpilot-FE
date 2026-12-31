@@ -30,15 +30,20 @@ describe("navigation", () => {
     const tabs = contextTabs("o1", "a1", "/orgs/o1/apps/a1/deployments/d1", Role.OWNER);
     expect(tabs.find((t) => t.active)?.label).toBe("Deployments");
     expect(tabs.find((t) => t.label === "Overview")?.active).toBe(false);
-    expect(tabs.map((t) => t.label)).toEqual(["Overview", "Insights", "Deployments", "Updates", "Data", "Store", "Releases", "Runtimes", "Signing keys"]);
+    expect(tabs.map((t) => t.label)).toEqual(["Overview", "Insights", "Stability", "Deployments", "Updates", "Data", "Store", "Releases", "Runtimes", "Signing keys"]);
     expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1/data", Role.VIEWER).find((t) => t.active)?.href).toBe("/orgs/o1/apps/a1/data");
   });
 
   it("leaves code pages out for apps that aren't React Native", () => {
-    expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.OWNER, false).map((t) => t.label)).toEqual(["Overview", "Insights", "Deployments", "Data", "Store", "Signing keys"]);
+    expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.OWNER, false).map((t) => t.label)).toEqual(["Overview", "Insights", "Stability", "Deployments", "Data", "Store", "Signing keys"]);
     const flutter = { id: "a2", name: "Shop", framework: Framework.FLUTTER } as App;
     const labels = destinations([org], org, [flutter]).filter((d) => d.group === "Apps").map((d) => d.label);
-    expect(labels).toEqual(["Shop", "Shop · Deployments", "Shop · Data", "Shop · Store"]);
+    expect(labels).toEqual(["Shop", "Shop · Deployments", "Shop · Data", "Shop · Store", "Shop · Stability"]);
+  });
+
+  it("hides Stability from billing members", () => {
+    expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.BILLING).map((t) => t.label)).not.toContain("Stability");
+    expect(contextTabs("o1", "a1", "/orgs/o1/apps/a1", Role.VIEWER).map((t) => t.label)).toContain("Stability");
   });
 
   it("knows who approves", () => {

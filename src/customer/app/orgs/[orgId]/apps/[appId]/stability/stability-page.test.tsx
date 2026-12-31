@@ -1,0 +1,54 @@
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { bodies, ok, refused, renderWithClient, reply, resetApi } from "../../../../../test-utils";
+import { StabilityPage } from "./stability-page";
+
+vi.mock("../../../../../api", async () => ({ api: (await import("../../../../../test-utils")).testApi }));
+
+beforeEach(resetApi);
+afterEach(cleanup);
+
+const app = { id: "a1", name: "Shop", framework: "FRAMEWORK_FLUTTER", platforms: [{ platform: "PLATFORM_ANDROID" }] };
+
+function as(role: string) {
+  reply("ListOrganizations", ok({ organizations: [{ id: "o1", name: "Shop", myRole: role }] }));
+  reply("GetApp", ok({ app }));
+}
+
+describe("StabilityPage", () => {
+  it("lets an owner turn monitoring on, then shows how to add the SDK", async () => {
+    as("ROLE_OWNER");
+    reply("GetMonitoringSetup", ok({ monitoring: "paused" }));
+    reply("SetMonitoring", ok({ monitoring: "on", updateTime: "2026-12-31T10:00:00Z" }));
+    renderWithClient(<StabilityPage orgId="o1" appId="a1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Turn monitoring on" }));
+    expect(await screen.findByText(/patchpilot monitor embed --platform android/)).toBeTruthy();
+    expect(bodies.SetMonitoring?.[0]).toMatchObject({ organizationId: "o1", appId: "a1", monitoring: "on" });
+    expect(screen.getByRole("button", { name: "Pause monitoring" })).toBeTruthy();
+  });
+
+  it("tells a developer who can turn it on", async () => {
+    as("ROLE_DEVELOPER");
+    reply("GetMonitoringSetup", ok({ monitoring: "paused" }));
+    renderWithClient(<StabilityPage orgId="o1" appId="a1" />);
+    expect(await screen.findByText("Ask an owner or admin to turn monitoring on.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Turn monitoring on" })).toBeNull();
+  });
+
+  it("marks setup complete once a test error arrived", async () => {
+    as("ROLE_VIEWER");
+    reply("GetMonitoringSetup", ok({ monitoring: "on", sdkSeenTime: "2026-12-31T10:00:00Z", firstRecordDay: "2026-12-31", testErrorTime: "2026-12-31T10:01:00Z" }));
+    renderWithClient(<StabilityPage orgId="o1" appId="a1" />);
+    expect(await screen.findByRole("heading", { name: "Setup complete" })).toBeTruthy();
+    expect(screen.getByText(/first record on 2026-12-31/)).toBeTruthy();
+    expect(screen.getAllByText("(done)")).toHaveLength(4);
+  });
+
+  it("explains a billing member's lockout", async () => {
+    as("ROLE_BILLING");
+    reply("GetMonitoringSetup", refused("permission_denied", "your role does not allow this"));
+    renderWithClient(<StabilityPage orgId="o1" appId="a1" />);
+    expect(await screen.findByText("Your role can't see monitoring.")).toBeTruthy();
+  });
+});

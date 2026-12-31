@@ -21,6 +21,7 @@ export const orgKeys = {
   dataResources: (orgId: string, appId: string) => ["org", orgId, "app", appId, "data", "resources"] as const,
   storeReleases: (orgId: string, appId: string) => ["org", orgId, "app", appId, "store", "releases"] as const,
   storeConnections: (orgId: string, appId: string) => ["org", orgId, "app", appId, "store", "connections"] as const,
+  monitoringSetup: (orgId: string, appId: string) => ["org", orgId, "app", appId, "monitoring", "setup"] as const,
   storeActions: (orgId: string, appId: string) => ["org", orgId, "app", appId, "store", "actions"] as const,
   usage: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "usage", days] as const,
   insights: (orgId: string, appId: string, days: number) => ["org", orgId, "app", appId, "insights", days] as const,
