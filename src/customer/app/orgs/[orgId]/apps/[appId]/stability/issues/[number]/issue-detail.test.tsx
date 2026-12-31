@@ -1,12 +1,17 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bodies, ok, refused, renderWithClient, reply, resetApi } from "../../../../../../../test-utils";
+import { bodies, choose, ok, refused, renderWithClient, reply, resetApi } from "../../../../../../../test-utils";
 import { IssueDetail } from "./issue-detail";
 
 vi.mock("../../../../../../../api", async () => ({ api: (await import("../../../../../../../test-utils")).testApi }));
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
-beforeEach(resetApi);
+beforeEach(() => {
+  resetApi();
+  replace.mockReset();
+});
 afterEach(cleanup);
 
 const issue = {
@@ -100,6 +105,21 @@ describe("IssueDetail", () => {
     await waitFor(() => expect(bodies.SetIssueState?.[0]).toEqual({ organizationId: "o1", appId: "a1", numbers: [12], state: "resolved" }));
   });
 
+  it("changes priority for roles that manage issues, and shows it to the rest", async () => {
+    as("ROLE_DEVELOPER");
+    reply("ListIssueEvents", ok({ events: [event("e1", "newest")] }));
+    reply("SetIssuePriority", ok({ priority: "low" }));
+    renderWithClient(<IssueDetail orgId="o1" appId="a1" number={12} />);
+    await screen.findByText("newest");
+    await choose(screen.getByRole("combobox", { name: "Priority" }), "Low");
+    await waitFor(() => expect(bodies.SetIssuePriority?.[0]).toEqual({ organizationId: "o1", appId: "a1", number: 12, priority: "low" }));
+    cleanup();
+    as("ROLE_VIEWER");
+    renderWithClient(<IssueDetail orgId="o1" appId="a1" number={12} />);
+    await screen.findByText("newest");
+    expect(screen.queryByRole("combobox", { name: "Priority" })).toBeNull();
+  });
+
   it("says when the issue doesn't exist and when no event is kept", async () => {
     reply("ListOrganizations", ok({ organizations: [] }));
     reply("GetIssue", refused("not_found", "no such issue"));
@@ -111,5 +131,12 @@ describe("IssueDetail", () => {
     as("ROLE_VIEWER");
     renderWithClient(<IssueDetail orgId="o1" appId="a1" number={12} />);
     expect(await screen.findByText("No events kept.")).toBeTruthy();
+  });
+
+  it("opens the issue a merged number now belongs to", async () => {
+    reply("GetIssue", ok({ issue: { ...issue, number: 30 }, versions: [] }));
+    reply("ListIssueEvents", ok({ events: [] }));
+    renderWithClient(<IssueDetail orgId="o1" appId="a1" number={12} />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/orgs/o1/apps/a1/stability/issues/30"));
   });
 });

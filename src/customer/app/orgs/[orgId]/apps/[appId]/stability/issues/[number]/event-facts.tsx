@@ -1,9 +1,12 @@
+"use client";
+
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import type { IssueEvent } from "@patchpilot/api/customer";
 import { Badge } from "@patchpilot/ui/components/badge";
+import { MenuSelect } from "@patchpilot/ui/menu-select";
 import { DetailList, panelClass } from "@patchpilot/ui/page";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { formatDateTime } from "../../../../../../../dates";
 import { routes } from "../../../../../../../routes";
@@ -24,6 +27,63 @@ function stepTime(ts: IssueEvent["time"]) {
   return ts ? { iso: timestampDate(ts).toISOString(), text: timestampDate(ts).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" }) } : undefined;
 }
 
+/** The steps before the error, newest last, with a type filter and a text search when there are more than a few. */
+function StepList({ steps }: { steps: IssueEvent["steps"] }) {
+  const [type, setType] = useState("");
+  const [text, setText] = useState("");
+  const types = [...new Set(steps.map((s) => s.type))].sort();
+  const needle = text.trim().toLowerCase();
+  const shown = steps.filter((s) => (type === "" || s.type === type) && (needle === "" || s.text.toLowerCase().includes(needle)));
+  return (
+    <div className={panelClass}>
+      <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3">
+        <h3 className="mr-auto text-sm font-semibold">Steps before the error</h3>
+        {steps.length > 5 ? (
+          <>
+            <MenuSelect
+              label="Step type"
+              labelStyle="hidden"
+              value={type}
+              onValueChange={setType}
+              options={[{ value: "", label: "All types" }, ...types.map((t) => ({ value: t, label: t }))]}
+              triggerClassName="h-8 min-w-28 text-xs"
+            />
+            <input
+              aria-label="Search steps"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Search"
+              className="h-8 w-28 rounded-md border border-input bg-background px-2 text-xs"
+            />
+          </>
+        ) : null}
+      </div>
+      {steps.length === 0 ? (
+        <p className="px-5 py-3 text-sm text-muted-foreground">The app recorded no steps.</p>
+      ) : shown.length === 0 ? (
+        <p className="px-5 py-3 text-sm text-muted-foreground">No step matches.</p>
+      ) : (
+        <ol className="divide-y text-sm">
+          {shown.map((s, i) => {
+            const t = stepTime(s.time);
+            return (
+              <li key={i} className="grid grid-cols-[auto_1fr] gap-x-3 px-5 py-2">
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">{t ? <time dateTime={t.iso}>{t.text}</time> : null}</span>
+                <span className="min-w-0">
+                  <Badge variant="neutral" className="mr-2">
+                    <DeviceText>{s.type}</DeviceText>
+                  </Badge>
+                  <DeviceText className="break-words">{s.text}</DeviceText>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 /**
  * The right-hand column of an issue's event: the steps before the error, then the code that ran, the installation,
  * and what the device and app reported. The installation links to Sessions and devices only when it is a short ID.
@@ -41,29 +101,7 @@ export function EventFacts({ orgId, appId, event }: { orgId: string; appId: stri
 
   return (
     <div className="space-y-4">
-      <div className={panelClass}>
-        <h3 className="border-b px-5 py-3 text-sm font-semibold">Steps before the error</h3>
-        {event.steps.length === 0 ? (
-          <p className="px-5 py-3 text-sm text-muted-foreground">The app recorded no steps.</p>
-        ) : (
-          <ol className="divide-y text-sm">
-            {event.steps.map((s, i) => {
-              const t = stepTime(s.time);
-              return (
-                <li key={i} className="grid grid-cols-[auto_1fr] gap-x-3 px-5 py-2">
-                  <span className="font-mono text-xs text-muted-foreground tabular-nums">{t ? <time dateTime={t.iso}>{t.text}</time> : null}</span>
-                  <span className="min-w-0">
-                    <Badge variant="neutral" className="mr-2">
-                      <DeviceText>{s.type}</DeviceText>
-                    </Badge>
-                    <DeviceText className="break-words">{s.text}</DeviceText>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
+      <StepList steps={event.steps} />
 
       <DetailList
         title="Event"

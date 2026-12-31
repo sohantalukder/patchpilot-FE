@@ -11,28 +11,30 @@ import { useState } from "react";
 
 import { api } from "../../../../../api";
 import { formatRelative } from "../../../../../dates";
-import { listStyle } from "../../../../../list-styles";
 import { routes } from "../../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { orgKeys } from "../../../queries";
 import { DataTable, Td, Th, Tr } from "../data-table";
 import { DeviceText } from "./device-text";
-import { countLabel, isRegressed, periods, platformName } from "./issue-rules";
-import { IssueStateBadge, IssueStateButtons } from "./issue-state";
+import { countLabel, platformName } from "./issue-rules";
+import { IssueAssigneeSelect, IssueMergeButton, IssuePriorityBadge, IssueStateBadge, IssueStateButtons, SubstatusBadge } from "./issue-state";
 import { MonitoringLoadState } from "./monitoring-load-state";
+import { IssueFilterBar } from "./issue-filters";
 import { Sparkline } from "./sparkline";
 
 const pageSize = 50;
 
-type Filters = { state: string; platform: string; appVersion: string; verifiedOnly: boolean; days: number };
 
-const initial: Filters = { state: "unresolved", platform: "", appVersion: "", verifiedOnly: false, days: 14 };
+type Filters = { bookmarkedOnly: boolean; search: string; sort: string; state: string; priority: string; substatus: string; assignee: string; platform: string; appVersion: string; verifiedOnly: boolean; days: number };
+
+const initial: Filters = { bookmarkedOnly: false, search: "", sort: "last_seen", state: "unresolved", priority: "", substatus: "", assignee: "", platform: "", appVersion: "", verifiedOnly: false, days: 14 };
 
 /** The app's issues seen in the period, most recently seen first, with filters and bulk state changes. */
 export function IssueList({ orgId, appId, canManage }: { orgId: string; appId: string; canManage: boolean }) {
   const [filters, setFilters] = useState(initial);
   const appVersion = useDebouncedValue(filters.appVersion.trim());
-  const sent = { ...filters, appVersion };
+  const search = useDebouncedValue(filters.search.trim());
+  const sent = { ...filters, appVersion, search };
   const pages = usePageTokens(JSON.stringify(sent));
   const [selected, setSelected] = useState<number[]>([]);
   const [changed, setChanged] = useState<number>();
@@ -43,7 +45,18 @@ export function IssueList({ orgId, appId, canManage }: { orgId: string; appId: s
         organizationId: orgId,
         appId,
         days: sent.days,
-        filter: { state: sent.state, platform: sent.platform, appVersion: sent.appVersion, verifiedOnly: sent.verifiedOnly },
+        filter: {
+          state: sent.state,
+          priority: sent.priority,
+          substatus: sent.substatus,
+          assignee: sent.assignee,
+          platform: sent.platform,
+          appVersion: sent.appVersion,
+          verifiedOnly: sent.verifiedOnly,
+          search: sent.search,
+          sort: sent.sort,
+          bookmarkedOnly: sent.bookmarkedOnly,
+        },
         pageSize,
         pageToken: pages.token ?? "",
       }),
@@ -83,6 +96,16 @@ export function IssueList({ orgId, appId, canManage }: { orgId: string; appId: s
         {canManage && selected.length > 0 ? (
           <div role="group" aria-label="Selected issues" className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-4 py-2.5">
             <span className="mr-auto text-sm tabular-nums">{countLabel(selected.length, "issue", "issues")} selected</span>
+            <IssueAssigneeSelect orgId={orgId} appId={appId} numbers={selected} onDone={() => setSelected([])} />
+            <IssueMergeButton
+              orgId={orgId}
+              appId={appId}
+              issues={issues.filter((i) => selected.includes(i.number))}
+              onDone={(n) => {
+                setChanged(n);
+                setSelected([]);
+              }}
+            />
             <IssueStateButtons
               orgId={orgId}
               appId={appId}
@@ -127,12 +150,14 @@ export function IssueList({ orgId, appId, canManage }: { orgId: string; appId: s
                       <span className="font-mono text-[13px] text-muted-foreground">#{i.number}</span> <DeviceText>{i.type || "Error"}</DeviceText>
                     </Link>
                     {filters.state === "" ? <IssueStateBadge state={i.state} /> : null}
-                    {isRegressed(i) ? <Badge variant="danger">Regressed</Badge> : null}
+                    {i.priority !== "medium" ? <IssuePriorityBadge priority={i.priority} /> : null}
+                    <SubstatusBadge issue={i} />
                     {i.unsymbolicated ? <Badge variant="neutral">Unsymbolicated</Badge> : null}
                     {i.overflow ? <Badge variant="warning">Over the new-issue cap</Badge> : null}
                   </div>
                   {i.message ? <DeviceText className="mt-0.5 line-clamp-2 block text-sm break-words">{i.message}</DeviceText> : null}
                   {i.culprit ? <DeviceText className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{i.culprit}</DeviceText> : null}
+                  {i.assigneeId ? <span className="mt-0.5 block text-xs text-muted-foreground">Assigned to {i.assigneeName || "a former member"}</span> : null}
                 </Td>
                 <Td className="align-top text-muted-foreground">{i.platforms.map(platformName).join(", ")}</Td>
                 <Td className="align-top">
@@ -161,49 +186,7 @@ export function IssueList({ orgId, appId, canManage }: { orgId: string; appId: s
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="Filter issues" className="flex flex-wrap items-end gap-3">
-        <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-          State
-          <select className={listStyle.select} value={filters.state} onChange={(e) => set({ state: e.target.value })}>
-            <option value="unresolved">Unresolved</option>
-            <option value="resolved">Resolved</option>
-            <option value="ignored">Ignored</option>
-            <option value="">Any state</option>
-          </select>
-        </label>
-        <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-          Platform
-          <select className={listStyle.select} value={filters.platform} onChange={(e) => set({ platform: e.target.value })}>
-            <option value="">All platforms</option>
-            <option value="android">Android</option>
-            <option value="ios">iOS</option>
-          </select>
-        </label>
-        <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-          App version
-          <input
-            value={filters.appVersion}
-            maxLength={64}
-            onChange={(e) => set({ appVersion: e.target.value })}
-            placeholder="e.g. 2.4.1"
-            className="h-9 w-32 rounded-md border border-input bg-background px-2.5 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          />
-        </label>
-        <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-          Period
-          <select className={listStyle.select} value={filters.days} onChange={(e) => set({ days: Number(e.target.value) })}>
-            {periods.map((d) => (
-              <option key={d} value={d}>
-                Last {d} days
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex h-9 items-center gap-2 text-sm">
-          <Checkbox checked={filters.verifiedOnly} onCheckedChange={(on) => set({ verifiedOnly: on === true })} />
-          Verified only
-        </label>
-      </div>
+      <IssueFilterBar orgId={orgId} appId={appId} filters={filters} onChange={set} />
       {changed !== undefined ? (
         <p role="status" className="text-sm text-muted-foreground">
           {countLabel(changed, "issue", "issues")} changed.

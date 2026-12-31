@@ -8,7 +8,8 @@ import { usePageTokens } from "@patchpilot/ui/pager";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Check, Link2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { api } from "../../../../../../../api";
 import { formatDateTime, formatRelative } from "../../../../../../../dates";
@@ -18,10 +19,14 @@ import { routes } from "../../../../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../../../../session";
 import { orgKeys } from "../../../../../queries";
 import { DeviceText } from "../../device-text";
-import { countLabel, dailyPoints, isRegressed, platformName } from "../../issue-rules";
-import { IssueStateBadge, IssueStateButtons } from "../../issue-state";
+import { conditionLabel, countLabel, dailyPoints, platformName } from "../../issue-rules";
+import { IssueAssigneeSelect, IssueBookmarkButton, IssuePriorityBadge, IssuePrioritySelect, IssueStateBadge, IssueStateButtons, SubstatusBadge } from "../../issue-state";
+import { IssueActivity } from "./issue-activity";
+import { IssueEvents } from "./issue-events";
+import { SimilarIssues } from "./issue-similar";
+import { IssueTags } from "./issue-tags";
 import { MonitoringLoadState } from "../../monitoring-load-state";
-import { CauseChain } from "./cause-chain";
+import { CauseChain, ThreadList } from "./cause-chain";
 import { EventFacts } from "./event-facts";
 import { FrameStrip } from "./frame-strip";
 import { ScreenshotPanel } from "./screenshot-panel";
@@ -55,6 +60,7 @@ function ShareLink({ path }: { path: string }) {
  * cause chain on the left, the steps and device and app details on the right. Older and newer step through events.
  */
 export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: string; number: number }) {
+  const router = useRouter();
   const [includeSensitive, setIncludeSensitive] = useState(false);
   const pages = usePageTokens(String(includeSensitive));
   const issue = useQuery({
@@ -66,6 +72,10 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
     queryFn: () => api.monitoring.listIssueEvents({ organizationId: orgId, appId, number, pageSize: 1, pageToken: pages.token ?? "", includeSensitive }),
     placeholderData: keepPreviousData,
   });
+  const mergedInto = issue.data?.issue?.number;
+  useEffect(() => {
+    if (mergedInto !== undefined && mergedInto !== number) router.replace(routes.appIssue(orgId, appId, mergedInto));
+  }, [mergedInto, number, orgId, appId, router]);
   const orgs = useQuery({ queryKey: organizationsKey, queryFn: listOrganizations });
   useEndSessionOnUnauthenticated(issue.error ?? events.error);
 
@@ -91,6 +101,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
   const first = formatDateTime(i.firstSeenTime);
   const last = formatRelative(i.lastSeenTime);
   const event = events.data?.events[0];
+  const condition = conditionLabel(i, formatDateTime(i.ignoreUntilTime)?.text);
 
   return (
     <div className="space-y-8">
@@ -103,15 +114,31 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
                 <span className="font-mono text-muted-foreground">#{i.number}</span> <DeviceText>{i.type || "Error"}</DeviceText>
               </span>
               <IssueStateBadge state={i.state} />
-              {isRegressed(i) ? <Badge variant="danger">Regressed</Badge> : null}
+              <SubstatusBadge issue={i} />
+              {role === undefined || !canManageIssues(role) ? <IssuePriorityBadge priority={i.priority} /> : null}
+              {(role === undefined || !canManageIssues(role)) && i.assigneeId ? <Badge variant="neutral">Assigned to {i.assigneeName || "a former member"}</Badge> : null}
               {i.unsymbolicated ? <Badge variant="neutral">Unsymbolicated</Badge> : null}
               {i.overflow ? <Badge variant="warning">Over the new-issue cap</Badge> : null}
             </span>
           }
-          description={i.message ? <DeviceText className="break-words">{i.message}</DeviceText> : undefined}
+          description={
+            i.message || condition ? (
+              <>
+                {i.message ? <DeviceText className="block break-words">{i.message}</DeviceText> : null}
+                {condition ? <span className="mt-1 block text-sm text-muted-foreground">{condition}</span> : null}
+              </>
+            ) : undefined
+          }
           actions={
             <>
-              {role !== undefined && canManageIssues(role) ? <IssueStateButtons orgId={orgId} appId={appId} numbers={[i.number]} current={i.state} /> : null}
+              {role !== undefined && canManageIssues(role) ? (
+                <>
+                  <IssuePrioritySelect orgId={orgId} appId={appId} number={i.number} current={i.priority} />
+                  <IssueAssigneeSelect orgId={orgId} appId={appId} numbers={[i.number]} current={i.assigneeId} />
+                  <IssueStateButtons orgId={orgId} appId={appId} numbers={[i.number]} current={i.state} />
+                </>
+              ) : null}
+              <IssueBookmarkButton orgId={orgId} appId={appId} number={i.number} bookmarked={i.bookmarked} />
               <ShareLink path={routes.appIssue(orgId, appId, i.number)} />
             </>
           }
@@ -188,6 +215,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
             <div className="min-w-0 space-y-3">
               <SymbolicationNotice event={event} />
               <CauseChain exceptions={event.exceptions} rawTrace={event.rawTrace} />
+              <ThreadList threads={event.threads} />
               {event.screenshot ? <ScreenshotPanel orgId={orgId} appId={appId} screenshot={event.screenshot} /> : null}
               {event.frames ? <FrameStrip orgId={orgId} appId={appId} frames={event.frames} /> : null}
             </div>
@@ -195,6 +223,10 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
           </div>
         )}
       </Section>
+      <IssueTags orgId={orgId} appId={appId} number={i.number} days={days} />
+      <IssueEvents orgId={orgId} appId={appId} number={i.number} />
+      <SimilarIssues orgId={orgId} appId={appId} number={i.number} canManage={role !== undefined && canManageIssues(role)} />
+      <IssueActivity orgId={orgId} appId={appId} issue={i} />
     </div>
   );
 }

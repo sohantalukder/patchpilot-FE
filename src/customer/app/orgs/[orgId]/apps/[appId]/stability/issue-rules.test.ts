@@ -1,8 +1,7 @@
-import { timestampNow } from "@bufbuild/protobuf/wkt";
 import type { StackFrame, TimelineEntry } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
-import { bySession, countLabel, dailyPoints, frameLocation, frameRuns, installationQuery, isRegressed, isShortId, platformName, stateLabel } from "./issue-rules";
+import { bySession, countLabel, dailyPoints, frameLocation, frameRuns, installationQuery, conditionLabel, isShortId, platformName, priorityLabel, stateLabel, substatusLabel } from "./issue-rules";
 
 const frame = (inApp: boolean, file = "a.ts") => ({ function: "f", file, module: "", line: 3n, column: 0n, inApp, address: "" }) as StackFrame;
 
@@ -15,9 +14,13 @@ describe("issue rules", () => {
   });
 
   it("calls an issue regressed only while it is open again", () => {
-    expect(isRegressed({ regressedTime: timestampNow(), state: "unresolved" })).toBe(true);
-    expect(isRegressed({ regressedTime: timestampNow(), state: "resolved" })).toBe(false);
-    expect(isRegressed({ regressedTime: undefined, state: "unresolved" })).toBe(false);
+    expect(substatusLabel({ substatus: "regressed", state: "unresolved" })).toEqual({ label: "Regressed", tone: "danger" });
+    expect(substatusLabel({ substatus: "escalating", state: "unresolved" })?.label).toBe("Escalating");
+    expect(substatusLabel({ substatus: "new", state: "unresolved" })?.label).toBe("New");
+    expect(substatusLabel({ substatus: "ongoing", state: "unresolved" })).toBeNull();
+    expect(substatusLabel({ substatus: "regressed", state: "resolved" })).toBeNull();
+    expect(priorityLabel("high")).toEqual({ label: "High", tone: "warning" });
+    expect(priorityLabel("low").label).toBe("Low");
   });
 
   it("dates the daily counts back from today", () => {
@@ -32,7 +35,8 @@ describe("issue rules", () => {
 
   it("locates frames and groups library frames together", () => {
     expect(frameLocation(frame(true, "src/cart.ts"))).toBe("src/cart.ts:3");
-    expect(frameLocation({ file: "", line: 0n, column: 0n, address: "0x1f", module: "libc.so" })).toBe("0x1f");
+    expect(frameLocation({ file: "", line: 0n, column: 0n, address: "0x1f", module: "libc.so" })).toBe("libc.so 0x1f");
+    expect(frameLocation({ file: "", line: 0n, column: 0n, address: "0x1f", module: "" })).toBe("0x1f");
     expect(frameRuns([frame(true), frame(false), frame(false), frame(true)]).map((r) => [r.inApp, r.frames.length])).toEqual([
       [true, 1],
       [false, 2],
@@ -58,5 +62,18 @@ describe("issue rules", () => {
       ["s1", 1],
       ["s2", 1],
     ]);
+  });
+});
+
+describe("conditionLabel", () => {
+  it("says why a resolved or ignored issue comes back", () => {
+    expect(conditionLabel({ state: "resolved", resolvedVersion: "4.2.0", ignoreEventsLeft: 0, ignoreUntilEscalating: false })).toBe(
+      "Resolved in the next release: comes back only on a version newer than 4.2.0",
+    );
+    expect(conditionLabel({ state: "ignored", resolvedVersion: "", ignoreEventsLeft: 1, ignoreUntilEscalating: true }, "Jan 2")).toBe(
+      "Ignored: comes back after Jan 2 or after 1 more event or when it escalates",
+    );
+    expect(conditionLabel({ state: "ignored", resolvedVersion: "", ignoreEventsLeft: 0, ignoreUntilEscalating: false })).toBeNull();
+    expect(conditionLabel({ state: "unresolved", resolvedVersion: "4.2.0", ignoreEventsLeft: 0, ignoreUntilEscalating: false })).toBeNull();
   });
 });

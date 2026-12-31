@@ -12,6 +12,7 @@ import { canManage, canManageIssues } from "../../../../../permissions";
 import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { getApp, orgKeys } from "../../../queries";
 import { IssueList } from "./issue-list";
+import { GroupingRules } from "./grouping-rules";
 import { ScreenshotSettings } from "./screenshot-settings";
 import { SourceMapList } from "./source-map-list";
 import { SetupChecklist } from "./setup-checklist";
@@ -88,6 +89,9 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
       </Section>
       <Section id="screenshots" title="Screenshots and frames" description="The masked screen at each error and in the 30 seconds before it. Kept 14 days, never in backups.">
         <ScreenshotSettings orgId={orgId} appId={appId} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
+      </Section>
+      <Section id="grouping" title="Grouping rules" description="Decide which errors share an issue, and which frames are your code.">
+        <GroupingRules orgId={orgId} appId={appId} canEdit={role !== undefined && canManage(role)} />
       </Section>
       {app.data.framework === Framework.REACT_NATIVE ? (
         <Section id="source-maps" title="Source maps" description="The maps uploaded for your JavaScript bundles, newest first. An error is readable once its bundle's map is ready.">
