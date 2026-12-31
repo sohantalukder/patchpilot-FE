@@ -12,6 +12,7 @@ import { canManage, canManageIssues } from "../../../../../permissions";
 import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { getApp, orgKeys } from "../../../queries";
 import { IssueList } from "./issue-list";
+import { ScreenshotSettings } from "./screenshot-settings";
 import { SourceMapList } from "./source-map-list";
 import { SetupChecklist } from "./setup-checklist";
 import { nextStep, setupSteps } from "./setup-steps";
@@ -84,6 +85,9 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
       )}
       <Section id="issues" title="Issues" description="Errors grouped by cause, most recently seen first. Counts cover the period you pick.">
         <IssueList orgId={orgId} appId={appId} canManage={role !== undefined && canManageIssues(role)} />
+      </Section>
+      <Section id="screenshots" title="Screenshots" description="The masked screen at the moment of each error. Kept 14 days, never in backups.">
+        <ScreenshotSettings orgId={orgId} appId={appId} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
       </Section>
       {app.data.framework === Framework.REACT_NATIVE ? (
         <Section id="source-maps" title="Source maps" description="The maps uploaded for your JavaScript bundles, newest first. An error is readable once its bundle's map is ready.">
