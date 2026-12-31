@@ -9,6 +9,7 @@ import { Data } from "@sohantalukder/patchpilot-rpc/customer/v1/data";
 import { Deployments } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
 import { EmailAlerts } from "@sohantalukder/patchpilot-rpc/customer/v1/email_alerts";
 import { Exports } from "@sohantalukder/patchpilot-rpc/customer/v1/export";
+import { Monitoring } from "@sohantalukder/patchpilot-rpc/customer/v1/monitoring";
 import { Organizations } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 import { Store } from "@sohantalukder/patchpilot-rpc/customer/v1/store";
 import { Support } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
@@ -22,6 +23,7 @@ export type { GetMeData as Me } from "@sohantalukder/patchpilot-rpc/customer/v1"
 export type { ApiToken } from "@sohantalukder/patchpilot-rpc/customer/v1/api_token";
 export { Framework, Platform, UpdateStatus, type App, type Channel, type Release, type Runtime, type SigningKey, type SigningRoot, type Update, type UpdateFile } from "@sohantalukder/patchpilot-rpc/customer/v1/app";
 export type { DeviceEvent, DimensionPoint, ErrorPoint, FunnelPoint, GetAppInsightsData, GetAppUsageData, GetUpdateHealthData, ProblemCount, ProblemDevice, ReachPoint, RuntimeInfo, RuntimePoint, SilentApp, UsagePoint } from "@sohantalukder/patchpilot-rpc/customer/v1/analytics";
+export type { MonitoringSetup } from "@sohantalukder/patchpilot-rpc/customer/v1/monitoring";
 export type { SupportGrant } from "@sohantalukder/patchpilot-rpc/customer/v1/support";
 export type { AttachmentUpload, Ticket, TicketAttachment, TicketMessage, TicketSummary } from "@sohantalukder/patchpilot-rpc/customer/v1/tickets";
 export type { Webhook, WebhookDelivery } from "@sohantalukder/patchpilot-rpc/customer/v1/webhooks";
@@ -48,6 +50,7 @@ export function createCustomerApi(baseUrl = "/api", fetchImpl?: FetchLike) {
     exports: dataClient(createClient(Exports, transport)),
     webhooks: dataClient(createClient(Webhooks, transport)),
     emailAlerts: dataClient(createClient(EmailAlerts, transport)),
+    monitoring: dataClient(createClient(Monitoring, transport)),
     data: dataClient(createClient(Data, transport)),
     store: dataClient(createClient(Store, transport)),
   };
