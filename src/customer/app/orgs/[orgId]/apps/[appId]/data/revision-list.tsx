@@ -5,18 +5,21 @@ import { Badge } from "@patchpilot/ui/components/badge";
 import { LoadError } from "@patchpilot/ui/load-error";
 import { EmptyState, Loading } from "@patchpilot/ui/page";
 import { Pager } from "@patchpilot/ui/pager";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 import { api } from "../../../../../api";
 import { formatTimestamp } from "../../../../../dates";
 import { routes } from "../../../../../routes";
 import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { platformLabel } from "../../../app-rules";
-import { orgKeys } from "../../../queries";
+import { getDataRevision, orgKeys } from "../../../queries";
 import { usePagedList } from "../../../use-paged-list";
 import { CliCommand } from "../cli-command";
 import { deployCommand, isDraft, revisionLabel, signCommand } from "./data-rules";
+import { RevisionScreens } from "./screen-preview";
 import { schemaLabel } from "./schema-rules";
 
 /** Revisions, newest first: drafts wait for a signature from the CLI, signed ones can be deployed. */
@@ -62,9 +65,10 @@ function RevisionRow({ orgId, appId, revision: r, open }: { orgId: string; appId
   const created = formatTimestamp(r.createTime);
   const signed = formatTimestamp(r.signTime);
   const draft = isDraft(r);
+  const [shown, setShown] = useState(open);
   return (
     <li>
-      <details open={open} className="group">
+      <details open={open} className="group" onToggle={(e) => setShown(e.currentTarget.open)}>
         <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
           <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none" />
           <span className="font-medium">{revisionLabel(r.number)}</span>
@@ -101,8 +105,16 @@ function RevisionRow({ orgId, appId, revision: r, open }: { orgId: string; appId
               <CliCommand command={deployCommand(r)} />
             </>
           )}
+          {shown ? <Screens orgId={orgId} appId={appId} number={r.number} /> : null}
         </div>
       </details>
     </li>
   );
+}
+
+/** The revision's signed UI screens, loaded when its row is open. Nothing shows while loading or when it has none. */
+function Screens({ orgId, appId, number }: { orgId: string; appId: string; number: number }) {
+  const rev = useQuery({ queryKey: orgKeys.dataRevision(orgId, appId, number), queryFn: () => getDataRevision(orgId, appId, number) });
+  if (rev.isError) return <p className="text-sm text-destructive">This revision&apos;s screens couldn&apos;t be loaded.</p>;
+  return <RevisionScreens screens={rev.data?.screens ?? []} />;
 }
