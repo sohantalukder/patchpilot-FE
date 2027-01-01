@@ -33,6 +33,7 @@ const limits = [
   { what: "json value", max: "64 KiB, nested 32 deep" },
   { what: "One resource", max: "10 MiB" },
   { what: "All resources of a revision", max: "50 MiB" },
+  { what: "A screen", max: "256 KiB, 2,000 components, 24 deep, 200 children each" },
   { what: "Signed data envelope", max: "1 MiB" },
 ];
 
@@ -65,6 +66,26 @@ const flag = `{
     }
   ]
 }`;
+
+const screen = `{
+  "ui": 1,
+  "screen": "promo",
+  "catalog": 1,
+  "root": { "type": "column", "props": { "gap": 12, "padding": 16 }, "children": [
+    { "type": "text", "props": { "value": { "$config": "home.title" }, "style": "headline" } },
+    { "type": "image", "props": { "src": "img/promo.png", "alt": "The sale banner", "width": 2, "height": 1 } },
+    { "type": "button", "props": { "label": "Shop the sale" }, "action": { "navigate": "/sale" } }
+  ] }
+}`;
+
+const renderScreen = `// Kotlin with patchpilot-ui (Compose)
+PatchPilotScreen(data.screen("promo"), onAction = { router.handle(it) }) { BuiltInPromo() }
+
+// Swift with PatchPilotUI (SwiftUI)
+PatchPilotScreen(data.screen("promo"), onAction: { router.handle($0) }) { BuiltInPromo() }
+
+// Flutter with patchpilot_data
+PatchPilotScreen(screen: await data.screen('promo'), onAction: router.handle, fallback: const BuiltInPromo())`;
 
 const deploy = `patchpilot deploy create --track data --revision 4 --schema main@2 --channel production --max-percent 25
 patchpilot deploy step <deployment id> --percent 5 --key keys/deployment.pem
@@ -189,6 +210,31 @@ export default function DataPage() {
         </p>
       </DocSection>
 
+      <DocSection id="screens" title="Signed UI screens">
+        <p>
+          A resource at <code>ui/&lt;id&gt;.json</code> is a screen: a tree of components from a fixed catalog (text, image, button,
+          column, row, stack, card, list, spacer, divider, and custom components your app registers by name). Text can come from a{" "}
+          <code>string</code> config value of the same revision, and images are resources of the revision. A screen can&apos;t set
+          colours or fonts; it uses your app&apos;s theme. Nothing in it runs: a tap hands the app a route to open, a URL from config, or the
+          name of a handler it registered, and the app decides what to do.
+        </p>
+        <CodeBlock code={screen} label="ui/promo.json" />
+        <p>
+          <code>patchpilot ui validate</code> checks a screen on your machine, and <code>patchpilot data resource add</code> refuses a
+          file in a <code>ui/</code> folder that isn&apos;t one. When a revision is drafted, PatchPilot checks each screen again against
+          that revision&apos;s config and files, the same way devices do, and refuses the draft if a device would refuse the screen. The
+          console shows each screen of a revision on the Revisions tab.
+        </p>
+        <CodeBlock code={renderScreen} label="drawing a screen" />
+        <p>
+          The Kotlin and Swift SDKs verify the revision, check the screen and resolve its text, URLs and images. Kotlin and Kotlin
+          Multiplatform apps draw it with <code>patchpilot-ui</code> (Compose), Swift apps with <code>PatchPilotUI</code> (SwiftUI), and
+          Flutter apps with the widget in <code>patchpilot_data</code>. Every screen needs a built-in one: when there is no screen, it fails
+          a check, or it names a custom component the app didn&apos;t register, the app shows its own. React Native apps don&apos;t draw
+          screens yet.
+        </p>
+      </DocSection>
+
       <DocSection id="signing" title="Signing">
         <p>
           Data uses the keys you already have for updates. A revision needs your content key, and each rollout step needs your deployment
@@ -217,7 +263,8 @@ export default function DataPage() {
       <DocSection id="console" title="In the console">
         <p>
           Each app has a Data page with four tabs: Config, Flags, Resources and Revisions. Owners, admins and developers can edit there;
-          other members see it read-only. Signing still happens in the CLI.
+          other members see it read-only. Signing still happens in the CLI. An open revision on the Revisions tab shows a preview of each
+          of its screens, what each tap does, or why devices would refuse it. Images show as labelled frames.
         </p>
       </DocSection>
 

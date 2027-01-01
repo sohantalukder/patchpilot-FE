@@ -6,6 +6,7 @@ export const capabilities = [
   { key: "config", label: "Config" },
   { key: "flags", label: "Flags" },
   { key: "resources", label: "Resources" },
+  { key: "ui", label: "UI updates" },
   { key: "store", label: "Store releases" },
 ] as const;
 
@@ -18,6 +19,8 @@ const dataSdk: PlatformStatus = { word: "Data SDK", Icon: Database };
 const unsupported: PlatformStatus = { word: "Not supported", Icon: Ban };
 
 const data: Capability[] = ["config", "flags", "resources", "store"];
+/** Data plus signed UI screens (ADR-0035), drawn by the native SDKs' renderers. */
+const dataAndUi: Capability[] = ["config", "flags", "resources", "ui", "store"];
 
 /** One framework PatchPilot serves, with what it gets, where it stands and the docs page behind it. */
 export type Platform = {
@@ -42,32 +45,32 @@ export const platforms: Platform[] = [
   {
     id: "flutter",
     name: "Flutter",
-    scope: "Signed config, flags and resources through the native SDKs. No Dart code.",
-    gets: data,
+    scope: "Signed config, flags, resources and UI screens through the native SDKs. No Dart code.",
+    gets: dataAndUi,
     status: dataSdk,
     docs: { label: "Flutter SDK docs", href: "/docs/sdk/flutter" },
   },
   {
     id: "kotlin",
     name: "Native Android and JVM (Kotlin)",
-    scope: "Signed config, flags and resources the app reads at run time. No native code.",
-    gets: data,
+    scope: "Signed config, flags, resources and UI screens the app reads at run time. No native code.",
+    gets: dataAndUi,
     status: dataSdk,
     docs: { label: "Kotlin SDK docs", href: "/docs/sdk/kotlin" },
   },
   {
     id: "swift",
     name: "Native iOS (Swift)",
-    scope: "Signed config, flags and resources the app reads at run time. No native code.",
-    gets: data,
+    scope: "Signed config, flags, resources and UI screens the app reads at run time. No native code.",
+    gets: dataAndUi,
     status: dataSdk,
     docs: { label: "Swift SDK docs", href: "/docs/sdk/swift" },
   },
   {
     id: "kmp",
     name: "Kotlin Multiplatform",
-    scope: "The Kotlin data SDK from shared code, on Android and iOS. No native code.",
-    gets: data,
+    scope: "The Kotlin data SDK from shared code, with UI screens drawn by Compose Multiplatform, on Android and iOS. No native code.",
+    gets: dataAndUi,
     status: dataSdk,
     docs: { label: "Kotlin Multiplatform SDK docs", href: "/docs/sdk/kmp" },
   },

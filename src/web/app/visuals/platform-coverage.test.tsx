@@ -15,6 +15,7 @@ describe("PlatformCoverage", () => {
       "Config",
       "Flags",
       "Resources",
+      "UI updates",
       "Store releases",
     ]);
     expect(within(table).getAllByRole("rowheader")).toHaveLength(6);
@@ -25,6 +26,13 @@ describe("PlatformCoverage", () => {
     const codeCell = (name: string) => within(screen.getByRole("rowheader", { name: new RegExp(name) }).closest("tr")!).getAllByRole("cell")[0]!.textContent;
     expect(codeCell("Bare React Native")).toBe("Included");
     for (const name of ["Flutter", "Swift", "Kotlin Multiplatform", "Expo"]) expect(codeCell(name)).toBe("Not included");
+  });
+
+  it("gives UI updates to the native data SDKs, not React Native or Expo", () => {
+    render(<PlatformCoverage />);
+    const uiCell = (name: string) => within(screen.getByRole("rowheader", { name: new RegExp(name) }).closest("tr")!).getAllByRole("cell")[4]!.textContent;
+    for (const name of ["Flutter", "Swift", "Kotlin Multiplatform"]) expect(uiCell(name)).toBe("Included");
+    for (const name of ["Bare React Native", "Expo"]) expect(uiCell(name)).toBe("Not included");
   });
 
   it("names the store and agent connections", () => {

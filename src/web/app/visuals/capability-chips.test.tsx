@@ -14,6 +14,7 @@ describe("CapabilityChips", () => {
       "Config, included",
       "Flags, not included",
       "Resources, not included",
+      "UI updates, not included",
       "Store releases, included",
     ]);
   });
