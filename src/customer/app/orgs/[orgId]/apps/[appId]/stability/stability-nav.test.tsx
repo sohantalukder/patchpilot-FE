@@ -12,6 +12,7 @@ describe("StabilityNav", () => {
     expect(screen.getByRole("link", { name: "Logs" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/logs");
     expect(screen.getByRole("link", { name: "Explore" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/explore");
     expect(screen.getByRole("link", { name: "Dashboards" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/dashboards");
+    expect(screen.getByRole("link", { name: "Monitors" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/monitors");
     const here = screen.getByRole("link", { name: "Sessions and devices" });
     expect(here.getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/installations");
     expect(here.getAttribute("aria-current")).toBe("page");

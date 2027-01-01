@@ -3,7 +3,7 @@ import Link from "next/link";
 import { routes } from "../../../../../routes";
 
 /** The Stability tab's screens, as links under its page headers. */
-export function StabilityNav({ orgId, appId, current }: { orgId: string; appId: string; current: "issues" | "logs" | "explore" | "dashboards" | "installations" }) {
+export function StabilityNav({ orgId, appId, current }: { orgId: string; appId: string; current: "issues" | "logs" | "explore" | "dashboards" | "monitors" | "installations" }) {
   const link = (href: string, label: string, here: boolean) => (
     <Link
       href={href}
@@ -19,6 +19,7 @@ export function StabilityNav({ orgId, appId, current }: { orgId: string; appId: 
       {link(routes.appLogs(orgId, appId), "Logs", current === "logs")}
       {link(routes.appExplore(orgId, appId), "Explore", current === "explore")}
       {link(routes.appDashboards(orgId, appId), "Dashboards", current === "dashboards")}
+      {link(routes.appMonitors(orgId, appId), "Monitors", current === "monitors")}
       {link(routes.appInstallations(orgId, appId), "Sessions and devices", current === "installations")}
     </nav>
   );
