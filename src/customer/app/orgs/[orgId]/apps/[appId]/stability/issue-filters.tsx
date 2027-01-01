@@ -7,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../../../../api";
 import { orgKeys } from "../../../queries";
 import { periods } from "./issue-rules";
-import { IssueSearchBox } from "./issue-search-box";
+import { queryKeys } from "./issue-query";
+import { QuerySearchBox } from "./query-search-box";
 
 /** Everything the Issues list asks for, as the URL keeps it. */
 export type IssueListState = { query: string; sort: string; days: number; channel: string; graph: "24h" | "period"; verifiedOnly: boolean };
@@ -63,7 +64,18 @@ export function IssueToolbar({ orgId, appId, state, onChange, error }: {
 }) {
   return (
     <div role="group" aria-label="Search and sort issues" className="flex flex-wrap items-start gap-2">
-      <IssueSearchBox orgId={orgId} appId={appId} days={state.days} value={state.query} onChange={(query) => onChange({ query })} error={error} />
+      <QuerySearchBox
+        orgId={orgId}
+        appId={appId}
+        days={state.days}
+        value={state.query}
+        onChange={(query) => onChange({ query })}
+        error={error}
+        keys={queryKeys}
+        remote
+        label="Search issues"
+        placeholder={'Search or filter: is:unresolved assigned:me device:"Pixel 8"'}
+      />
       <MenuSelect label="Sort" labelStyle="inline" value={state.sort} onValueChange={(v) => onChange({ sort: v })} options={sortOptions} triggerClassName="min-w-36" />
       <MenuSelect
         label="Graph"

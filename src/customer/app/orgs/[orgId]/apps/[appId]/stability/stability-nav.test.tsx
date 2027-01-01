@@ -6,9 +6,10 @@ import { StabilityNav } from "./stability-nav";
 afterEach(cleanup);
 
 describe("StabilityNav", () => {
-  it("links both Stability screens and marks the current one", () => {
+  it("links the Stability screens and marks the current one", () => {
     render(<StabilityNav orgId="o1" appId="a1" current="installations" />);
     expect(screen.getByRole("link", { name: "Issues" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability");
+    expect(screen.getByRole("link", { name: "Logs" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/logs");
     const here = screen.getByRole("link", { name: "Sessions and devices" });
     expect(here.getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/installations");
     expect(here.getAttribute("aria-current")).toBe("page");

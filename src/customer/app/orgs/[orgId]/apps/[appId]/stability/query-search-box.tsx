@@ -7,20 +7,23 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { api } from "../../../../../api";
 import { orgKeys } from "../../../queries";
-import { addTerm, queryKeys, queryTokens, quoteValue, removeTerm } from "./issue-query";
+import { addTerm, queryTokens, quoteValue, removeTerm, type QueryKey } from "./issue-query";
 
 /** A suggestion: a key to start a term with, or a whole term to add. */
 type Option = { id: string; label: string; hint?: string; key?: string; term?: string };
 
-/** What the search box suggests for the term being typed: keys until a colon, then that key's values. */
-function useSuggestions(orgId: string, appId: string, days: number, draft: string) {
+/**
+ * What the search box suggests for the term being typed: keys until a colon, then that key's values. With remote on,
+ * values of event keys and custom tags, and the tag keys themselves, come from SuggestIssueSearch.
+ */
+function useSuggestions(orgId: string, appId: string, days: number, draft: string, keys: QueryKey[], remote: boolean) {
   const not = draft.startsWith("!");
   const body = not ? draft.slice(1) : draft;
   const colon = body.indexOf(":");
   const key = colon > 0 ? body.slice(0, colon) : "";
   const text = colon > 0 ? body.slice(colon + 1).replace(/^"/, "") : body;
-  const known = queryKeys.find((k) => k.key === key);
-  const fromEvents = key !== "" && (known?.fromEvents || !known);
+  const known = keys.find((k) => k.key === key);
+  const fromEvents = remote && key !== "" && (known?.fromEvents || !known);
   const sent = useDebouncedValue(text);
   const values = useQuery({
     queryKey: [...orgKeys.issues(orgId, appId), "suggest", key, sent, days],
@@ -31,24 +34,29 @@ function useSuggestions(orgId: string, appId: string, days: number, draft: strin
   const tagKeys = useQuery({
     queryKey: [...orgKeys.issues(orgId, appId), "suggest", "", days],
     queryFn: () => api.monitoring.suggestIssueSearch({ organizationId: orgId, appId, key: "", text: "", days }),
-    enabled: colon < 0,
+    enabled: remote && colon < 0,
     staleTime: 60_000,
   });
   return { not, key, text, known, fromEvents, values, tagKeys, colon };
 }
 
 /**
- * The Issues search: one box holding the query's terms as removable chips, with a field for the next term that
- * suggests keys and then values (from the app's kept events for release, build, channel, device, os and tags).
- * Enter adds what is typed; Backspace in an empty field takes the last chip back for editing.
+ * A query search (Issues or Logs): one box holding the query's terms as removable chips, with a field for the next
+ * term that suggests the given keys and then their values. Enter adds what is typed; Backspace in an empty field
+ * takes the last chip back for editing.
  */
-export function IssueSearchBox({ orgId, appId, days, value, onChange, error }: {
+export function QuerySearchBox({ orgId, appId, days, value, onChange, error, keys, remote = false, label, placeholder }: {
   orgId: string;
   appId: string;
   days: number;
   value: string;
   onChange: (query: string) => void;
   error?: string;
+  keys: QueryKey[];
+  /** Asks SuggestIssueSearch for event values and custom tag keys (the Issues query). */
+  remote?: boolean;
+  label: string;
+  placeholder: string;
 }) {
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
@@ -58,7 +66,7 @@ export function IssueSearchBox({ orgId, appId, days, value, onChange, error }: {
   const listId = useId();
   const errorId = useId();
   const tokens = queryTokens(value);
-  const s = useSuggestions(orgId, appId, days, draft);
+  const s = useSuggestions(orgId, appId, days, draft, keys, remote);
   const prefix = s.not ? "!" : "";
 
   const commit = (term: string) => {
@@ -79,7 +87,7 @@ export function IssueSearchBox({ orgId, appId, days, value, onChange, error }: {
   if (s.colon < 0) {
     const text = s.text.toLowerCase();
     const tags = (s.tagKeys.data?.values ?? []).map((v) => ({ key: v.value, label: "Custom tag" }));
-    options = [...queryKeys, ...tags]
+    options = [...keys, ...tags]
       .filter((k) => k.key.startsWith(text))
       .map((k) => ({ id: `key-${k.key}`, label: `${k.key}:`, hint: k.label, key: k.key }));
   } else {
@@ -148,7 +156,7 @@ export function IssueSearchBox({ orgId, appId, days, value, onChange, error }: {
         <input
           ref={input}
           role="combobox"
-          aria-label="Search issues"
+          aria-label={label}
           aria-expanded={showing}
           aria-controls={listId}
           aria-autocomplete="list"
@@ -166,7 +174,7 @@ export function IssueSearchBox({ orgId, appId, days, value, onChange, error }: {
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
-          placeholder={tokens.length ? "Add a filter or text" : 'Search or filter: is:unresolved assigned:me device:"Pixel 8"'}
+          placeholder={tokens.length ? "Add a filter or text" : placeholder}
           className="h-7 min-w-48 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
         {value ? (

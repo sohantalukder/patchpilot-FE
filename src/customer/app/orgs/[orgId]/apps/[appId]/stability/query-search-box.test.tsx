@@ -3,7 +3,8 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { bodies, ok, renderWithClient, reply, resetApi } from "../../../../../test-utils";
-import { IssueSearchBox } from "./issue-search-box";
+import { queryKeys } from "./issue-query";
+import { QuerySearchBox } from "./query-search-box";
 
 vi.mock("../../../../../api", async () => ({ api: (await import("../../../../../test-utils")).testApi }));
 
@@ -14,7 +15,7 @@ function Box({ start = "" }: { start?: string }) {
   const [q, setQ] = useState(start);
   return (
     <>
-      <IssueSearchBox orgId="o1" appId="a1" days={14} value={q} onChange={setQ} />
+      <QuerySearchBox orgId="o1" appId="a1" days={14} value={q} onChange={setQ} keys={queryKeys} remote label="Search issues" placeholder="Search" />
       <output aria-label="Query">{q}</output>
     </>
   );
@@ -25,7 +26,7 @@ const query = () => screen.getByRole("status", { name: "Query" }).textContent;
 const type = (text: string) => fireEvent.change(screen.getByRole("combobox", { name: "Search issues" }), { target: { value: text } });
 const key = (k: string) => fireEvent.keyDown(screen.getByRole("combobox", { name: "Search issues" }), { key: k });
 
-describe("IssueSearchBox", () => {
+describe("QuerySearchBox", () => {
   it("suggests keys, then values, and adds the chosen term as a chip", async () => {
     reply("SuggestIssueSearch", ok({ values: [{ value: "flavor", events: "3" }] }));
     renderWithClient(<Box />);
