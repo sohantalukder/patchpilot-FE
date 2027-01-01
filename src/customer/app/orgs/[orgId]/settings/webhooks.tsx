@@ -20,6 +20,7 @@ import { listStyle } from "../../../list-styles";
 import { useEndSessionOnUnauthenticated } from "../../../session";
 import { orgKeys } from "../queries";
 import { WebhookDeliveries } from "./webhook-deliveries";
+import { SlackChannels } from "./slack-channels";
 import { WebhookForm } from "./webhook-form";
 import { eventLabel } from "./webhook-rules";
 
@@ -53,8 +54,8 @@ export function Webhooks({ orgId }: { orgId: string }) {
         title="Add an endpoint"
         description={
           <>
-            PatchPilot posts a signed JSON request to your HTTPS endpoint for the events you pick. Slack incoming-webhook URLs
-            work too.{" "}
+            PatchPilot posts a signed JSON request to your HTTPS endpoint for the events you pick. For monitor alerts in
+            Slack, add a Slack channel below.{" "}
             <a href={guide} target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-4">
               How to verify the signature
             </a>
@@ -83,6 +84,7 @@ export function Webhooks({ orgId }: { orgId: string }) {
           </div>
         )}
       </Section>
+      <SlackChannels orgId={orgId} />
     </div>
   );
 }
