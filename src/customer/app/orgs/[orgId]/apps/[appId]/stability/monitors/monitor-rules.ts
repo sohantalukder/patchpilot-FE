@@ -14,7 +14,7 @@ export const triggers = [
 ] as const;
 
 /** The datasets a number monitor can watch; errors are sampled, so issue monitors count them. */
-export const monitorDatasets = datasets.filter((d) => ["sessions", "spans", "logs"].includes(d.id));
+export const monitorDatasets = datasets.filter((d) => ["sessions", "spans", "logs", "metrics"].includes(d.id));
 
 /** Windows a number monitor reads over, in minutes. */
 export const windows = [5, 15, 30, 60, 360, 1440];
@@ -57,7 +57,7 @@ export function conditionText(f: MonitorFields): string {
   }
   const m = f.metric;
   if (!m) return "";
-  const text = `${measureLabel(m.dataset, m.measure)} ${m.above ? "above" : "below"} ${formatValue(m.measure, m.critical)} over ${minutesLabel(m.windowMinutes)}`;
+  const text = `${measureLabel(m.dataset, m.measure)} ${m.above ? "above" : "below"} ${formatValue(m.measure, m.critical, m.dataset)} over ${minutesLabel(m.windowMinutes)}`;
   return m.query ? `${text} · ${m.query}` : text;
 }
 
@@ -89,9 +89,9 @@ export function firingLevel(f: Pick<MonitorFiring, "level">): { label: string; t
 }
 
 /** What a firing was about: the issue and why, or the value read. */
-export function firingWhat(f: MonitorFiring, measure?: string): string {
+export function firingWhat(f: MonitorFiring, measure?: string, dataset?: string): string {
   if (f.monitorKind === "issue") return `${reasons[f.reason] ?? f.reason}: #${f.issueNumber} ${f.issueType}`;
-  return f.value === undefined ? "" : measure ? formatValue(measure, f.value) : String(Math.round(f.value * 100) / 100);
+  return f.value === undefined ? "" : measure ? formatValue(measure, f.value, dataset) : String(Math.round(f.value * 100) / 100);
 }
 
 /** What a firing sent or paused, in words. */

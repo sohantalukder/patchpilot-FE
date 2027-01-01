@@ -65,7 +65,7 @@ export function GroupingRules({ orgId, appId, canEdit }: { orgId: string; appId:
         rows={8}
         spellCheck={false}
         placeholder={example}
-        className="block w-full rounded-md border bg-background px-3 py-2 font-mono text-[13px] shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="block w-full rounded-md border bg-background px-3 py-2 font-mono text-[13px] [font-variant-ligatures:none] shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
       />
       {canEdit ? (
         <div className="flex flex-wrap items-center gap-2">

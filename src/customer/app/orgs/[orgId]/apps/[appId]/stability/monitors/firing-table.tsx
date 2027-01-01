@@ -20,7 +20,7 @@ const pageSize = 50;
  * A monitor's history, or every monitor's when monitorId is empty, newest first, 50 a page: the level, what it was
  * about (the issue, linked, or the value read), when, and what it sent or paused.
  */
-export function FiringTable({ orgId, appId, monitorId = "", measure }: { orgId: string; appId: string; monitorId?: string; measure?: string }) {
+export function FiringTable({ orgId, appId, monitorId = "", measure, dataset }: { orgId: string; appId: string; monitorId?: string; measure?: string; dataset?: string }) {
   const pages = usePageTokens(monitorId);
   const list = useQuery({
     queryKey: [...orgKeys.app(orgId, appId), "monitor-firings", monitorId, pages.token],
@@ -50,7 +50,7 @@ export function FiringTable({ orgId, appId, monitorId = "", measure }: { orgId: 
             {list.data.firings.map((f) => {
               const level = firingLevel(f);
               const at = formatRelative(f.createTime);
-              const what = firingWhat(f, f.monitorKind === "metric" ? measure : undefined);
+              const what = firingWhat(f, f.monitorKind === "metric" ? measure : undefined, dataset);
               return (
                 <tr key={f.id} className="border-b last:border-b-0 align-top">
                   <td className="px-4 py-2.5">

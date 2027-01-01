@@ -108,6 +108,31 @@ export const datasets: ExploreDataset[] = [
     maxDays: 90,
   },
   {
+    id: "metrics",
+    label: "Metrics",
+    rows: "metric values",
+    measures: [
+      ...basic,
+      { value: "sum", label: "Sum" },
+      { value: "avg", label: "Average" },
+      { value: "min", label: "Lowest" },
+      { value: "max", label: "Highest" },
+      { value: "p50", label: "p50" },
+      { value: "p95", label: "p95" },
+      { value: "last", label: "Last value" },
+    ],
+    groups: [{ value: "name", label: "Metric" }, { value: "type", label: "Type" }, { value: "unit", label: "Unit" }, ...place, ...device],
+    keys: [
+      { key: "name", label: "Metric name" },
+      { key: "type", label: "Metric type", values: ["counter", "distribution", "gauge"].map((v) => ({ value: v, label: v })) },
+      { key: "unit", label: "Unit", values: ["none", "ms", "s", "byte", "kb", "mb", "percent", "count"].map((v) => ({ value: v, label: v })) },
+      ...placeKeys,
+      ...deviceKeys,
+    ],
+    open: "tag:",
+    maxDays: 90,
+  },
+  {
     id: "sessions",
     label: "Sessions",
     rows: "sessions",
@@ -124,8 +149,12 @@ export function datasetOf(id: string): ExploreDataset {
   return datasets.find((d) => d.id === id) ?? datasets[0]!;
 }
 
-/** A measured value in words: durations in ms or s, crash-free as a percentage, counts in full. */
-export function formatValue(measure: string, v: number): string {
+/**
+ * A measured value in words: span durations in ms or s, crash-free as a percentage, counts in full, and a custom
+ * metric's values (in the app's own unit) with up to 2 decimals.
+ */
+export function formatValue(measure: string, v: number, dataset = "spans"): string {
+  if (dataset === "metrics" && measure !== "count" && measure !== "installations") return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
   if (["avg", "p50", "p95", "max"].includes(measure)) return v < 1000 ? `${Math.round(v)} ms` : `${(v / 1000).toFixed(1)} s`;
   if (measure === "crash_free") return `${v.toFixed(1)}%`;
   return Math.round(v).toLocaleString("en-US");

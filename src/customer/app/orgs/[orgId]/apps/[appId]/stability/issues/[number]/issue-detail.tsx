@@ -28,6 +28,12 @@ import { BuildPackages } from "./build-packages";
 import { CauseChain, rawStack, ThreadList, type StackView } from "./cause-chain";
 import { EventLogs } from "./event-logs";
 import { EventTrace } from "./event-trace";
+import { sourceUrl } from "../../code-link-rules";
+import { useCodeSettings } from "../../code-settings";
+import { AdditionalData, AttachedFiles, ViewHierarchy } from "./event-extra";
+import { IssueCode } from "./issue-code";
+import { IssueFeedback } from "./issue-feedback";
+import { ReplayLink } from "./replay-link";
 import { Breadcrumbs, Contexts, EventTags, GroupingSection, Highlights, JumpBar, SdkSection, SectionCard, ToolButton } from "./event-sections";
 import { FrameStrip } from "./frame-strip";
 import { IssueActivity } from "./issue-activity";
@@ -197,6 +203,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
     queryFn: () => api.monitoring.listIssueEvents({ organizationId: orgId, appId, number, order, pageSize: 1, pageToken: pages.token ?? "", includeSensitive }),
     placeholderData: keepPreviousData,
   });
+  const codeSettings = useCodeSettings(orgId, appId);
   const mergedInto = issue.data?.issue?.number;
   useEffect(() => {
     if (mergedInto !== undefined && mergedInto !== number) router.replace(routes.appIssue(orgId, appId, mergedInto));
@@ -233,12 +240,16 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
         { id: "highlights", label: "Highlights" },
         { id: "stack", label: "Stack trace" },
         ...(event.threads.length ? [{ id: "threads", label: "Threads" }] : []),
+        { id: "code", label: "Code" },
         { id: "breadcrumbs", label: "Breadcrumbs" },
         { id: "logs", label: "Logs" },
         { id: "trace", label: "Trace" },
         ...(showsFrames ? [{ id: "screen", label: "Screenshot" }] : []),
         { id: "tags", label: "Tags" },
         { id: "contexts", label: "Contexts" },
+        ...(Object.keys(event.extra).length ? [{ id: "extra", label: "Additional data" }] : []),
+        ...(event.viewHierarchy ? [{ id: "views", label: "View hierarchy" }] : []),
+        ...(event.files.length ? [{ id: "files", label: "Attachments" }] : []),
         { id: "packages", label: "Packages" },
         { id: "sdk", label: "SDK" },
         ...(event.grouping ? [{ id: "grouping", label: "Event grouping" }] : []),
@@ -333,6 +344,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
                 ) : null}
               </span>
             ) : null}
+            {event ? <ReplayLink orgId={orgId} appId={appId} sessionId={event.sessionId} time={event.time} /> : null}
             <div className="ml-auto flex flex-wrap gap-2">
               {role !== undefined && canReadSensitiveMonitoring(role) && !includeSensitive ? (
                 <button type="button" className={buttonClass.secondary} onClick={() => setIncludeSensitive(true)}>
@@ -408,7 +420,13 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
               >
                 <div className="space-y-3 p-4">
                   <SymbolicationNotice event={event} />
-                  <CauseChain exceptions={event.exceptions} rawTrace={event.rawTrace} view={view} oldestFirst={oldestFirst} />
+                  <CauseChain
+                    exceptions={event.exceptions}
+                    rawTrace={event.rawTrace}
+                    view={view}
+                    oldestFirst={oldestFirst}
+                    sourceLink={(f) => sourceUrl(codeSettings.data?.mappings ?? [], f.file, Number(f.line))}
+                  />
                 </div>
               </SectionCard>
               {event.threads.length ? (
@@ -416,6 +434,17 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
                   <ThreadList threads={event.threads} />
                 </div>
               ) : null}
+              <IssueCode
+                orgId={orgId}
+                appId={appId}
+                number={i.number}
+                event={event}
+                trackers={codeSettings.data?.trackerList ?? []}
+                title={`${i.type || "Error"}${i.message ? `: ${i.message}` : ""}`}
+                canManage={manage}
+                assigneeId={i.assigneeId}
+              />
+              <IssueFeedback orgId={orgId} appId={appId} number={i.number} contact={includeSensitive} canManage={manage} />
               <Breadcrumbs event={event} />
               <EventLogs orgId={orgId} appId={appId} number={number} eventId={event.id} />
               <EventTrace orgId={orgId} appId={appId} traceId={event.traceId} />
@@ -429,6 +458,9 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
               ) : null}
               <EventTags event={event} />
               <Contexts orgId={orgId} appId={appId} event={event} />
+              <AdditionalData event={event} />
+              <ViewHierarchy event={event} />
+              <AttachedFiles orgId={orgId} appId={appId} event={event} />
               <BuildPackages orgId={orgId} appId={appId} event={event} />
               <SdkSection event={event} />
               <GroupingSection event={event} />

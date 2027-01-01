@@ -46,7 +46,7 @@ export function DashboardWidgetCard({ orgId, appId, widget, days, filter, tools 
     queryFn: () => api.monitoring.runExplore({ organizationId: orgId, appId, spec }),
   });
   const groups = result.data?.groups ?? [];
-  const fmt = (v: number) => formatValue(spec.measure, v);
+  const fmt = (v: number) => formatValue(spec.measure, v, spec.dataset);
   const grouped = spec.groupBy !== "";
 
   let body: ReactNode;

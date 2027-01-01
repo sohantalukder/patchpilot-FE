@@ -1,12 +1,18 @@
 import type { SourceContext } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
-import { excerptRows, mapStatus, shortBundle, uploadMapCommand } from "./source-map-rules";
+import { excerptRows, mapStatus, shortBundle, symbolKind, uploadMapCommand } from "./source-map-rules";
 
 describe("source map rules", () => {
   it("shortens a bundle digest to 12 characters", () => {
     expect(shortBundle("a".repeat(64))).toBe(`${"a".repeat(12)}…`);
     expect(shortBundle("")).toBe("");
+  });
+
+  it("names each symbol file kind and what its debug ID is", () => {
+    expect(symbolKind("dart_obfuscation")).toEqual({ label: "Dart obfuscation map", id: "build" });
+    expect(symbolKind("native_lines").label).toBe("Native lines");
+    expect(symbolKind("js_source_map").label).toBe("Source map");
   });
 
   it("builds the upload command for the platform", () => {

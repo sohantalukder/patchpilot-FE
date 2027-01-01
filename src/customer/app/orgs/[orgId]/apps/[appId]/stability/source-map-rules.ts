@@ -12,6 +12,8 @@ export function symbolKind(kind: string): { label: string; id: string } {
       return { label: "R8 mapping", id: "app build" };
     case "native_lines":
       return { label: "Native lines", id: "build" };
+    case "dart_obfuscation":
+      return { label: "Dart obfuscation map", id: "build" };
     default:
       return { label: "Source map", id: "bundle" };
   }

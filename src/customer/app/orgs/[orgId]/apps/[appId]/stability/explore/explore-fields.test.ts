@@ -8,6 +8,8 @@ describe("explore fields", () => {
     expect(formatValue("max", 30010)).toBe("30.0 s");
     expect(formatValue("crash_free", 99.25)).toBe("99.3%");
     expect(formatValue("count", 12345)).toBe("12,345");
+    expect(formatValue("p95", 1840.456, "metrics")).toBe("1,840.46");
+    expect(formatValue("count", 3, "metrics")).toBe("3");
   });
 
   it("lists each period's buckets, hours from the first day's midnight to now", () => {
@@ -22,6 +24,7 @@ describe("explore fields", () => {
   it("offers periods within what each dataset keeps, and falls back to errors", () => {
     expect(periodsOf(datasetOf("sessions"))).toEqual([1, 7, 8]);
     expect(periodsOf(datasetOf("spans"))).toEqual([1, 7, 14, 30, 90]);
-    expect(datasetOf("metrics").id).toBe("errors");
+    expect(datasetOf("metrics").id).toBe("metrics");
+    expect(datasetOf("profiles").id).toBe("errors");
   });
 });

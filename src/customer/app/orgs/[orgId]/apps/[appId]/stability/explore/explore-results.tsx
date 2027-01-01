@@ -60,7 +60,7 @@ export function ExploreResults({ spec, dataset, interval, groups, points, now }:
           {measure} per {interval}
           {grouped ? `, top ${series.length} by ${groupLabel.toLowerCase()}` : ""}
         </p>
-        <LineChart days={buckets} series={series} label={`${measure} per ${interval}`} format={(v) => formatValue(spec.measure, v)} labelOf={bucketLabel} partial />
+        <LineChart days={buckets} series={series} label={`${measure} per ${interval}`} format={(v) => formatValue(spec.measure, v, spec.dataset)} labelOf={bucketLabel} partial />
       </section>
       <section aria-label="Results" className="overflow-x-auto rounded-md border bg-card">
         <table className="w-full min-w-[36rem] text-sm">
@@ -83,7 +83,7 @@ export function ExploreResults({ spec, dataset, interval, groups, points, now }:
                       <DeviceText className="truncate font-mono text-[13px]">{groupName(g.group, grouped)}</DeviceText>
                     </span>
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-[13px]">{formatValue(spec.measure, g.value)}</td>
+                  <td className="px-4 py-2 text-right font-mono text-[13px]">{formatValue(spec.measure, g.value, spec.dataset)}</td>
                   <td className="px-4 py-2 text-right font-mono text-[13px]">{Number(g.rows).toLocaleString("en-US")}</td>
                   <td className="px-4 py-2">
                     <span className="flex items-center gap-2">

@@ -16,7 +16,7 @@ import { MonitoringLoadState } from "./monitoring-load-state";
 import { mapStatus, otaMapsNote, shortBundle, symbolKind, uploadMapCommand } from "./source-map-rules";
 
 /** The app's newest uploaded symbol files (ListSymbolFiles), so a team sees which builds have their files. */
-export function SourceMapList({ orgId, appId }: { orgId: string; appId: string }) {
+export function SourceMapList({ orgId, appId, reactNative = true }: { orgId: string; appId: string; reactNative?: boolean }) {
   const files = useQuery({
     queryKey: orgKeys.symbolFiles(orgId, appId),
     queryFn: () => api.monitoring.listSymbolFiles({ organizationId: orgId, appId }),
@@ -26,6 +26,18 @@ export function SourceMapList({ orgId, appId }: { orgId: string; appId: string }
   if (files.isPending) return <Loading label="Loading source maps…" shape="rows" />;
   if (files.isError) {
     return <MonitoringLoadState error={files.error} what="the source maps" missing="App not found." onRetry={() => void files.refetch()} retrying={files.isFetching} />;
+  }
+  if (files.data.files.length === 0 && !reactNative) {
+    return (
+      <EmptyState title="No symbol files yet.">
+        <p>Upload each store build&apos;s files from CI so crashes show function names, files and lines:</p>
+        <div className="mt-3 space-y-2">
+          <CliCommand command="patchpilot symbols upload --r8 <mapping.txt> --app-build <versionCode>" />
+          <CliCommand command="patchpilot symbols upload --native <app.android-arm64.symbols or an unstripped .so>" />
+          <CliCommand command="patchpilot symbols upload --dsym <App.app.dSYM>" />
+        </div>
+      </EmptyState>
+    );
   }
   if (files.data.files.length === 0) {
     return (

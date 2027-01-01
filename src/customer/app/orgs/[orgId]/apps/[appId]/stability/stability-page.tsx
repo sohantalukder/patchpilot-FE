@@ -13,8 +13,12 @@ import { useEndSessionOnUnauthenticated } from "../../../../../session";
 import { getApp, orgKeys } from "../../../queries";
 import { IssueList } from "./issue-list";
 import { GroupingRules } from "./grouping-rules";
+import { CodeSettings } from "./code-settings";
+import { ScrubRules } from "./scrub-rules";
 import { ScreenshotSettings } from "./screenshot-settings";
 import { SourceMapList } from "./source-map-list";
+import { ProfileSettings } from "./profile-settings";
+import { ReplaySettings } from "./replay-settings";
 import { TraceSettings } from "./trace-settings";
 import { SetupChecklist } from "./setup-checklist";
 import { nextStep, setupSteps } from "./setup-steps";
@@ -93,15 +97,29 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
       </Section>
       <Section id="tracing" title="Tracing" description="How many screens send their trace: the screen load, taps and HTTP calls around each error.">
         <TraceSettings orgId={orgId} appId={appId} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
+        <ProfileSettings orgId={orgId} appId={appId} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
+      </Section>
+      <Section id="replay" title="Session replay" description="Record a share of sessions as masked frames, to watch what happened before and after an error.">
+        <ReplaySettings orgId={orgId} appId={appId} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
       </Section>
       <Section id="grouping" title="Grouping rules" description="Decide which errors share an issue, and which frames are your code.">
         <GroupingRules orgId={orgId} appId={appId} canEdit={role !== undefined && canManage(role)} />
+      </Section>
+      <Section id="scrubbing" title="Scrubbing rules" description="Hide text and drop keys in every record before it is stored, on top of the built-in redaction.">
+        <ScrubRules orgId={orgId} appId={appId} canEdit={role !== undefined && canManage(role)} />
+      </Section>
+      <Section id="code-links" title="Code links" description="Open frames in your repository, suggest and assign owners, and create tracker issues from an issue page.">
+        <CodeSettings orgId={orgId} appId={appId} canEdit={role !== undefined && canManage(role)} />
       </Section>
       {app.data.framework === Framework.REACT_NATIVE ? (
         <Section id="source-maps" title="Source maps" description="The maps uploaded for your JavaScript bundles, newest first. An error is readable once its bundle's map is ready.">
           <SourceMapList orgId={orgId} appId={appId} />
         </Section>
-      ) : null}
+      ) : (
+        <Section id="symbol-files" title="Symbol files" description="R8 mappings, native line tables and dSYMs uploaded for your builds, newest first. A crash is readable once its build's files are ready.">
+          <SourceMapList orgId={orgId} appId={appId} reactNative={false} />
+        </Section>
+      )}
     </div>
   );
 }

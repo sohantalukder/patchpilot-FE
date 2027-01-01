@@ -23,13 +23,22 @@ function SourceExcerpt({ context, line }: { context: SourceContext; line: bigint
   );
 }
 
+/** Where an in-app frame is in the app's repository, from its code mappings (ADR-0052 §1). */
+export type SourceLink = (frame: StackFrame) => string | undefined;
+
 /** One frame: its function, then where it is, then its source when the server sent it. All device input, all plain text. */
-function Frame({ frame, open }: { frame: StackFrame; open: boolean }) {
+function Frame({ frame, open, sourceLink }: { frame: StackFrame; open: boolean; sourceLink?: SourceLink }) {
+  const href = frame.inApp ? sourceLink?.(frame) : undefined;
   return (
     <li className={`px-4 py-1.5 font-mono text-xs leading-5 ${frame.inApp ? "border-l-2 border-primary bg-muted/40 text-foreground" : "text-muted-foreground"}`}>
       <DeviceText className={frame.inApp ? "font-semibold" : undefined}>{frame.function || "<anonymous>"}</DeviceText>
       <span className="block break-all">
         <DeviceText>{frameLocation(frame)}</DeviceText>
+        {href ? (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="ml-2 font-sans text-primary underline-offset-4 hover:underline">
+            Open in repository<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : null}
       </span>
       {frame.context ? (
         <details open={open}>
@@ -53,12 +62,12 @@ export function rawStack(exceptions: ErrorException[], rawTrace: string): string
 }
 
 /** Frames in the order given: in-app frames stand out, runs of library frames fold away unless `full`, and `top` opens its source. */
-function FrameList({ frames, top, label, full = false }: { frames: StackFrame[]; top?: StackFrame; label: string; full?: boolean }) {
+function FrameList({ frames, top, label, full = false, sourceLink }: { frames: StackFrame[]; top?: StackFrame; label: string; full?: boolean; sourceLink?: SourceLink }) {
   return (
     <ol aria-label={label} className="py-1">
       {frameRuns(frames).map((run, r) =>
         run.inApp || full ? (
-          run.frames.map((f, k) => <Frame key={`${r}-${k}`} frame={f} open={f === top} />)
+          run.frames.map((f, k) => <Frame key={`${r}-${k}`} frame={f} open={f === top} sourceLink={sourceLink} />)
         ) : (
           <li key={r}>
             <details>
@@ -111,7 +120,19 @@ export function ThreadList({ threads }: { threads: ErrorThread[] }) {
  * An event's cause chain, the first thrown first. In-app frames stand out; runs of library frames fold away. Frames
  * with source show it on demand, opened for the top in-app one. When no error carries frames, the raw trace shows instead.
  */
-export function CauseChain({ exceptions, rawTrace, view = "relevant", oldestFirst = false }: { exceptions: ErrorException[]; rawTrace: string; view?: StackView; oldestFirst?: boolean }) {
+export function CauseChain({
+  exceptions,
+  rawTrace,
+  view = "relevant",
+  oldestFirst = false,
+  sourceLink,
+}: {
+  exceptions: ErrorException[];
+  rawTrace: string;
+  view?: StackView;
+  oldestFirst?: boolean;
+  sourceLink?: SourceLink;
+}) {
   const framed = exceptions.some((e) => e.frames.length > 0);
   const top = exceptions.flatMap((e) => e.frames).find((f) => f.inApp && f.context);
   if (view === "raw") {
@@ -132,7 +153,7 @@ export function CauseChain({ exceptions, rawTrace, view = "relevant", oldestFirs
             </h3>
             {e.message ? <DeviceText className="mt-1 block text-sm break-words whitespace-pre-wrap">{e.message}</DeviceText> : null}
           </header>
-          {e.frames.length > 0 ? <FrameList frames={oldestFirst ? [...e.frames].reverse() : e.frames} top={top} label="Frames" full={view === "full"} /> : null}
+          {e.frames.length > 0 ? <FrameList frames={oldestFirst ? [...e.frames].reverse() : e.frames} top={top} label="Frames" full={view === "full"} sourceLink={sourceLink} /> : null}
         </article>
       ))}
       {!framed && rawTrace ? (

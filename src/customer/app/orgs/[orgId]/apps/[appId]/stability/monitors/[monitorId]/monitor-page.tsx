@@ -74,9 +74,9 @@ export function MonitorPage({ orgId, appId, monitorId }: { orgId: string; appId:
     { label: "Watches", value: conditionText(f) },
     ...(x
       ? [
-          { label: "Critical", value: `${x.above ? "above" : "below"} ${formatValue(x.measure, x.critical)}` },
-          ...(x.warning !== undefined ? [{ label: "Warning", value: `${x.above ? "above" : "below"} ${formatValue(x.measure, x.warning)}` }] : []),
-          { label: "Resolves", value: x.resolve !== undefined ? `${x.above ? "below" : "above"} ${formatValue(x.measure, x.resolve)}` : "when past the first level again" },
+          { label: "Critical", value: `${x.above ? "above" : "below"} ${formatValue(x.measure, x.critical, x.dataset)}` },
+          ...(x.warning !== undefined ? [{ label: "Warning", value: `${x.above ? "above" : "below"} ${formatValue(x.measure, x.warning, x.dataset)}` }] : []),
+          { label: "Resolves", value: x.resolve !== undefined ? `${x.above ? "below" : "above"} ${formatValue(x.measure, x.resolve, x.dataset)}` : "when past the first level again" },
           { label: "Minimum sample", value: x.minRows.toLocaleString("en-US") },
         ]
       : []),
@@ -141,7 +141,7 @@ export function MonitorPage({ orgId, appId, monitorId }: { orgId: string; appId:
             <h2 id="history" className="text-sm font-semibold">
               History
             </h2>
-            <FiringTable orgId={orgId} appId={appId} monitorId={monitorId} measure={x?.measure} />
+            <FiringTable orgId={orgId} appId={appId} monitorId={monitorId} measure={x?.measure} dataset={x?.dataset} />
           </section>
         </div>
         <aside aria-label="Monitor details">

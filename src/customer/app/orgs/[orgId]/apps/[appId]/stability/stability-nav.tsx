@@ -3,7 +3,7 @@ import Link from "next/link";
 import { routes } from "../../../../../routes";
 
 /** The Stability tab's screens, as links under its page headers. */
-export function StabilityNav({ orgId, appId, current }: { orgId: string; appId: string; current: "issues" | "releases" | "logs" | "explore" | "dashboards" | "monitors" | "installations" }) {
+export function StabilityNav({ orgId, appId, current }: { orgId: string; appId: string; current: "issues" | "releases" | "performance" | "sizes" | "replays" | "feedback" | "logs" | "explore" | "dashboards" | "monitors" | "installations" }) {
   const link = (href: string, label: string, here: boolean) => (
     <Link
       href={href}
@@ -17,6 +17,10 @@ export function StabilityNav({ orgId, appId, current }: { orgId: string; appId: 
     <nav aria-label="Stability" className="inline-flex max-w-full flex-wrap gap-0.5 rounded-lg bg-muted p-0.5">
       {link(routes.appStability(orgId, appId), "Issues", current === "issues")}
       {link(routes.appReleaseHealth(orgId, appId), "Releases", current === "releases")}
+      {link(routes.appPerformance(orgId, appId), "Performance", current === "performance")}
+      {link(routes.appSizes(orgId, appId), "Sizes", current === "sizes")}
+      {link(routes.appReplays(orgId, appId), "Replays", current === "replays")}
+      {link(routes.appFeedback(orgId, appId), "Feedback", current === "feedback")}
       {link(routes.appLogs(orgId, appId), "Logs", current === "logs")}
       {link(routes.appExplore(orgId, appId), "Explore", current === "explore")}
       {link(routes.appDashboards(orgId, appId), "Dashboards", current === "dashboards")}

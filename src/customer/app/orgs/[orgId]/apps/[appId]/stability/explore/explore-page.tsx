@@ -19,6 +19,7 @@ import { StabilityNav } from "../stability-nav";
 import { datasetOf, datasets, defaultSpec, periodsOf, type ExploreState } from "./explore-fields";
 import { AddToDashboard } from "./add-to-dashboard";
 import { ExploreResults } from "./explore-results";
+import { MetricNames } from "./metric-names";
 
 /** The page's query from its URL (d, m, g, q, days), falling back to the dataset's default for anything unknown. */
 export function exploreFromUrl(search: string): ExploreState {
@@ -197,7 +198,7 @@ export function ExplorePage({ orgId, appId }: { orgId: string; appId: string }) 
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Explore" description="Count, time and compare your app's errors, logs, spans and sessions." actions={<StabilityNav orgId={orgId} appId={appId} current="explore" />} />
+      <PageHeader title="Explore" description="Count, time and compare your app's errors, logs, spans, metrics and sessions." actions={<StabilityNav orgId={orgId} appId={appId} current="explore" />} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <nav aria-label="Dataset" className="flex gap-1 overflow-x-auto border-b">
           {datasets.map((d) => {
@@ -267,6 +268,7 @@ export function ExplorePage({ orgId, appId }: { orgId: string; appId: string }) 
             .join(" ")}`}
         />
       </div>
+      {spec.dataset === "metrics" ? <MetricNames orgId={orgId} appId={appId} query={spec.query} onPick={(query) => set({ query })} /> : null}
       {body}
     </div>
   );

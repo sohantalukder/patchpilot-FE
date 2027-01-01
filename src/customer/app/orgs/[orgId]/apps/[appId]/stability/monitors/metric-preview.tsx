@@ -45,5 +45,5 @@ export function MetricPreview({ orgId, appId, dataset, measure, query, critical,
   const { buckets, series } = exploreSeries(spec, result.data.interval, result.data.groups, result.data.points);
   if (series.length === 0) return <p className="text-sm text-muted-foreground">No {datasetOf(dataset).rows} in the last 2 days yet.</p>;
   const lines: LineSeries[] = [{ ...series[0]!, label: measureLabel(dataset, measure) }, ...levelSeries(buckets.length, { critical, warning })];
-  return <LineChart days={buckets} series={lines} label={label} format={(v) => formatValue(measure, v)} labelOf={bucketLabel} partial />;
+  return <LineChart days={buckets} series={lines} label={label} format={(v) => formatValue(measure, v, dataset)} labelOf={bucketLabel} partial />;
 }

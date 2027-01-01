@@ -19,6 +19,7 @@ import { MonitoringLoadState } from "../../monitoring-load-state";
 import { StabilityNav } from "../../stability-nav";
 import { freeRate, lengthText, pointsText, rateText, stageLabel } from "../health-rules";
 import { HealthFilters, useHealthView } from "../releases-page";
+import { ReleaseCommits } from "./release-commits";
 
 /** One figure with its label and a line under it. */
 function Tile({ label, value, note, good }: { label: string; value: string; note?: string; good?: boolean }) {
@@ -84,7 +85,6 @@ export function ReleasePage({ orgId, appId, version }: { orgId: string; appId: s
     const d = release.data;
     const r = d.release!;
     const o = other.data?.release;
-    const stage = stageLabel(r.stage);
     const cf = freeRate(r.sessions, r.crashed);
     const cfu = freeRate(r.installations, r.crashedInstallations);
     const ocf = o ? freeRate(o.sessions, o.crashed) : undefined;
@@ -210,6 +210,7 @@ export function ReleasePage({ orgId, appId, version }: { orgId: string; appId: s
         {stage ? <Badge variant={stage.tone}>{stage.label}</Badge> : null}
       </div>
       {body}
+      <ReleaseCommits orgId={orgId} appId={appId} version={version} />
     </div>
   );
 }

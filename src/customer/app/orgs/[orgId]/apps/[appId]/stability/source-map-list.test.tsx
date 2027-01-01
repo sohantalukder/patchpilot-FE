@@ -48,6 +48,13 @@ describe("SourceMapList", () => {
     expect(screen.getByText(/patchpilot symbols upload --platform <android\|ios>/)).toBeTruthy();
   });
 
+  it("points native apps to R8, native and dSYM uploads", async () => {
+    reply("ListSymbolFiles", ok({ files: [] }));
+    renderWithClient(<SourceMapList orgId="o1" appId="a1" reactNative={false} />);
+    expect(await screen.findByText("No symbol files yet.")).toBeTruthy();
+    expect(screen.getByText(/--dsym <App.app.dSYM>/)).toBeTruthy();
+  });
+
   it("explains a billing member's lockout", async () => {
     reply("ListSymbolFiles", refused("permission_denied", "your role does not allow this"));
     renderWithClient(<SourceMapList orgId="o1" appId="a1" />);

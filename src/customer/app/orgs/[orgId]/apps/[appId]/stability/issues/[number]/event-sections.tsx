@@ -59,8 +59,14 @@ export function JumpBar({ sections }: { sections: { id: string; label: string }[
 const mono = (v: ReactNode) => <span className="font-mono text-[13px]">{v}</span>;
 
 /** The facts a team checks first, from one event: how it was caught, which code, where. */
+/** The event's level: what it sent (since S6), else error when handled and fatal when not. */
+export function eventLevel(event: Pick<IssueEvent, "level" | "handled">): string {
+  return event.level || (event.handled ? "error" : "fatal");
+}
+
 export function Highlights({ event }: { event: IssueEvent }) {
   const items: [string, ReactNode][] = [
+    ["Level", eventLevel(event)],
     ["Handled", event.handled ? "yes" : "no"],
     ["Mechanism", mono(event.mechanism || "—")],
     ["Release", mono(event.appBuild ? `${event.appVersion} (${event.appBuild})` : event.appVersion || "—")],
@@ -69,6 +75,8 @@ export function Highlights({ event }: { event: IssueEvent }) {
     ["OS", `${platformName(event.platform)} ${event.device.osVersion ?? ""}`.trim()],
     ["Launch crash", event.launchCrash ? "yes" : "no"],
     ["Update", mono(event.updateId ? `${event.updateId.slice(0, 8)}…` : "store build")],
+    ["Country", event.country || "—"],
+    ["Device class", event.device.class ?? "—"],
   ];
   return (
     <SectionCard id="highlights" title="Highlights">
@@ -198,6 +206,7 @@ export function Breadcrumbs({ event }: { event: IssueEvent }) {
 /** Every tag of this event: the built-in ones (how, which code, where) and the app's own. */
 export function eventTags(event: IssueEvent): { key: string; value: string }[] {
   const tags: { key: string; value: string }[] = [
+    { key: "level", value: eventLevel(event) },
     { key: "handled", value: event.handled ? "yes" : "no" },
     { key: "mechanism", value: event.mechanism },
     { key: "release", value: event.appVersion },
@@ -207,6 +216,8 @@ export function eventTags(event: IssueEvent): { key: string; value: string }[] {
     { key: "os.version", value: event.device.osVersion ?? "" },
     { key: "device", value: event.device.model ?? "" },
     { key: "device.manufacturer", value: event.device.manufacturer ?? "" },
+    { key: "device.class", value: event.device.class ?? "" },
+    { key: "country", value: event.country },
     { key: "update", value: event.updateId },
     { key: "verified", value: event.verified ? "yes" : "no" },
     { key: "sdk", value: event.sdk },

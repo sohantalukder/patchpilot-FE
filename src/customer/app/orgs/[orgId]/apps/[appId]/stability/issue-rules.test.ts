@@ -80,7 +80,10 @@ describe("conditionLabel", () => {
 
 describe("activityLine", () => {
   it("words a review mark and falls back for a former member", () => {
-    expect(activityLine({ kind: "reviewed", value: "", valueName: "", actorName: "Rafi" })).toBe("Rafi marked it reviewed");
-    expect(activityLine({ kind: "reviewed", value: "", valueName: "", actorName: "" })).toBe("A former member marked it reviewed");
+    expect(activityLine({ kind: "reviewed", value: "", valueName: "", actorName: "Rafi", actorId: "m1" })).toBe("Rafi marked it reviewed");
+    expect(activityLine({ kind: "assignee", value: "m2", valueName: "Dana", actorName: "", actorId: "" })).toBe("Ownership rules assigned it to Dana");
+    expect(activityLine({ kind: "link", value: "added", valueName: "", actorName: "Sam", actorId: "m3" })).toBe("Sam linked a tracker issue");
+    expect(activityLine({ kind: "link", value: "removed", valueName: "", actorName: "Sam", actorId: "m3" })).toBe("Sam removed a tracker link");
+    expect(activityLine({ actorId: "m1", kind: "reviewed", value: "", valueName: "", actorName: "" })).toBe("A former member marked it reviewed");
   });
 });

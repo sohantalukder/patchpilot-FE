@@ -131,7 +131,8 @@ export function bySession(entries: TimelineEntry[]): { sessionId: string; entrie
 }
 
 /** One change of an issue's activity in words: who did what. */
-export function activityLine(e: Pick<IssueActivityEntry, "kind" | "value" | "valueName" | "actorName">): string {
+export function activityLine(e: Pick<IssueActivityEntry, "kind" | "value" | "valueName" | "actorName" | "actorId">): string {
+  if (e.kind === "assignee" && !e.actorId) return `Ownership rules assigned it to ${e.valueName || "a former member"}`;
   const who = e.actorName || "A former member";
   switch (e.kind) {
     case "state":
@@ -144,6 +145,8 @@ export function activityLine(e: Pick<IssueActivityEntry, "kind" | "value" | "val
       return `${who} merged ${e.value} into this issue`;
     case "reviewed":
       return `${who} marked it reviewed`;
+    case "link":
+      return e.value === "removed" ? `${who} removed a tracker link` : `${who} linked a tracker issue`;
     default:
       return who;
   }
@@ -158,6 +161,9 @@ export function tagKeyLabel(key: string): string {
     device: "Device",
     channel: "Channel",
     platform: "Platform",
+    device_class: "Device class",
+    country: "Country",
+    level: "Level",
   };
   return known[key] ?? (key.startsWith("tag:") ? key.slice(4) : key);
 }

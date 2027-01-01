@@ -10,6 +10,7 @@ describe("StabilityNav", () => {
     render(<StabilityNav orgId="o1" appId="a1" current="installations" />);
     expect(screen.getByRole("link", { name: "Issues" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability");
     expect(screen.getByRole("link", { name: "Releases" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/releases");
+    expect(screen.getByRole("link", { name: "Performance" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/performance");
     expect(screen.getByRole("link", { name: "Logs" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/logs");
     expect(screen.getByRole("link", { name: "Explore" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/explore");
     expect(screen.getByRole("link", { name: "Dashboards" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/dashboards");
