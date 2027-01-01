@@ -29,7 +29,7 @@ export type { AttachmentUpload, Ticket, TicketAttachment, TicketMessage, TicketS
 export type { SlackChannel, Webhook, WebhookDelivery } from "@sohantalukder/patchpilot-rpc/customer/v1/webhooks";
 export type { AppActivations, DailyActivations, GetBillingData, GetUsageData, Invoice, Plan, Subscription, Usage } from "@sohantalukder/patchpilot-rpc/customer/v1/billing";
 export { DeploymentState, DeploymentTrack, type Deployment, type DeploymentHold, type DeploymentStep, type Guardrail } from "@sohantalukder/patchpilot-rpc/customer/v1/deployment";
-export { DataRevisionStatus, type DataConfigEntry, type DataResource, type DataRevision, type DataRevisionResource, type DataSchema, type GetRevisionData } from "@sohantalukder/patchpilot-rpc/customer/v1/data";
+export { DataRevisionStatus, type DataConfigEntry, type DataResource, type DataRevision, type DataRevisionResource, type DataSchema, type DataScreen, type GetRevisionData } from "@sohantalukder/patchpilot-rpc/customer/v1/data";
 export type { StoreAction, StoreActionInput, StoreConnection, StoreRelease } from "@sohantalukder/patchpilot-rpc/customer/v1/store";
 export { Role, type AuditEvent, type Invitation, type Member, type Organization } from "@sohantalukder/patchpilot-rpc/customer/v1/organization";
 
