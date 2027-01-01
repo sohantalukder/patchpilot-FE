@@ -6,6 +6,11 @@ import { BarList } from "./bar-list";
 afterEach(cleanup);
 
 describe("BarList", () => {
+  it("writes values with the given format", () => {
+    render(<BarList label="Slowest" rows={[{ key: "a", label: "CartPage", value: 1400 }]} format={(n) => `${n / 1000} s`} />);
+    expect(screen.getByText("1.4 s")).toBeTruthy();
+  });
+
   it("shows labels and values as text and sizes bars against the scale", () => {
     const { container } = render(<BarList label="Stages" of={200} rows={[{ key: "a", label: "Downloaded", value: 100, note: "(50%)" }]} />);
     expect(screen.getByRole("list", { name: "Stages" })).toBeTruthy();

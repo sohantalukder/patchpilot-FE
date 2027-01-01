@@ -9,7 +9,14 @@ export type BarRow = { key: string; label: ReactNode; value: number; note?: Reac
  * on color. Long labels wrap rather than being cut. `of` sets the scale (the largest value when omitted); `limit`
  * shows that many rows first, with a button for the rest.
  */
-export function BarList({ rows, of, label, limit }: { rows: BarRow[]; of?: number; label: string; limit?: number }) {
+export function BarList({ rows, of, label, limit, format = (n) => n.toLocaleString("en-US") }: {
+  rows: BarRow[];
+  of?: number;
+  label: string;
+  limit?: number;
+  /** Writes a value, such as a duration with its unit. */
+  format?: (n: number) => string;
+}) {
   const [all, setAll] = useState(false);
   const max = Math.max(1, of ?? Math.max(0, ...rows.map((r) => r.value)));
   const hidden = limit !== undefined && !all ? Math.max(0, rows.length - limit) : 0;
@@ -21,7 +28,7 @@ export function BarList({ rows, of, label, limit }: { rows: BarRow[]; of?: numbe
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0 break-words">{r.label}</span>
               <span className="shrink-0 tabular-nums">
-                {r.value.toLocaleString("en-US")}
+                {format(r.value)}
                 {r.note ? <span className="text-muted-foreground"> {r.note}</span> : null}
               </span>
             </div>
