@@ -24,6 +24,7 @@ import { DeviceText } from "../../device-text";
 import { conditionLabel, countLabel, dailyPoints } from "../../issue-rules";
 import { IssueAssigneeSelect, IssueBookmarkButton, IssuePriorityBadge, IssuePrioritySelect, IssueStateBadge, IssueStateButtons, SubstatusBadge } from "../../issue-state";
 import { MonitoringLoadState } from "../../monitoring-load-state";
+import { BuildPackages } from "./build-packages";
 import { CauseChain, rawStack, ThreadList, type StackView } from "./cause-chain";
 import { Breadcrumbs, Contexts, EventTags, GroupingSection, Highlights, JumpBar, SdkSection, SectionCard, ToolButton } from "./event-sections";
 import { FrameStrip } from "./frame-strip";
@@ -234,6 +235,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
         ...(showsFrames ? [{ id: "screen", label: "Screenshot" }] : []),
         { id: "tags", label: "Tags" },
         { id: "contexts", label: "Contexts" },
+        { id: "packages", label: "Packages" },
         { id: "sdk", label: "SDK" },
         ...(event.grouping ? [{ id: "grouping", label: "Event grouping" }] : []),
         { id: "events", label: "All events" },
@@ -421,6 +423,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
               ) : null}
               <EventTags event={event} />
               <Contexts orgId={orgId} appId={appId} event={event} />
+              <BuildPackages orgId={orgId} appId={appId} event={event} />
               <SdkSection event={event} />
               <GroupingSection event={event} />
             </div>

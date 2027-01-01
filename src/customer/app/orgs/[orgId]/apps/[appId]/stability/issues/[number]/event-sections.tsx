@@ -4,7 +4,7 @@ import { timestampDate } from "@bufbuild/protobuf/wkt";
 import type { IssueEvent } from "@patchpilot/api/customer";
 import { Badge } from "@patchpilot/ui/components/badge";
 import { MenuSelect } from "@patchpilot/ui/menu-select";
-import { Activity, CircleAlert, Footprints, Globe, MousePointerClick, PanelsTopLeft, ScrollText, Wifi, type LucideIcon } from "lucide-react";
+import { Activity, BatteryLow, CircleAlert, Footprints, Globe, MousePointerClick, PanelsTopLeft, RotateCw, ScrollText, Wifi, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
@@ -92,7 +92,12 @@ const crumbIcons: Record<string, { icon: LucideIcon; tone: string }> = {
   network: { icon: Wifi, tone: "bg-muted text-muted-foreground" },
   log: { icon: ScrollText, tone: "bg-warning-soft text-warning" },
   step: { icon: Footprints, tone: "bg-muted text-foreground" },
+  orientation: { icon: RotateCw, tone: "bg-muted text-muted-foreground" },
+  device: { icon: BatteryLow, tone: "bg-warning-soft text-warning" },
 };
+
+/** Text colour of a breadcrumb's level; info and none stay quiet. */
+const levelTone: Record<string, string> = { warning: "text-warning", error: "text-destructive", debug: "text-muted-foreground" };
 
 /** Time from a step to the error: "−12.4s" under a minute, then "−58m 42s", then "−3h 5m". */
 export function beforeError(step: IssueEvent["steps"][number], event: IssueEvent): string {
@@ -162,7 +167,7 @@ export function Breadcrumbs({ event }: { event: IssueEvent }) {
             const c = crumbIcons[s.type] ?? crumbIcons.step!;
             const Icon = c.icon;
             return (
-              <li key={i} className="grid grid-cols-[1.75rem_minmax(0,1fr)_4.5rem] sm:grid-cols-[1.75rem_6.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 border-b px-4 py-2 last:border-b-0">
+              <li key={i} className="grid grid-cols-[1.75rem_minmax(0,1fr)_4.5rem] sm:grid-cols-[1.75rem_6.5rem_minmax(0,1fr)_4rem_4.5rem] items-center gap-3 border-b px-4 py-2 last:border-b-0">
                 <span aria-hidden className={`grid size-6 place-items-center rounded-md ${c.tone}`}>
                   <Icon className="size-3.5" />
                 </span>
@@ -170,16 +175,18 @@ export function Breadcrumbs({ event }: { event: IssueEvent }) {
                   <DeviceText>{s.type}</DeviceText>
                 </span>
                 <DeviceText className="truncate font-mono text-xs">{s.text}</DeviceText>
+                <span className={`hidden text-xs sm:block ${levelTone[s.level] ?? "text-muted-foreground"}`}>{s.level || "info"}</span>
                 <span className="text-right font-mono text-xs text-muted-foreground tabular-nums">{beforeError(s, event)}</span>
               </li>
             );
           })}
-          <li className="grid grid-cols-[1.75rem_minmax(0,1fr)_4.5rem] sm:grid-cols-[1.75rem_6.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 bg-danger-soft/40 px-4 py-2">
+          <li className="grid grid-cols-[1.75rem_minmax(0,1fr)_4.5rem] sm:grid-cols-[1.75rem_6.5rem_minmax(0,1fr)_4rem_4.5rem] items-center gap-3 bg-danger-soft/40 px-4 py-2">
             <span aria-hidden className="grid size-6 place-items-center rounded-md bg-danger-soft text-destructive">
               <CircleAlert className="size-3.5" />
             </span>
             <span className="hidden text-xs text-destructive sm:block">error</span>
             <DeviceText className="truncate font-mono text-xs">{head ? `${head.type}${head.message ? `: ${head.message}` : ""}` : "Error"}</DeviceText>
+            <span className="hidden text-xs text-destructive sm:block">{event.handled ? "error" : "fatal"}</span>
             <span className="text-right font-mono text-xs text-muted-foreground">0.0s</span>
           </li>
         </ol>
@@ -235,18 +242,75 @@ const contextNames: Record<string, string> = {
   arch: "Architecture",
   osVersion: "OS version",
   foreground: "In foreground",
-  uptimeMs: "Up for (ms)",
-  memoryFreeBytes: "Free memory (bytes)",
-  storageFreeBytes: "Free storage (bytes)",
+  uptimeMs: "Up for",
+  memoryFreeBytes: "Free memory",
+  storageFreeBytes: "Free storage",
   battery: "Battery (%)",
   charging: "Charging",
   network: "Network",
   orientation: "Orientation",
   compromised: "Rooted or jailbroken",
+  osBuild: "OS build",
+  kernelVersion: "Kernel",
+  thermalState: "Thermal state",
+  screenWidth: "Screen width (px)",
+  screenHeight: "Screen height (px)",
+  screenDensity: "Screen density",
+  processorCount: "Processors",
+  memoryTotalBytes: "Total memory",
+  simulator: "Simulator",
+  locale: "Locale",
+  timezone: "Time zone",
+  calendar: "Calendar",
+  is24Hour: "24-hour clock",
+  fontScale: "Font scale",
+  boldText: "Bold text",
+  reduceMotion: "Reduce motion",
+  highContrast: "High contrast",
+  invertColors: "Invert colours",
+  screenReader: "Screen reader",
+  name: "Name",
+  identifier: "Identifier",
+  startTime: "Started",
+  memoryUsedBytes: "Memory used",
+  theme: "Theme",
+  version: "Version",
+  engine: "Engine",
+  engineVersion: "Engine version",
+  mode: "Build mode",
 };
 
-/** One context card: a title and its key-value rows. */
-function ContextCard({ title, rows }: { title: string; rows: [string, string][] }) {
+/** Context values as people read them: true and false as yes and no, a start time as a date. */
+function contextValue(key: string, value: string): string {
+  if (value === "true") return "yes";
+  if (value === "false") return "no";
+  if (key === "startTime" && /^\d+$/.test(value)) return new Date(Number(value)).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  if (key.endsWith("Bytes") && /^\d+$/.test(value)) return bytesText(Number(value));
+  if (key === "uptimeMs" && /^\d+$/.test(value)) return durationText(Number(value));
+  return value;
+}
+
+/** A byte count in binary units, e.g. "42.9 MiB". */
+function bytesText(n: number): string {
+  const units = ["bytes", "KiB", "MiB", "GiB", "TiB"];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) {
+    n /= 1024;
+    i++;
+  }
+  return i === 0 ? `${n} bytes` : `${n.toFixed(1)} ${units[i]}`;
+}
+
+/** Milliseconds as "5m 17s" or "2h 3m". */
+function durationText(ms: number): string {
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ${s % 60}s`;
+  return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+}
+
+/** One context card: a title and its key-value rows, in words unless `raw` (feature flags show exactly what the app got). */
+function ContextCard({ title, rows, raw = false }: { title: string; rows: [string, string][]; raw?: boolean }) {
   if (rows.length === 0) return null;
   return (
     <div className="rounded-lg border p-3">
@@ -256,7 +320,7 @@ function ContextCard({ title, rows }: { title: string; rows: [string, string][] 
           <div key={k} className="contents">
             <dt className="text-muted-foreground">{contextNames[k] ?? k}</dt>
             <dd className="min-w-0 text-right font-mono [overflow-wrap:anywhere]">
-              <DeviceText>{v}</DeviceText>
+              <DeviceText>{raw ? v : contextValue(k, v)}</DeviceText>
             </dd>
           </div>
         ))}
@@ -266,8 +330,8 @@ function ContextCard({ title, rows }: { title: string; rows: [string, string][] 
 }
 
 /**
- * What the device and app reported with the event, one card per area: app and code, device, state at the error,
- * feature flags, and the installation.
+ * What the device and app reported with the event, one card per area: app and code, device, operating system,
+ * culture, accessibility and runtime (each only when sent), state at the error, feature flags, and the installation.
  */
 export function Contexts({ orgId, appId, event }: { orgId: string; appId: string; event: IssueEvent }) {
   const app: [string, string][] = (
@@ -280,13 +344,18 @@ export function Contexts({ orgId, appId, event }: { orgId: string; appId: string
       ["Data revision", event.dataRevision],
     ] as [string, string][]
   ).filter(([, v]) => v);
+  const group = (name: string): [string, string][] => Object.entries(event.contexts[name]?.values ?? {});
   return (
     <SectionCard id="contexts" title="Contexts">
       <div className="grid gap-3 px-4 py-3 md:grid-cols-2">
-        <ContextCard title="App" rows={app} />
+        <ContextCard title="App" rows={[...app, ...group("app")]} />
         <ContextCard title="Device" rows={Object.entries(event.device)} />
+        <ContextCard title="Operating system" rows={group("os")} />
+        <ContextCard title="Culture" rows={group("culture")} />
+        <ContextCard title="Accessibility" rows={group("accessibility")} />
+        <ContextCard title="Runtime" rows={group("runtime")} />
         <ContextCard title="State at the error" rows={Object.entries(event.state)} />
-        <ContextCard title="Feature flags" rows={Object.entries(event.flags)} />
+        <ContextCard title="Feature flags" rows={Object.entries(event.flags)} raw />
         <div className="rounded-lg border p-3 text-[13px]">
           <h3 className="mb-2 text-sm font-semibold">Installation</h3>
           {isShortId(event.installation) ? (
@@ -314,6 +383,20 @@ export function SdkSection({ event }: { event: IssueEvent }) {
   return (
     <SectionCard id="sdk" title="SDK">
       <dl className="grid grid-cols-2 gap-px bg-border">
+        <div className="col-span-2 bg-card px-4 py-2.5 order-last">
+          <dt className="text-xs text-muted-foreground">Integrations</dt>
+          <dd className="mt-1 flex flex-wrap gap-1.5">
+            {event.sdkIntegrations.length === 0 ? (
+              <span className="text-sm text-muted-foreground">Not reported by this SDK version.</span>
+            ) : (
+              event.sdkIntegrations.map((n) => (
+                <Badge key={n} variant="neutral" className="font-mono">
+                  <DeviceText>{n}</DeviceText>
+                </Badge>
+              ))
+            )}
+          </dd>
+        </div>
         <div className="bg-card px-4 py-2.5">
           <dt className="text-xs text-muted-foreground">Name</dt>
           <dd className="mt-0.5 font-mono text-[13px]">{name || "—"}</dd>

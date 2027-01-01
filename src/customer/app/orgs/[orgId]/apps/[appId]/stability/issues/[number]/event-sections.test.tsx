@@ -25,7 +25,7 @@ const event = {
   rawTrace: "",
   steps: [
     { type: "screen", text: "Opened <Cart>", time: at(base - 12_400) },
-    { type: "http", text: "GET /cart 200", time: at(base - 2_000) },
+    { type: "http", text: "GET /cart 200", time: at(base - 2_000), level: "warning" },
   ],
   device: { model: "iPhone15,2", osVersion: "18.1" },
   state: {},
@@ -35,6 +35,8 @@ const event = {
   launchCrash: true,
   userIdHash: "",
   threads: [],
+  contexts: {},
+  sdkIntegrations: [],
 } as unknown as IssueEvent;
 
 describe("event sections", () => {
@@ -58,6 +60,33 @@ describe("event sections", () => {
     expect(screen.queryByText("User ID hash")).toBeNull();
   });
 
+  it("shows each context group the SDK sent, in words, and the SDK's integrations", () => {
+    const contexts = {
+      culture: { values: { locale: "en_BD", is24Hour: "true" } },
+      accessibility: { values: { fontScale: "1.3", screenReader: "false" } },
+      runtime: { values: { name: "flutter", mode: "release" } },
+      app: { values: { startTime: "1798675100000", memoryUsedBytes: "45007552" } },
+    };
+    render(
+      <>
+        <Contexts orgId="o1" appId="a1" event={{ ...event, contexts } as unknown as IssueEvent} />
+        <SdkSection event={{ ...event, sdkIntegrations: ["flutterError", "<b>frames</b>"] } as unknown as IssueEvent} />
+      </>,
+    );
+    expect(screen.getByText("24-hour clock").nextSibling?.textContent).toBe("yes");
+    expect(screen.getByText("Screen reader").nextSibling?.textContent).toBe("no");
+    expect(screen.getByText("Build mode").nextSibling?.textContent).toBe("release");
+    expect(screen.getByText("Started").nextSibling?.textContent).toBe("2026-12-30 23:58:20 UTC");
+    expect(screen.getByText("Memory used").nextSibling?.textContent).toBe("42.9 MiB");
+    expect(screen.queryByRole("heading", { name: "Operating system" })).toBeNull();
+    expect(screen.getByText("<b>frames</b>")).toBeTruthy();
+  });
+
+  it("says when the SDK reported no integrations", () => {
+    render(<SdkSection event={event} />);
+    expect(screen.getByText("Not reported by this SDK version.")).toBeTruthy();
+  });
+
   it("never links an installation that isn't a short ID", () => {
     render(<Contexts orgId="o1" appId="a1" event={{ ...event, installation: "javascript:alert(1)", userIdHash: "ab".repeat(16) }} />);
     expect(screen.queryByRole("link")).toBeNull();
@@ -67,7 +96,7 @@ describe("event sections", () => {
   it("lists breadcrumbs oldest first with their time before the error, ending at the error", () => {
     render(<Breadcrumbs event={event} />);
     const rows = within(screen.getByRole("list", { name: "Breadcrumbs, oldest first" })).getAllByRole("listitem");
-    expect(rows.map((r) => r.textContent)).toEqual(["screenOpened <Cart>−12.4s", "httpGET /cart 200−2.0s", "errorTypeError: x is undefined0.0s"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["screenOpened <Cart>info−12.4s", "httpGET /cart 200warning−2.0s", "errorTypeError: x is undefinedfatal0.0s"]);
   });
 
   it("writes longer gaps before the error in minutes and hours", () => {
