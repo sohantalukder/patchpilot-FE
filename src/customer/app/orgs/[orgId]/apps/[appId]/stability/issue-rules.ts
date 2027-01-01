@@ -142,6 +142,8 @@ export function activityLine(e: Pick<IssueActivityEntry, "kind" | "value" | "val
       return e.value ? `${who} assigned it to ${e.valueName || "a former member"}` : `${who} unassigned it`;
     case "merge":
       return `${who} merged ${e.value} into this issue`;
+    case "reviewed":
+      return `${who} marked it reviewed`;
     default:
       return who;
   }

@@ -1,7 +1,7 @@
 import type { StackFrame, TimelineEntry } from "@patchpilot/api/customer";
 import { describe, expect, it } from "vitest";
 
-import { bySession, countLabel, dailyPoints, frameLocation, frameRuns, installationQuery, conditionLabel, isShortId, platformName, priorityLabel, stateLabel, substatusLabel } from "./issue-rules";
+import { activityLine, bySession, countLabel, dailyPoints, frameLocation, frameRuns, installationQuery, conditionLabel, isShortId, platformName, priorityLabel, stateLabel, substatusLabel } from "./issue-rules";
 
 const frame = (inApp: boolean, file = "a.ts") => ({ function: "f", file, module: "", line: 3n, column: 0n, inApp, address: "" }) as StackFrame;
 
@@ -75,5 +75,12 @@ describe("conditionLabel", () => {
     );
     expect(conditionLabel({ state: "ignored", resolvedVersion: "", ignoreEventsLeft: 0, ignoreUntilEscalating: false })).toBeNull();
     expect(conditionLabel({ state: "unresolved", resolvedVersion: "4.2.0", ignoreEventsLeft: 0, ignoreUntilEscalating: false })).toBeNull();
+  });
+});
+
+describe("activityLine", () => {
+  it("words a review mark and falls back for a former member", () => {
+    expect(activityLine({ kind: "reviewed", value: "", valueName: "", actorName: "Rafi" })).toBe("Rafi marked it reviewed");
+    expect(activityLine({ kind: "reviewed", value: "", valueName: "", actorName: "" })).toBe("A former member marked it reviewed");
   });
 });

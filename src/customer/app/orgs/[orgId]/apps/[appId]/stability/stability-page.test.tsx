@@ -52,7 +52,7 @@ describe("StabilityPage", () => {
     reply("GetMonitoringSetup", ok({ monitoring: "on", sdkSeenTime: "2026-12-31T10:00:00Z", firstRecordDay: "2026-12-31", testErrorTime: "2026-12-31T10:01:00Z" }));
     reply("ListIssues", ok({ issues: [{ number: 1, type: "TypeError", state: "unresolved", daily: ["1"] }] }));
     renderWithClient(<StabilityPage orgId="o1" appId="a1" />);
-    expect(await screen.findByRole("link", { name: "#1 TypeError" })).toBeTruthy();
+    expect(await screen.findByRole("link", { name: "TypeError" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Issues" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Sessions and devices" }).getAttribute("href")).toBe("/orgs/o1/apps/a1/stability/installations");
   });

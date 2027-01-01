@@ -201,3 +201,27 @@ export function IssueStateButtons({ orgId, appId, numbers, current, onDone }: {
     </>
   );
 }
+
+/** Takes the selected issues off "For review" (MarkIssuesReviewed) until they regress, and refetches the app's issues. */
+export function MarkReviewedButton({ orgId, appId, numbers, onDone }: { orgId: string; appId: string; numbers: number[]; onDone?: (marked: number) => void }) {
+  const client = useQueryClient();
+  const mark = useMutation({
+    mutationFn: () => api.monitoring.markIssuesReviewed({ organizationId: orgId, appId, numbers }),
+    onSuccess: (res) => {
+      void client.invalidateQueries({ queryKey: orgKeys.issues(orgId, appId) });
+      onDone?.(res.marked);
+    },
+  });
+  return (
+    <>
+      <button type="button" disabled={mark.isPending || numbers.length === 0} onClick={() => mark.mutate()} className={buttonClass.secondary}>
+        Mark reviewed
+      </button>
+      {mark.isError ? (
+        <p role="alert" className="w-full text-sm text-destructive">
+          {actionErrorMessage(mark.error, { permission_denied: "Only owners, admins, developers and release managers mark issues reviewed." })}
+        </p>
+      ) : null}
+    </>
+  );
+}

@@ -11,4 +11,9 @@ describe("Sparkline", () => {
     expect(screen.getByRole("img", { name: "7 events over 3 days" })).toBeTruthy();
     expect(container.querySelectorAll("rect")).toHaveLength(3);
   });
+
+  it("names hours when it draws the last 24 hours", () => {
+    render(<Sparkline daily={Array.from({ length: 24 }, () => 1n)} unit="hours" />);
+    expect(screen.getByRole("img", { name: "24 events over 24 hours" })).toBeTruthy();
+  });
 });
