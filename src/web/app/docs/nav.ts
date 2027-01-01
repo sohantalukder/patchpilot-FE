@@ -31,6 +31,18 @@ export const docGroups: { title: string; pages: DocLink[] }[] = [
     ],
   },
   {
+    title: "App monitoring",
+    pages: [
+      { href: "/docs/monitoring", title: "App monitoring", summary: "Logs, errors, crashes, performance and replays from your apps, grouped into issues in the console." },
+      { href: "/docs/monitoring/setup", title: "Set up monitoring", summary: "Add the monitor SDK to a React Native, Flutter, Android or iOS app, ask for consent and send a test error." },
+      { href: "/docs/monitoring/symbols", title: "Readable stack traces", summary: "Upload source maps, R8 mappings, native symbols and dSYMs, plus commits, packages and build sizes." },
+      { href: "/docs/monitoring/issues", title: "Issues and alerts", summary: "How errors become issues, how to triage and search them, and the monitors that alert your team." },
+      { href: "/docs/monitoring/performance", title: "Performance and logs", summary: "Traces, app starts, screen loads, HTTP timing, profiles, custom metrics, logs, Explore, dashboards and release health." },
+      { href: "/docs/monitoring/replay", title: "Screenshots, replay and feedback", summary: "Masked screenshots and frames with errors, session replay, and feedback from your users." },
+      { href: "/docs/monitoring/privacy", title: "Monitoring privacy and retention", summary: "Consent, masking, redaction, scrubbing rules, who can see what, how long data is kept and how to delete it." },
+    ],
+  },
+  {
     title: "Guides",
     pages: [
       { href: "/docs/signing", title: "Signing and keys", summary: "The keys you hold, how they chain from a root, and how to rotate them." },

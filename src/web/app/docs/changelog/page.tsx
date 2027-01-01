@@ -6,7 +6,7 @@ import { docMetadata } from "../doc-metadata";
 
 export const metadata = docMetadata(
   "/docs/changelog",
-  "Versions of the PatchPilot React Native SDK, CLI and data SDKs for Kotlin, Swift, Kotlin Multiplatform, Flutter and React Native, with what changed in each.",
+  "Versions of the PatchPilot React Native SDK, CLI, data SDKs for Kotlin, Swift, Kotlin Multiplatform, Flutter and React Native, and the monitor SDKs, with what changed in each.",
 );
 
 type Version = { version: string; date: string; changes: string[] };
@@ -69,6 +69,7 @@ const packages: Package[] = [
           "patchpilot-store: Play In-App Updates, the App Store page and openStore(activity) for the Play listing.",
           "reportSession() (added 2026-12-30): one session event per launch for Insights, sent only when the app calls it.",
           "The Maven group moved from dev.patchpilot to io.github.sohantalukder before any release. MIT license.",
+          "Signed UI screens (added 2027-01-01): screen(id) and screenFailure(id), and the new patchpilot-ui artifact that draws them with Compose Multiplatform.",
         ],
       },
     ],
@@ -88,6 +89,7 @@ const packages: Package[] = [
           "PatchPilotStore with check() and openStore(from:).",
           "reportSession() (added 2026-12-30): one session event per launch for Insights, sent only when the app calls it.",
           "A local PatchPilotData.podspec for the React Native data SDK. Its source tag does not exist.",
+          "Signed UI screens (added 2027-01-01): screen(_:) and screenFailure(_:), and the new PatchPilotUI library that draws them with SwiftUI.",
           "MIT license.",
         ],
       },
@@ -105,8 +107,32 @@ const packages: Package[] = [
           "Dart API over Pigeon, with the Android host on the Kotlin SDK and the iOS host on the Swift SDK.",
           "Fix before release: Android getters read one snapshot.",
           "PatchPilotStore over the native store modules.",
+          "Signed UI screens (added 2027-01-01): screen(), screenFailure() and the PatchPilotScreen widget, fed by the native SDKs.",
           "reportSession() (added 2026-12-30): one session event per launch for Insights, sent only when the app calls it.",
           "MIT license.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "monitor",
+    title: "App monitoring",
+    names: [
+      "@sohantalukder/patchpilot-react-native-monitor",
+      "patchpilot_monitor",
+      "io.github.sohantalukder:patchpilot-monitor",
+      "PatchPilotMonitor",
+    ],
+    versions: [
+      {
+        version: "0.1.0",
+        date: "2026-12-31",
+        changes: [
+          "Logs, errors and sessions with consent, redaction, a device queue and a per-installation token; readable JavaScript, R8, native, Dart and iOS frames.",
+          "Android crashes and ANRs from the OS exit records; iOS crashes and hangs from MetricKit.",
+          "Masked screenshots and frames with errors, session replay, and user feedback.",
+          "Traces, app starts, screen loads, HTTP timing, custom metrics and, on Android, profiles.",
+          "Not published: ask Support for the packages. MIT license.",
         ],
       },
     ],

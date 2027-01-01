@@ -189,6 +189,47 @@ export const commands: Command[] = [
     ],
   },
   {
+    id: "ui",
+    usage: "patchpilot ui validate <screen.json>... [--catalog <n>]",
+    about:
+      "Checks signed UI screens offline against ui-v1: the grammar, the limits and the catalog version. Bindings and image paths are checked when a revision is drafted and again on the device. See Remote config and flags.",
+    flags: [{ name: "--catalog <n>", about: "The newest catalog your store builds render. Defaults to 1." }],
+  },
+  {
+    id: "symbols",
+    usage:
+      "patchpilot symbols upload --platform <android|ios> --bundle <file> --map <file> [--app-version <v>]\npatchpilot symbols upload --r8 <mapping.txt> --app-build <versionCode> [--app-version <v>]\npatchpilot symbols upload --native <file> [--native <file>...] [--dart-obfuscation-map <map.json>]\npatchpilot symbols upload --dsym <path> [--dsym <path>...]\npatchpilot symbols check --platform <android|ios> --bundle <file>",
+    about:
+      "Files that make monitored stack traces readable: a store build's JavaScript source map, an R8 mapping, unstripped .so files or Flutter's split debug info (with its obfuscation map), and dSYMs. Native files are turned into line tables on your machine; the binaries never leave it. Uploads need symbols:write. check exits 0 when a ready map exists for the bundle and 3 when not, and needs apps:read. Each takes --dir. See Readable stack traces.",
+    flags: [
+      { name: "--platform <android|ios>, --bundle <file>, --map <file>", about: "A source map for the shipped bundle, keyed by the bundle's SHA-256." },
+      { name: "--r8 <file>, --app-build <versionCode>", about: "An R8 mapping for one Android build." },
+      { name: "--native <file>", about: "An unstripped .so or an app.android-*.symbols file with a GNU build ID. Repeat for more." },
+      { name: "--dart-obfuscation-map <file>", about: "The map from Flutter's --save-obfuscation-map, uploaded for each --native file's build ID." },
+      { name: "--dsym <path>", about: "A .dSYM bundle or an unstripped Mach-O file. Repeat for more." },
+      { name: "--app-version <v>", about: "The version name to record with the file." },
+      dir,
+    ],
+  },
+  {
+    id: "monitor",
+    usage:
+      "patchpilot monitor embed --platform <android|ios> --ingest-url <url> [--channel production] [--allow-screenshot] [--allow-video] [--allow-taps] [--out <file>]\npatchpilot monitor packages --platform <android|ios> --app-version <v> --app-build <b> --lockfile <file>...\npatchpilot monitor commits --platform <android|ios> --app-version <v> --app-build <b> [--since <ref>]\npatchpilot monitor size --platform <android|ios> --app-version <v> --app-build <b> --file <app.apk|app.aab|App.ipa>",
+    about:
+      "App monitoring. embed writes PatchPilotMonitor.embedded.json for a build; it holds no secret. packages uploads the packages of one build from its lockfiles, commits uploads its commits from git since the previous tag (author emails are never sent), and size analyses the archive on your machine and uploads only a size summary. packages, commits and size need symbols:write. Each takes --dir. See Set up monitoring.",
+    flags: [
+      { name: "--ingest-url <url>", about: "embed, required: the ingest address, https (or http to loopback for local testing)." },
+      { name: "--channel <name>", about: "embed: the channel this build reports. Defaults to production." },
+      { name: "--allow-screenshot, --allow-video, --allow-taps", about: "embed: let this build capture screenshots, frames and replay, or taps, when the console and consent also allow it." },
+      { name: "--out <file>", about: "embed: where to write the file. Defaults to patchpilot/<platform>/PatchPilotMonitor.embedded.json." },
+      { name: "--app-version <v>, --app-build <b>", about: "packages, commits, size, required: the build, as the app reports it." },
+      { name: "--lockfile <file>", about: "packages, required: pubspec.lock, package-lock.json, yarn.lock or Podfile.lock. Repeat for more." },
+      { name: "--since <ref>", about: "commits: the commit or tag to start after, instead of the previous tag." },
+      { name: "--file <file>", about: "size, required: the .apk, .aab or .ipa." },
+      dir,
+    ],
+  },
+  {
     id: "mcp",
     usage: "patchpilot mcp [--console-url <url>]",
     about:

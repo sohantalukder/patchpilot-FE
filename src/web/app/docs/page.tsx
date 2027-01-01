@@ -38,6 +38,8 @@ const supported = [
   "iOS 15.1 and later, tested on the simulator so far",
   "JavaScript and assets, signed with your content key",
   "Rollouts by channel and percentage, each step signed with your deployment key",
+  "Signed config, flags, resources and UI screens for Flutter, Kotlin, Swift and Kotlin Multiplatform",
+  "App monitoring for React Native, Flutter, Android and iOS: errors, crashes, logs, performance and replay",
 ];
 
 const notSupported = [

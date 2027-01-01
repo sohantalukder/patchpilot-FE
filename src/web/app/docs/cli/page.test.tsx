@@ -9,7 +9,7 @@ describe("CLI docs page", () => {
   it("has its title as the only h1 and every section anchor", () => {
     render(<Page />);
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["CLI"]);
-    for (const id of ["login", "logout", "init", "doctor", "status", "release-register", "embed", "bundle", "keys", "root", "sign", "update", "deploy", "data", "store", "version"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
+    for (const id of ["login", "logout", "init", "doctor", "status", "release-register", "embed", "bundle", "keys", "root", "sign", "update", "deploy", "data", "store", "ui", "symbols", "monitor", "version"]) expect(document.getElementById(id)?.tagName).toBe("SECTION");
   });
 
   it("documents the deploy subcommands and their flags", () => {

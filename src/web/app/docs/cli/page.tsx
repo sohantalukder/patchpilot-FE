@@ -7,7 +7,7 @@ import { Note } from "../note";
 import { commands } from "./commands";
 import { docMetadata } from "../doc-metadata";
 
-export const metadata = docMetadata("/docs/cli", "Every patchpilot CLI command and flag: login, init, doctor, release, embed, bundle, keys, root, sign, update, deploy, data and store.");
+export const metadata = docMetadata("/docs/cli", "Every patchpilot CLI command and flag: login, init, doctor, release, embed, bundle, keys, root, sign, update, deploy, data, store, ui, symbols and monitor.");
 
 export default function CliPage() {
   return (
@@ -32,7 +32,7 @@ export default function CliPage() {
         <CodeBlock code={"PATCHPILOT_API_URL=https://api.example.com\nPATCHPILOT_TOKEN=ppat_..."} label="env" />
         <p>
           Give each token only the scopes its job needs: <code>apps:read</code>, <code>releases:write</code>, <code>artifacts:write</code>,{" "}
-          <code>roots:write</code>, <code>updates:write</code>, <code>deployments:write</code>. Commands that work on a project read{" "}
+          <code>roots:write</code>, <code>updates:write</code>, <code>deployments:write</code>, <code>symbols:write</code>. Commands that work on a project read{" "}
           <code>patchpilot.json</code> from <code>--dir</code>, which defaults to the current folder.{" "}
           <Link href="/docs/ci">GitHub Actions</Link> has a full workflow with one token per job.
         </p>

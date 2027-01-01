@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 import { DocPage } from "../doc-page";
 import { DocSection } from "../doc-section";
@@ -89,6 +90,12 @@ export default function BillingPage() {
           </li>
           <li>
             <strong>Healthy activations.</strong> See below.
+          </li>
+          <li>
+            <strong>App monitoring.</strong> Included in every plan, with a daily record cap per app: 10,000 on Free, 100,000 on Starter,
+            500,000 on Pro and 2,000,000 on Business. Records over the cap are refused that day and counted in the console; nothing is
+            billed. Logs, spans and metrics are kept for your plan&apos;s analytics history, at most 90 days. See{" "}
+            <Link href="/docs/monitoring#limits">App monitoring</Link>.
           </li>
         </ul>
         <p>Going over a limit never deletes anything. You keep every app, member and update you already have.</p>
