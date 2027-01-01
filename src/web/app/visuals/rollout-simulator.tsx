@@ -134,7 +134,7 @@ export function RolloutSimulator() {
       </div>
 
       <svg viewBox="0 0 320 160" className="mt-6 w-full max-w-2xl" role="img" aria-labelledby={`${id}-title`} aria-describedby={`${id}-readout`}>
-        <title id={`${id}-title`}>{total} installations in a staged rollout, one dot for every {perDot}</title>
+        <title id={`${id}-title`}>{`${total} installations in a staged rollout, one dot for every ${perDot}`}</title>
         {rank.map((r, i) => {
           const state: State = r < reached ? (bad && failsAt[r] ? "rolledBack" : "updated") : "current";
           return (
