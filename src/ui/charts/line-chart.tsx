@@ -26,6 +26,8 @@ type Props = {
   format?: (n: number) => string;
   /** The last day is still being counted (today): its segment is dotted and its readout says "so far". */
   partial?: boolean;
+  /** Names an entry of `days` on the axis and in readouts; entries may be hours with a matching labelOf. */
+  labelOf?: (day: Day) => string;
 };
 
 const W = 600;
@@ -61,7 +63,7 @@ export function spread(n: number, count = MAX_DATE_LABELS): number[] {
  * on the hovered, tapped or focused day (the latest otherwise), so names and numbers are text, never color alone.
  * "Show values" opens a table with every value.
  */
-export function LineChart({ days, series, label, format = (n) => n.toLocaleString("en-US"), partial = false }: Props) {
+export function LineChart({ days, series, label, format = (n) => n.toLocaleString("en-US"), partial = false, labelOf = dayLabel }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const ticks = axisTicks(Math.max(0, ...series.flatMap((s) => s.values.filter((v) => v !== undefined))));
   const max = ticks.at(-1)!;
@@ -93,7 +95,7 @@ export function LineChart({ days, series, label, format = (n) => n.toLocaleStrin
     <figure className="space-y-3">
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm" aria-live="polite">
         <span className="text-muted-foreground tabular-nums">
-          {n ? dayLabel(days[at]!) : ""}
+          {n ? labelOf(days[at]!) : ""}
           {partial && at === n - 1 ? " (so far)" : ""}
         </span>
         {series.map((s) => (
@@ -103,7 +105,7 @@ export function LineChart({ days, series, label, format = (n) => n.toLocaleStrin
             </svg>
             <span className="text-muted-foreground">{s.label}</span>
             <span className="font-medium tabular-nums">{s.values[at] === undefined ? "—" : format(s.values[at])}</span>
-            {s.days?.[at] ? <span className="text-xs text-muted-foreground">({dayLabel(s.days[at])})</span> : null}
+            {s.days?.[at] ? <span className="text-xs text-muted-foreground">({labelOf(s.days[at])})</span> : null}
           </span>
         ))}
       </div>
@@ -139,7 +141,7 @@ export function LineChart({ days, series, label, format = (n) => n.toLocaleStrin
                 height={H}
                 fill="transparent"
                 tabIndex={0}
-                aria-label={`${dayLabel(d)}${partial && i === n - 1 ? " so far" : ""}: ${series.map((s) => `${s.label} ${s.values[i] === undefined ? "no data" : format(s.values[i])}`).join(", ")}`}
+                aria-label={`${labelOf(d)}${partial && i === n - 1 ? " so far" : ""}: ${series.map((s) => `${s.label} ${s.values[i] === undefined ? "no data" : format(s.values[i])}`).join(", ")}`}
                 className="outline-none focus-visible:fill-foreground/5"
                 onPointerEnter={() => setActive(i)}
                 onPointerDown={() => setActive(i)}
@@ -171,7 +173,7 @@ export function LineChart({ days, series, label, format = (n) => n.toLocaleStrin
               className={`absolute top-0 whitespace-nowrap ${k === 0 ? "" : k === all.length - 1 ? "-translate-x-full" : "-translate-x-1/2"}`}
               style={{ left: `${(x(i) / W) * 100}%` }}
             >
-              {dayLabel(days[i]!)}
+              {labelOf(days[i]!)}
             </span>
           ))}
         </figcaption>
@@ -193,7 +195,7 @@ export function LineChart({ days, series, label, format = (n) => n.toLocaleStrin
             {days.map((d, i) => (
               <tr key={d}>
                 <td>
-                  {dayLabel(d)}
+                  {labelOf(d)}
                   {partial && i === n - 1 ? " (so far)" : ""}
                 </td>
                 {series.map((s) => (

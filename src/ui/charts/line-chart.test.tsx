@@ -8,6 +8,11 @@ afterEach(cleanup);
 const days = ["2026-12-24", "2026-12-25", "2026-12-26"];
 
 describe("LineChart", () => {
+  it("names hours through labelOf", () => {
+    render(<LineChart days={["2027-01-01T05:00", "2027-01-01T06:00"]} label="Errors" labelOf={(d) => `${d.slice(11)} UTC`} series={[{ key: "a", label: "All", values: [1, 4], color: "var(--chart-1)" }]} />);
+    expect(screen.getByLabelText("06:00 UTC: All 4")).toBeTruthy();
+  });
+
   it("reads out every series on the latest day, then on the focused one, with the comparison's own date", () => {
     render(
       <LineChart
