@@ -8,4 +8,4 @@ export const siteName = "PatchPilot";
 
 /** The default description: what the product does, in the words people search with. */
 export const siteDescription =
-  "Signed over-the-air updates for bare React Native apps, with staged rollouts, approvals and automatic on-device fallback, plus signed remote config and feature flags for Kotlin, Swift, Kotlin Multiplatform and Flutter.";
+  "Signed over-the-air updates for bare React Native apps, with staged rollouts, approvals and automatic on-device fallback, signed remote config and feature flags for Kotlin, Swift, Kotlin Multiplatform and Flutter, and app monitoring for errors, crashes, logs and performance.";

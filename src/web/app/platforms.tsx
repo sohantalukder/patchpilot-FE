@@ -8,7 +8,7 @@ export function Platforms() {
       <SectionHeading
         id="platforms"
         title="One account for every mobile app."
-        lead="Code updates for bare React Native. Signed config, flags, resources and UI screens for Flutter, Kotlin, Swift and Kotlin Multiplatform, never replaced native code."
+        lead="Code updates for bare React Native. Signed config, flags, resources and UI screens for Flutter, Kotlin, Swift and Kotlin Multiplatform, never replaced native code. App monitoring for React Native, Flutter, Android and iOS."
       />
       <PlatformCoverage />
     </section>

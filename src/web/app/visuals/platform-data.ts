@@ -8,6 +8,7 @@ export const capabilities = [
   { key: "resources", label: "Resources" },
   { key: "ui", label: "UI updates" },
   { key: "store", label: "Store releases" },
+  { key: "monitoring", label: "Monitoring" },
 ] as const;
 
 export type Capability = (typeof capabilities)[number]["key"];
@@ -37,32 +38,32 @@ export const platforms: Platform[] = [
   {
     id: "react-native",
     name: "Bare React Native",
-    scope: "Signed Hermes bundles and assets, plus config, flags and resources through the React Native data SDK. Android and iOS.",
-    gets: ["code", ...data],
+    scope: "Signed Hermes bundles and assets, config, flags and resources through the React Native data SDK, and app monitoring. Android and iOS.",
+    gets: ["code", ...data, "monitoring"],
     status: building,
     docs: { label: "React Native SDK docs", href: "/docs/react-native-sdk" },
   },
   {
     id: "flutter",
     name: "Flutter",
-    scope: "Signed config, flags, resources and UI screens through the native SDKs. No Dart code.",
-    gets: dataAndUi,
+    scope: "Signed config, flags, resources and UI screens through the native SDKs, and app monitoring. No Dart code.",
+    gets: [...dataAndUi, "monitoring"],
     status: dataSdk,
     docs: { label: "Flutter SDK docs", href: "/docs/sdk/flutter" },
   },
   {
     id: "kotlin",
     name: "Native Android and JVM (Kotlin)",
-    scope: "Signed config, flags, resources and UI screens the app reads at run time. No native code.",
-    gets: dataAndUi,
+    scope: "Signed config, flags, resources and UI screens the app reads at run time, and app monitoring. No native code.",
+    gets: [...dataAndUi, "monitoring"],
     status: dataSdk,
     docs: { label: "Kotlin SDK docs", href: "/docs/sdk/kotlin" },
   },
   {
     id: "swift",
     name: "Native iOS (Swift)",
-    scope: "Signed config, flags, resources and UI screens the app reads at run time. No native code.",
-    gets: dataAndUi,
+    scope: "Signed config, flags, resources and UI screens the app reads at run time, and app monitoring. No native code.",
+    gets: [...dataAndUi, "monitoring"],
     status: dataSdk,
     docs: { label: "Swift SDK docs", href: "/docs/sdk/swift" },
   },

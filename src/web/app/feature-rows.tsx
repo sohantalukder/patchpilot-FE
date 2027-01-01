@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, FileCode2, FolderOpen, KeyRound, RotateCcw, TriangleAlert, UserCheck } from "lucide-react";
+import { Activity, ArrowLeft, Check, FileCode2, FolderOpen, KeyRound, RotateCcw, TriangleAlert, UserCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { delay } from "./motion";
@@ -102,6 +102,40 @@ function FallbackVisual() {
   );
 }
 
+const issues = [
+  { type: "TypeError", where: "CheckoutScreen.tsx:88", events: "1.2k", tag: "Escalating", tone: "bg-danger-soft text-destructive", bars: [2, 3, 2, 5, 8, 12] },
+  { type: "StateError", where: "cart_repository.dart:41", events: "312", tag: "New", tone: "bg-info-soft text-info", bars: [0, 0, 1, 3, 4, 5] },
+  { type: "ANR", where: "PaymentActivity.kt:127", events: "58", tag: "Regressed", tone: "bg-warning-soft text-warning", bars: [1, 0, 0, 2, 2, 3] },
+];
+
+function MonitorVisual() {
+  return (
+    <div aria-hidden className={`${card} space-y-3`}>
+      <p className="text-sm text-muted-foreground">Issues · production</p>
+      {issues.map((i) => (
+        <div key={i.type} className="flex items-center gap-3 rounded-lg border bg-background px-4 py-3 text-sm">
+          <span className="min-w-0">
+            <span className="block font-medium">{i.type}</span>
+            <span className="block truncate font-mono text-xs text-muted-foreground">{i.where}</span>
+          </span>
+          <span className="ml-auto flex h-6 items-end gap-0.5">
+            {i.bars.map((b, n) => (
+              <span key={n} className="w-1 rounded-sm bg-brand/70" style={{ height: `${Math.max(2, b * 2)}px` }} />
+            ))}
+          </span>
+          <span className="w-10 text-right font-mono text-xs tabular-nums">{i.events}</span>
+          <span className={`hidden rounded-md px-2 py-0.5 text-xs font-medium sm:inline ${i.tone}`}>{i.tag}</span>
+        </div>
+      ))}
+      <div className="flex items-center gap-3 rounded-lg border border-dashed px-4 py-3 text-sm">
+        <Activity className="size-4 text-brand" />
+        <span>Crash-free sessions 99.2%, under 99.5%</span>
+        <span className="ml-auto text-xs text-muted-foreground">rollout paused</span>
+      </div>
+    </div>
+  );
+}
+
 const rows: { title: string; body: string; points: string[]; visual: ReactNode }[] = [
   {
     title: "Signed bundles",
@@ -121,9 +155,18 @@ const rows: { title: string; body: string; points: string[]; visual: ReactNode }
     points: ["The app activates the update on next launch.", "Native code, native modules and permissions ship through the stores, never over the air."],
     visual: <FallbackVisual />,
   },
+  {
+    title: "App monitoring",
+    body: "Errors, crashes, ANRs and hangs from every device, grouped into issues with stack traces in your own source, plus logs, performance and masked session replays.",
+    points: [
+      "Nothing leaves a device before the user consents, and secrets are redacted on the device.",
+      "A crash-free rate that drops can pause a rollout and alert your team.",
+    ],
+    visual: <MonitorVisual />,
+  },
 ];
 
-/** The three core capabilities as alternating text and animated illustration rows. */
+/** The core capabilities as alternating text and illustration rows. */
 export function FeatureRows() {
   return (
     <section id="features" aria-label="Features" className="scroll-mt-20 py-20 lg:py-28">
