@@ -268,8 +268,8 @@ importers:
         specifier: 2.4.2
         version: 2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
       '@sohantalukder/patchpilot-rpc':
-        specifier: file:vendor/sohantalukder-patchpilot-rpc-0.29.0.tgz
-        version: file:src/api/vendor/sohantalukder-patchpilot-rpc-0.29.0.tgz
+        specifier: file:vendor/sohantalukder-patchpilot-rpc-0.30.0.tgz
+        version: file:src/api/vendor/sohantalukder-patchpilot-rpc-0.30.0.tgz
     devDependencies:
       '@patchpilot/config':
         specifier: workspace:*
@@ -1796,9 +1796,9 @@ packages:
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
 
-  '@sohantalukder/patchpilot-rpc@file:src/api/vendor/sohantalukder-patchpilot-rpc-0.29.0.tgz':
-    resolution: {integrity: sha512-S97fhWq4Zg5LT3osOfo7DVSOl2gEv2IJQfQlyHRu04UwBDxHihxLawSMruxqiOkjQSMrLQq3sNpSWsEfpnwpgQ==, tarball: file:src/api/vendor/sohantalukder-patchpilot-rpc-0.29.0.tgz}
-    version: 0.29.0
+  '@sohantalukder/patchpilot-rpc@file:src/api/vendor/sohantalukder-patchpilot-rpc-0.30.0.tgz':
+    resolution: {integrity: sha512-LL2/JKsDTRqEdPeq3beka2DqZuFJwn5O2jv9WBiXklOZQyGCEvPiTjtRoT2OYcrpJk9pWWrVs4sdICwBIcFulA==, tarball: file:src/api/vendor/sohantalukder-patchpilot-rpc-0.30.0.tgz}
+    version: 0.30.0
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
@@ -5002,7 +5002,7 @@ snapshots:
 
   '@rtsao/scc@1.1.0': {}
 
-  '@sohantalukder/patchpilot-rpc@file:src/api/vendor/sohantalukder-patchpilot-rpc-0.29.0.tgz':
+  '@sohantalukder/patchpilot-rpc@file:src/api/vendor/sohantalukder-patchpilot-rpc-0.30.0.tgz':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
