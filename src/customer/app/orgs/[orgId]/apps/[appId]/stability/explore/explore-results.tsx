@@ -15,8 +15,24 @@ export function groupName(group: string, grouped: boolean): string {
 }
 
 /** An hour key ("2027-01-01T06:00") or a day key as an axis label. */
-function bucketLabel(key: string): string {
+export function bucketLabel(key: string): string {
   return key.length > 10 ? `${dayLabel(key.slice(0, 10))}, ${key.slice(11)}` : dayLabel(key);
+}
+
+/**
+ * The chart of an Explore result: the period's buckets and a line per top group (at most five), empty buckets 0 for
+ * counts and a gap for durations and rates.
+ */
+export function exploreSeries(spec: ExploreState, interval: string, groups: ExploreGroup[], points: ExplorePoint[], now?: Date) {
+  const grouped = spec.groupBy !== "";
+  const buckets = bucketsOf(spec.days, interval, now);
+  const zero = spec.measure === "count" || spec.measure === "installations";
+  const top = groups.slice(0, 5).map((g) => g.group);
+  const series = top.map((group, i) => {
+    const byKey = new Map(points.filter((p) => p.group === group && p.time).map((p) => [timestampDate(p.time!).toISOString().slice(0, interval === "hour" ? 16 : 10), p.value]));
+    return { key: group || "-", label: groupName(group, grouped), color: colors[i]!, values: buckets.map((b) => byKey.get(b) ?? (zero ? 0 : undefined)) };
+  });
+  return { buckets, series, swatch: new Map(top.map((g, i) => [g, colors[i]!])) };
 }
 
 /**
@@ -34,15 +50,8 @@ export function ExploreResults({ spec, dataset, interval, groups, points, now }:
   const grouped = spec.groupBy !== "";
   const measure = dataset.measures.find((m) => m.value === spec.measure)?.label ?? spec.measure;
   const groupLabel = dataset.groups.find((g) => g.value === spec.groupBy)?.label ?? spec.groupBy;
-  const buckets = bucketsOf(spec.days, interval, now);
-  const zero = spec.measure === "count" || spec.measure === "installations";
-  const top = groups.slice(0, 5).map((g) => g.group);
-  const series = top.map((group, i) => {
-    const byKey = new Map(points.filter((p) => p.group === group && p.time).map((p) => [timestampDate(p.time!).toISOString().slice(0, interval === "hour" ? 16 : 10), p.value]));
-    return { key: group || "-", label: groupName(group, grouped), color: colors[i]!, values: buckets.map((b) => byKey.get(b) ?? (zero ? 0 : undefined)) };
-  });
+  const { buckets, series, swatch } = exploreSeries(spec, interval, groups, points, now);
   const allRows = groups.reduce((n, g) => n + Number(g.rows), 0);
-  const swatch = new Map(top.map((g, i) => [g, colors[i]!]));
 
   return (
     <div className="space-y-4">

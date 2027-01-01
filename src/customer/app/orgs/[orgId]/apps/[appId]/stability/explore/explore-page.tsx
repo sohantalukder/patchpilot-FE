@@ -17,6 +17,7 @@ import { MonitoringLoadState } from "../monitoring-load-state";
 import { QuerySearchBox } from "../query-search-box";
 import { StabilityNav } from "../stability-nav";
 import { datasetOf, datasets, defaultSpec, periodsOf, type ExploreState } from "./explore-fields";
+import { AddToDashboard } from "./add-to-dashboard";
 import { ExploreResults } from "./explore-results";
 
 /** The page's query from its URL (d, m, g, q, days), falling back to the dataset's default for anything unknown. */
@@ -217,7 +218,10 @@ export function ExplorePage({ orgId, appId }: { orgId: string; appId: string }) 
             );
           })}
         </nav>
-        <SavedQueries orgId={orgId} appId={appId} spec={spec} onOpen={setSpec} />
+        <div className="flex flex-wrap gap-2">
+          <AddToDashboard orgId={orgId} appId={appId} spec={spec} />
+          <SavedQueries orgId={orgId} appId={appId} spec={spec} onOpen={setSpec} />
+        </div>
       </div>
       <div role="group" aria-label="Query" className="flex flex-wrap items-start gap-2">
         <MenuSelect label="Visualize" labelStyle="inline" value={spec.measure} onValueChange={(v) => set({ measure: v })} options={dataset.measures} triggerClassName="min-w-40" />
