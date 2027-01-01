@@ -29,6 +29,7 @@ export const routes = {
   appStability: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/stability`,
   appIssue: (orgId: string, appId: string, number: number) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/stability/issues/${number}`,
   appTrace: (orgId: string, appId: string, traceId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/stability/traces/${seg(traceId)}`,
+  appExplore: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/stability/explore`,
   appLogs: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/stability/logs`,
   appInstallations: (orgId: string, appId: string) => `/orgs/${seg(orgId)}/apps/${seg(appId)}/stability/installations`,
   appInstallation: (orgId: string, appId: string, installation: string) =>
