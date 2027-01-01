@@ -27,6 +27,7 @@ import { MonitoringLoadState } from "../../monitoring-load-state";
 import { BuildPackages } from "./build-packages";
 import { CauseChain, rawStack, ThreadList, type StackView } from "./cause-chain";
 import { EventLogs } from "./event-logs";
+import { EventTrace } from "./event-trace";
 import { Breadcrumbs, Contexts, EventTags, GroupingSection, Highlights, JumpBar, SdkSection, SectionCard, ToolButton } from "./event-sections";
 import { FrameStrip } from "./frame-strip";
 import { IssueActivity } from "./issue-activity";
@@ -234,6 +235,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
         ...(event.threads.length ? [{ id: "threads", label: "Threads" }] : []),
         { id: "breadcrumbs", label: "Breadcrumbs" },
         { id: "logs", label: "Logs" },
+        { id: "trace", label: "Trace" },
         ...(showsFrames ? [{ id: "screen", label: "Screenshot" }] : []),
         { id: "tags", label: "Tags" },
         { id: "contexts", label: "Contexts" },
@@ -416,6 +418,7 @@ export function IssueDetail({ orgId, appId, number }: { orgId: string; appId: st
               ) : null}
               <Breadcrumbs event={event} />
               <EventLogs orgId={orgId} appId={appId} number={number} eventId={event.id} />
+              <EventTrace orgId={orgId} appId={appId} traceId={event.traceId} />
               {showsFrames ? (
                 <SectionCard id="screen" title="Screenshot and the seconds before">
                   <div className="space-y-3 p-4">

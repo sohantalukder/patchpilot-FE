@@ -39,7 +39,7 @@ export const logKeys: QueryKey[] = [
 const tone: Record<string, "danger" | "warning" | "info" | "neutral"> = { error: "danger", warning: "warning", info: "info", debug: "neutral" };
 
 /** One log line: time, severity, logger and message, opening to its attributes and where it came from. */
-function LogRow({ orgId, appId, log, onSession }: { orgId: string; appId: string; log: LogRecord; onSession?: (id: string) => void }) {
+function LogRow({ orgId, appId, log, onSession, compact }: { orgId: string; appId: string; log: LogRecord; onSession?: (id: string) => void; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const id = `log-${log.id}`;
   const at = formatDateTime(log.time);
@@ -82,23 +82,23 @@ function LogRow({ orgId, appId, log, onSession }: { orgId: string; appId: string
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="grid w-full grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 px-4 py-2 text-left text-sm hover:bg-muted/40 sm:grid-cols-[1rem_10.5rem_4.5rem_minmax(0,1fr)]"
+        className={`grid w-full grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 px-4 py-2 text-left text-sm hover:bg-muted/40 ${compact ? "" : "sm:grid-cols-[1rem_10.5rem_4.5rem_minmax(0,1fr)]"}`}
       >
         <ChevronRight aria-hidden className={`mt-0.5 size-4 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`} />
         <time dateTime={at?.iso} className="font-mono text-xs leading-5 text-muted-foreground">
           {at?.text}
         </time>
-        <span className="col-start-2 sm:col-start-auto">
+        <span className={`col-start-2 ${compact ? "" : "sm:col-start-auto"}`}>
           <Badge variant={tone[log.severity] ?? "neutral"}>{log.severity}</Badge>
         </span>
-        <span className={`col-start-2 min-w-0 sm:col-start-auto ${open ? "break-words whitespace-pre-wrap" : "line-clamp-1 break-all"}`}>
+        <span className={`col-start-2 min-w-0 ${compact ? "" : "sm:col-start-auto"} ${open ? "break-words whitespace-pre-wrap" : "line-clamp-1 break-all"}`}>
           {log.logger ? <span className="mr-2 font-mono text-xs text-muted-foreground">{log.logger}</span> : null}
           <DeviceText>{log.body}</DeviceText>
           {log.truncated ? <span className="ml-1 text-xs text-muted-foreground">(cut by the device)</span> : null}
         </span>
       </button>
       {open ? (
-        <dl id={id} className="grid gap-x-6 gap-y-1 border-t bg-muted/20 px-4 py-3 pl-10 text-sm sm:grid-cols-[minmax(8rem,auto)_minmax(0,1fr)]">
+        <dl id={id} className={`grid gap-x-6 gap-y-1 border-t bg-muted/20 px-4 py-3 pl-10 text-sm ${compact ? "" : "sm:grid-cols-[minmax(8rem,auto)_minmax(0,1fr)]"}`}>
           {facts.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="text-muted-foreground">{k}</dt>
@@ -111,12 +111,15 @@ function LogRow({ orgId, appId, log, onSession }: { orgId: string; appId: string
   );
 }
 
-/** Log lines, newest first, each opening to its details. onSession narrows the list to a session instead of linking to Logs. */
-export function LogRows({ orgId, appId, logs, onSession, label = "Logs" }: { orgId: string; appId: string; logs: LogRecord[]; onSession?: (id: string) => void; label?: string }) {
+/**
+ * Log lines, newest first, each opening to its details. onSession narrows the list to a session instead of linking to
+ * Logs; compact keeps the stacked phone layout at every width, for narrow panels.
+ */
+export function LogRows({ orgId, appId, logs, onSession, label = "Logs", compact }: { orgId: string; appId: string; logs: LogRecord[]; onSession?: (id: string) => void; label?: string; compact?: boolean }) {
   return (
     <ul aria-label={label}>
       {logs.map((l) => (
-        <LogRow key={l.id} orgId={orgId} appId={appId} log={l} onSession={onSession} />
+        <LogRow key={l.id} orgId={orgId} appId={appId} log={l} onSession={onSession} compact={compact} />
       ))}
     </ul>
   );

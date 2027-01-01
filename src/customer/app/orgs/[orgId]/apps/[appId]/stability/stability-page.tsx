@@ -15,6 +15,7 @@ import { IssueList } from "./issue-list";
 import { GroupingRules } from "./grouping-rules";
 import { ScreenshotSettings } from "./screenshot-settings";
 import { SourceMapList } from "./source-map-list";
+import { TraceSettings } from "./trace-settings";
 import { SetupChecklist } from "./setup-checklist";
 import { nextStep, setupSteps } from "./setup-steps";
 import { StabilityNav } from "./stability-nav";
@@ -89,6 +90,9 @@ export function StabilityPage({ orgId, appId }: { orgId: string; appId: string }
       </Section>
       <Section id="screenshots" title="Screenshots and frames" description="The masked screen at each error and in the 30 seconds before it. Kept 14 days, never in backups.">
         <ScreenshotSettings orgId={orgId} appId={appId} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
+      </Section>
+      <Section id="tracing" title="Tracing" description="How many screens send their trace: the screen load, taps and HTTP calls around each error.">
+        <TraceSettings orgId={orgId} appId={appId} setup={setup.data} canEdit={role !== undefined && canManage(role)} />
       </Section>
       <Section id="grouping" title="Grouping rules" description="Decide which errors share an issue, and which frames are your code.">
         <GroupingRules orgId={orgId} appId={appId} canEdit={role !== undefined && canManage(role)} />
